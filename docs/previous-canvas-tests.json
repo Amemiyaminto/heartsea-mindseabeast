@@ -1,0 +1,29 @@
+{
+  "status": "pass",
+  "checks": [
+    "Homepage includes illustrated character and six exploration topics",
+    "Three quizzes each contain 12 valid questions",
+    "Values scoring maps every rotated option to dimension 0",
+    "Values scoring maps every rotated option to dimension 1",
+    "Values scoring maps every rotated option to dimension 2",
+    "Values scoring maps every rotated option to dimension 3",
+    "Balanced values use the combined result",
+    "Scale endpoint scoring produces correct four means",
+    "Invalid and out of range shared results are rejected",
+    "Incomplete quiz does not reveal a result",
+    "Answer enables next and is stored for resume",
+    "Back navigation preserves selected answer",
+    "Reload restores stored answers",
+    "Character form switches to all three illustrations",
+    "Category filtering and empty search work",
+    "Analysis displays the selected dimension",
+    "Sharing scores requires explicit opt in",
+    "Local data deletion removes all quiz records",
+    "Production PNG card renders with human illustration",
+    "Production PNG card renders with beast illustration",
+    "Production PNG card renders with chibi illustration"
+  ],
+  "limits": [
+    "Node logic / canvas checks only; full browser QA unavailable because browser use is disabled in Work settings."
+  ]
+}

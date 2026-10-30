@@ -1,0 +1,33 @@
+{
+  "status": "pass",
+  "checks": [
+    "All 4096 answer combinations produce valid scores and nearest types",
+    "Each of eight endpoint patterns identifies exactly its intended type",
+    "All three axes tied preserve eight possibilities",
+    "Incomplete or invalid answers are rejected",
+    "Stage boundaries are 0/80/200 and locked appearances cannot be applied",
+    "Daily check-in awards once, following day and other families remain independent",
+    "Reflection requires eight non-space characters and stores at most 30 entries",
+    "Crossing each threshold emits an evolution event",
+    "Gender changes preserve scores, unlocked stages and growth",
+    "Backup roundtrip reconstructs scores and rejects invalid XP",
+    "Eight families each have all five transparent WebP assets",
+    "Every personality type maps to its own distinct family",
+    "Previous four-family backups retain progress and initialize new families at zero",
+    "New families unlock the same three stages and grow independently",
+    "Homepage uses centered companion and garden navigation",
+    "Hash navigation reaches every new page and all eight families",
+    "Character gallery switches family while preserving form and gender controls",
+    "Garden check-in stores ten points and rejects repeat reward",
+    "Garden switches family independently and gender shares the same progress",
+    "Completing the soul quiz awards 40 once and renders a result",
+    "Legacy quiz uses corner companion and awards currently selected family",
+    "Evolution dialog survives render and selects newly unlocked form",
+    "Saved garden restores independently from legacy quiz state",
+    "Personal reflection text is escaped on rendering"
+  ],
+  "answerCombinations": 4096,
+  "limits": [
+    "Synthetic DOM and pure logic tests; actual desktop/mobile browser visual verification remains unavailable because browser use is disabled."
+  ]
+}
