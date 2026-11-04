@@ -1,8 +1,8 @@
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import { fileURLToPath } from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url)),dist=path.join(root,'dist');
-for(const name of ['data.js','main.js','growth-core.js','growth-ui.js'])new vm.Script(fs.readFileSync(path.join(dist,name),'utf8'),{filename:name});
+for(const name of ['data.js','main.js','growth-core.js','growth-ui.js','reflection-core.js','reflection-ui.js'])new vm.Script(fs.readFileSync(path.join(dist,name),'utf8'),{filename:name});
 const context=vm.createContext({Intl,Date});vm.runInContext(fs.readFileSync(path.join(dist,'growth-core.js'),'utf8'),context);const G=context.MindseaGrowth;
 let assets=0;for(const id of Object.keys(G.FAMILIES))for(const stage of G.STAGES)for(const gender of stage.id==='beast'?['female']:['female','male']){if(!fs.existsSync(path.join(dist,'assets',G.imageFile(id,stage.id,gender))))throw Error('Missing character illustration');assets++}
 const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');for(const [,file]of html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css|jpg))"/g))if(!fs.existsSync(path.join(dist,file)))throw Error('Missing '+file);
 if(assets!==40)throw Error('Expected 40 character assets');if(!html.includes('lang="zh-Hant"'))throw Error('Missing Traditional Chinese language marker');
-console.log('PASS: four JavaScript sources compile; eight families and 40 character assets are available.');
+console.log('PASS: six JavaScript sources compile; eight families and 40 character assets are available.');
