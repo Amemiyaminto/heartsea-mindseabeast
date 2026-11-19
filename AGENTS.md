@@ -19,6 +19,8 @@ Traditional Chinese psychology-exploration website. Preserve the gentle watercol
 
 - dist/reflection-core.js and dist/reflection-ui.js: emotion-first check-ins, six guided reflection themes, browser-local drafts, self-map and separate validated backups.
 
+- dist/test-history-core.js, dist/test-history-ui.js and dist/test-history.css: immutable completed-test snapshots, local history browsing and separate validated merge backups.
+
 ## Preserve
 - Storage keys mindsea-v2 and mindsea-garden-v3; keep old four-family backups compatible.
 - Growth thresholds: beast 0, chibi 80, human 200. Gender shares family growth; families grow independently. No decay.
@@ -26,6 +28,7 @@ Traditional Chinese psychology-exploration website. Preserve the gentle watercol
 - Original exploratory questionnaires, not clinical diagnosis or validated psychometric scales. Preserve tied types.
 - Start with present feelings and needs before deeper exploration. Reflection summaries use the user's own words; never infer diagnoses, fixed identities, relationship types or career aptitude from free text. No progress rewards or streak penalties for disclosing feelings.
 - Reflection storage uses mindsea-reflection-v1 separately from garden saves. Keep backup import validated, drafts resumable, and all private text escaped in HTML.
+- Test history uses mindsea-test-history-v1 separately from current answers. Retakes append; viewing/importing history never grants growth rewards. Preserve unknown legacy dates and frozen question/answer/result snapshots. History backup merges; garden/reflection backups retain their existing behavior.
 - Journal/answers remain browser-local. Do not claim account sync or cloud player saves.
 - Do not place credentials, user backups, journals or .env files in Git.
 - The character atlas always displays the final human form with no form selector. Family and gender selection remain available; actual garden growth still starts as a beast.
