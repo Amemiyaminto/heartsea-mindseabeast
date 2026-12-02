@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {build} from 'esbuild';
+const target='outputs/deploy';
+fs.rmSync(target,{recursive:true,force:true});
+fs.mkdirSync(target+'/dist/server',{recursive:true});
+fs.mkdirSync(target+'/.openai',{recursive:true});
+fs.cpSync('dist',target+'/dist/client',{recursive:true});
+fs.cpSync('drizzle',target+'/drizzle',{recursive:true});
+fs.copyFileSync('.openai/hosting.json',target+'/.openai/hosting.json');
+await build({entryPoints:['server/worker.mjs'],outfile:target+'/dist/server/index.js',bundle:true,format:'esm',platform:'browser',target:'es2022',minify:false});
+const config={name:'heartsea-mindseabeast',main:'index.js',compatibility_date:'2026-12-01',assets:{directory:'../client',binding:'ASSETS',run_worker_first:['/api/*']},d1_databases:[{binding:'DB',database_name:'heartsea-tests',database_id:'DB',migrations_dir:'../../drizzle'}]};
+fs.writeFileSync(target+'/dist/server/wrangler.json',JSON.stringify(config,null,2)+'\n');
+const source=fs.readFileSync(target+'/dist/server/index.js','utf8');
+if(!source.includes('fetch(request, env)')||!fs.existsSync(path.join(target,'dist/client/index.html')))throw Error('Incomplete deployment output');
+console.log('Built existing frontend, server API and schema migrations in outputs/deploy.');

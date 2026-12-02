@@ -4,13 +4,21 @@
   "private": true,
   "description": "心海獸｜八家族心理探索與角色養成網站",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
     "start": "node scripts/dev-server.mjs",
-    "test": "node --test tests/growth.test.cjs tests/reflection.test.cjs tests/test-history.test.cjs",
+    "test": "node --test tests/growth.test.cjs tests/reflection.test.cjs tests/test-history.test.cjs tests/backend.test.mjs tests/cloud-ui.test.cjs",
     "test:preview": "node --test tests/server.test.cjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs",
+    "db:generate": "drizzle-kit generate",
+    "test:backend": "node --test tests/backend.test.mjs"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.8",
+    "drizzle-orm": "0.45.1",
+    "esbuild": "0.27.0"
   }
 }

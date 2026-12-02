@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import worker from '../server/worker.mjs';
+import {CATALOG,H,NOTICE_VERSION} from '../server/definitions.mjs';
+function database(){
+ const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON;');for(const file of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sql.exec(fs.readFileSync('drizzle/'+file,'utf8'));
+ const db={prepare(query){let params=[];return {bind(...values){params=values;return this;},async first(){return sql.prepare(query).get(...params)||null;},async all(){return {results:sql.prepare(query).all(...params)};},async run(){return sql.prepare(query).run(...params);}};},async batch(items){sql.exec('BEGIN');try{const results=[];for(const item of items)results.push(await item.run());sql.exec('COMMIT');return results;}catch(error){sql.exec('ROLLBACK');throw error;}}};return {db,sql};
+}
+function client(env,id='alice'){
+ return async(path,method='GET',data,extra={})=>{const headers={'Content-Type':'application/json',Origin:'https://heartsea.test','X-Mindsea-Account':id,...(id?{'oai-authenticated-user-id':id}:{}),...extra};const response=await worker.fetch(new Request('https://heartsea.test/api/'+path,{method,headers,...(data===undefined?{}:{body:JSON.stringify(data)})}),env);return {status:response.status,data:await response.json()};};
+}
+const preferences=(cloud=true,statistics=false)=>({cloud,statistics,noticeVersion:NOTICE_VERSION});
+const submission=(testId='values',clientId=crypto.randomUUID())=>({clientId,source:'completed',testId,questionnaireVersion:CATALOG.find(v=>v.testId===testId).questionnaireVersion,answers:Array(12).fill(0)});
+test('Missing identity/database and cross-origin writes fail closed',async()=>{
+ const {db}=database(),env={DB:db},anon=client(env,'');assert.equal((await anon('attempts')).status,401);
+ assert.equal((await client({})('session')).data.available,false);
+ assert.equal((await client({})('attempts')).status,503);
+ assert.equal((await client(env)('preferences','POST',preferences(),{Origin:'https://evil.test'})).status,403);
+ assert.equal((await client(env)('preferences','POST',preferences(),{'X-Mindsea-Account':'other'})).status,409);
+});
+test('Consent is explicit, statistics optional and account separation enforced for all reads/deletes',async()=>{
+ const {db,sql}=database(),env={DB:db},alice=client(env),bob=client(env,'bob');
+ assert.equal((await alice('attempts','POST',submission())).status,403);
+ assert.equal((await alice('preferences','POST',preferences())).status,200);
+ const created=await alice('attempts','POST',submission());assert.equal(created.status,201);const id=created.data.record.id;
+ assert.equal((await bob('attempts')).data.records.length,0);assert.equal((await bob('attempts/'+id)).status,404);assert.equal((await bob('attempts/'+id,'DELETE',{})).status,404);
+ assert.equal((await alice('session')).data.statistics,false);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,12);
+ assert.equal((await alice('attempts/'+id,'DELETE',{})).status,200);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,0);
+});
+test('Four server-scored tests ignore client scores; repeat submissions are idempotent and conflicts reject',async()=>{
+ const {db,sql}=database(),alice=client({DB:db});await alice('preferences','POST',preferences());
+ for(const testId of H.IDS){const payload={...submission(testId),result:{title:'fake',dimensions:[999]},userId:'bob'};const a=await alice('attempts','POST',payload);assert.equal(a.status,201);assert.notEqual(a.data.record.result.title,'fake');assert.ok(H.normalizeRecord(a.data.record));assert.equal(a.data.record.answers.length,12);const b=await alice('attempts','POST',payload);assert.equal(b.status,200);assert.equal(b.data.record.id,a.data.record.id);payload.answers[0]=1;assert.equal((await alice('attempts','POST',payload)).status,409);}
+ assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM attempts').get().n,4);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,48);
+ const stale=submission();stale.questionnaireVersion='old';assert.equal((await alice('attempts','POST',stale)).status,409);
+ const broken=submission();broken.answers=[0];assert.equal((await alice('attempts','POST',broken)).status,400);
+});
+test('Imports retain reported dates and frozen words; none contributes to statistics',async()=>{
+ const {db}=database(),alice=client({DB:db});await alice('preferences','POST',preferences(true,true));
+ const snapshot=H.captureLegacy(CATALOG[0].definition,Array(12).fill(0),{id:'old',savedAt:'2026-11-19T00:00:00.000Z',origin:'legacy-import'});snapshot.result.summary='<script>private</script>';
+ const imported=await alice('attempts','POST',{source:'local-import',clientId:'old',snapshot});assert.equal(imported.status,201);assert.equal(imported.data.record.completedAt,null);assert.equal(imported.data.record.savedAt,snapshot.savedAt);assert.equal(imported.data.record.result.summary,snapshot.result.summary);
+ assert.equal((await alice('attempts/'+imported.data.record.id)).data.source,'local-import');
+});
+test('Pagination, per-user rate limiting and account deletion preserve other accounts',async()=>{
+ const {db,sql}=database(),alice=client({DB:db}),bob=client({DB:db},'bob');await alice('preferences','POST',preferences());await bob('preferences','POST',preferences());await bob('attempts','POST',submission());
+ for(let i=0;i<20;i++)assert.equal((await alice('attempts','POST',submission('values','id-'+i))).status,201);
+ assert.equal((await alice('attempts','POST',submission())).status,429);
+ sql.prepare("UPDATE attempts SET received_at='2026-01-01T00:00:00.000Z' WHERE user_id='alice'").run();assert.equal((await alice('attempts','POST',submission())).status,201);
+ const page=await alice('attempts');assert.equal(page.data.records.length,20);assert.ok(page.data.cursor);assert.equal((await alice('attempts?cursor='+encodeURIComponent(page.data.cursor))).data.records.length,1);
+ assert.equal((await alice('attempts?cursor=broken')).status,400);
+ await alice('account-data','DELETE',{});assert.equal((await alice('attempts')).data.records.length,0);assert.equal((await bob('attempts')).data.records.length,1);assert.equal((await alice('session')).data.cloud,false);
+});
+test('Statistics require admin, suppress small cohorts and count one latest opted-in verified attempt',async()=>{
+ const {db,sql}=database(),env={DB:db,ADMIN_USER_IDS:'owner'},admin=client(env,'owner');
+ assert.equal((await client(env)('admin/statistics')).status,403);
+ for(let i=0;i<9;i++){const u=client(env,'person-'+i);await u('preferences','POST',preferences(true,true));await u('attempts','POST',submission());}
+ let result=await admin('admin/statistics');assert.equal(result.status,200);assert.equal(result.data.groups[0].suppressed,true);assert.ok(!('participants' in result.data.groups[0]));
+ const tenth=client(env,'person-9');await tenth('preferences','POST',preferences(true,true));await tenth('attempts','POST',submission());
+ result=await admin('admin/statistics');assert.equal(result.data.groups[0].participants,10);
+ await tenth('attempts','POST',submission());sql.prepare('DELETE FROM statistics_cache').run();assert.equal((await admin('admin/statistics')).data.groups[0].participants,10);
+ await tenth('preferences','POST',preferences(true,false));result=await admin('admin/statistics');assert.equal(result.data.groups[0].suppressed,true);
+ assert.ok(!JSON.stringify(result.data).includes('person-'));assert.ok(!JSON.stringify(result.data).includes('snapshot_json'));
+});
+test('A rare result hides its whole distribution, not just a reconstructable cell',async()=>{
+ const {db}=database(),env={DB:db,ADMIN_USER_IDS:'owner'};
+ for(let i=0;i<11;i++){const u=client(env,'sample-'+i);await u('preferences','POST',preferences(true,true));const p=submission('self');p.answers=Array.from({length:12},(_,n)=>i===10?(n<3?4:0):(n>=3&&n<6?4:0));await u('attempts','POST',p);}
+ const stats=(await client(env,'owner')('admin/statistics')).data.groups.find(g=>g.testId==='self');assert.equal(stats.participants,11);assert.equal(stats.resultGroups,null);assert.equal(stats.questions[0].counts,null);
+});

@@ -29,7 +29,11 @@ Traditional Chinese psychology-exploration website. Preserve the gentle watercol
 - Start with present feelings and needs before deeper exploration. Reflection summaries use the user's own words; never infer diagnoses, fixed identities, relationship types or career aptitude from free text. No progress rewards or streak penalties for disclosing feelings.
 - Reflection storage uses mindsea-reflection-v1 separately from garden saves. Keep backup import validated, drafts resumable, and all private text escaped in HTML.
 - Test history uses mindsea-test-history-v1 separately from current answers. Retakes append; viewing/importing history never grants growth rewards. Preserve unknown legacy dates and frozen question/answer/result snapshots. History backup merges; garden/reflection backups retain their existing behavior.
-- Journal/answers remain browser-local. Do not claim account sync or cloud player saves.
+- Test answers/history may be uploaded only after explicit cloud opt-in. Use the Sites-injected user ID on the server; never trust an owner ID from the browser. Garden, journal and reflection remain browser-local. Do not claim those are synced.
+- server/worker.mjs exposes the same-origin API with Sites auth and D1. Published questionnaire/template rows are immutable. Keep imported local history outside statistics, preserve all ties, and never accept client-computed scores for new attempts.
+- Admin sees only opted-in aggregate statistics with minimum ten distinct accounts and whole-distribution suppression for small cells. Never expose raw user answers through an admin endpoint.
+- db/schema.ts and drizzle/ define migration-owned tables. Generate append-only migrations using npm run db:generate; no runtime schema changes.
+- npm run build packages dist/ frontend and server/ API into outputs/deploy. Keep outputs, local databases and real user data out of Git.
 - Do not place credentials, user backups, journals or .env files in Git.
 - The character atlas always displays the final human form with no form selector. Family and gender selection remain available; actual garden growth still starts as a beast.
 - Do not replace illustrated characters with emoji or CSS placeholders.
