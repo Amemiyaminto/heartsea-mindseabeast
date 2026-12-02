@@ -19,7 +19,7 @@
 
 ## 目前視覺
 
-已套用確認版「汐羽／拾光修燈所」美術：花窗主視覺、白花髮飾、藍紫披風與心燈，並更新角色圖鑑中的汐羽人型。標題、導覽、按鈕與測驗均為可操作的網頁內容。桌面左右排版、手機上下排版；家族列可橫向瀏覽。視覺由 dist/atelier-ui.js 與 dist/atelier.css 管理，插畫位於 dist/assets/atelier/。
+已套用確認版「汐羽／拾光修燈所」美術：花窗主視覺、白花髮飾、藍紫披風與心燈，並更新角色圖鑑中的汐羽人型。標題、導覽、按鈕與測驗均為可操作的網頁內容。桌面採花窗主場景與右側探索卡，三個入口融合在插畫裡；手機改成單欄閱讀，保留三個並列入口與可橫向瀏覽的家族列。按鈕有雕花金框、按壓與柔光回饋，換頁、換題、區塊出場與進度使用輕量原生動效，尊重減少動態的系統設定。視覺由 dist/atelier-ui.js、dist/atelier.css 與 dist/atelier-polish.css 管理，互動動效由 dist/atelier-motion.js 管理，插畫位於 dist/assets/atelier/。
 
 ## 專案目標
 
@@ -137,7 +137,7 @@ HOST=127.0.0.1 PORT=5174 npm run dev
 | `npm run dev` | 啟動開發伺服器與自動重新整理。 |
 | `npm start` | 同樣啟動目前的開發伺服器。 |
 | `npm test` | 檢查分型、成長、角色資產、自我整理、測驗歷史與備份邏輯。 |
-| `npm run check` | 檢查十個 JavaScript 來源可編譯、HTML 引用與 40 張角色素材。 |
+| `npm run check` | 檢查十一個 JavaScript 來源可編譯、HTML 引用與 40 張角色素材。 |
 | `npm run test:preview` | 啟動暫時伺服器，檢查 HTML、WebP、健康端點與路徑限制。 |
 
 `npm run test:preview` 需要環境允許監聽本機連接埠。若看到 `listen EPERM`，請先檢查執行沙箱的網路權限；不要透過移除測試來掩蓋問題。

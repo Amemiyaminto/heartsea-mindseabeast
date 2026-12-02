@@ -292,5 +292,11 @@
     "role": "汐羽最終人型全身立繪，更新原鯤系女角",
     "prompt": "Full-body standing adult Xiyu, blue-gray hair and white blossoms, fin ear ornaments, blue-purple gold-embroidered cape, ivory knee-length layered lace dress, blue waist crystal, calf-high white lace-up boots, holding warm gold heart lantern. Entire head and both feet visible, transparent surrounding canvas, no text.",
     "source": "使用者確認的汐羽網站視覺提案"
+  },
+  {
+    "asset": "dist/assets/atelier/portal-icons.webp",
+    "role": "入口水彩圖示，三個等寬區域：指南星、故事書、心燈",
+    "prompt": "Transparent horizontal sprite sheet with three equal columns: detailed antique-gold eight-point compass star, open ivory book with floral gold page corners and periwinkle bookmark, warm glowing antique-gold lantern. Delicate watercolor texture matching the approved Xiyu website proposal; no text, no frames, no UI.",
+    "source": "使用者提供並確認的汐羽網站視覺參考"
   }
 ]
