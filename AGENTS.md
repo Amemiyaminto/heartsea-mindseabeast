@@ -21,6 +21,9 @@ Traditional Chinese psychology-exploration website. Preserve the gentle watercol
 
 - dist/test-history-core.js, dist/test-history-ui.js and dist/test-history.css: immutable completed-test snapshots, local history browsing and separate validated merge backups.
 
+- dist/atelier-ui.js and dist/atelier.css apply the approved Xiyu watercolor art direction. Keep typography and live controls separate from the illustration; preserve emotion-first entry and mobile layout.
+- dist/assets/atelier/ contains the approved hero and result portrait; growth/kun-human-female.webp is the new Xiyu full-body art. Do not revert her lantern-keeper outfit to the older heroine.
+
 ## Preserve
 - Storage keys mindsea-v2 and mindsea-garden-v3; keep old four-family backups compatible.
 - Growth thresholds: beast 0, chibi 80, human 200. Gender shares family growth; families grow independently. No decay.

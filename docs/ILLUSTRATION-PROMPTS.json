@@ -274,5 +274,23 @@
     "references": [
       "kun-human.png"
     ]
+  },
+  {
+    "asset": "dist/assets/atelier/xiyu-hero.webp",
+    "role": "無字網站主視覺，實際標題與按鈕另以 HTML 呈現",
+    "prompt": "Approved Xiyu watercolor website concept: adult lantern keeper, blue-gray flowing hair, white five-petal flowers, fin-shaped ear ornaments, periwinkle gold-embroidered cape, ivory lace dress, glowing antique gold lantern, floral conservatory window and quiet coastal sanctuary. Keep right reading area uncluttered; no text or UI baked into artwork.",
+    "source": "使用者確認的汐羽網站視覺提案"
+  },
+  {
+    "asset": "dist/assets/atelier/xiyu-portrait.webp",
+    "role": "結果與紀錄的陪伴者插畫，透明背景",
+    "prompt": "Isolated adult Xiyu waist-up portrait with matching flower, braid, fin ornaments, periwinkle embroidered cape, ivory ruffled sleeves, blue crystal waist clasp and warm gold lantern. Gentle watercolor, no lettering or background.",
+    "source": "使用者確認的汐羽網站視覺提案"
+  },
+  {
+    "asset": "dist/assets/growth/kun-human-female.webp",
+    "role": "汐羽最終人型全身立繪，更新原鯤系女角",
+    "prompt": "Full-body standing adult Xiyu, blue-gray hair and white blossoms, fin ear ornaments, blue-purple gold-embroidered cape, ivory knee-length layered lace dress, blue waist crystal, calf-high white lace-up boots, holding warm gold heart lantern. Entire head and both feet visible, transparent surrounding canvas, no text.",
+    "source": "使用者確認的汐羽網站視覺提案"
   }
 ]
