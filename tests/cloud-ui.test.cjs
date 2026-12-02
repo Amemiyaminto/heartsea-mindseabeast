@@ -7,10 +7,11 @@ function controller({cloud=false,failList=false}={}){
  const node=id=>{if(!nodes.has(id))nodes.set(id,{checked:false,classList:{remove(){},toggle(){}},setAttribute(){},focus(){},insertAdjacentHTML(){},addEventListener(kind,fn){this[kind]=fn;},open:false});return nodes.get(id);};
  const app=node('#app');app.innerHTML='';app.querySelector=()=>({insertAdjacentHTML(){}});
  const localStorage={getItem:k=>store[k]??null,setItem(k,v){store[k]=v;}};
- const context=vm.createContext({MindseaTestHistory:H,MindseaHistoryUI:{records:()=>[],snapshot:()=>'<div class="th-result"></div>'},app,document:{},$:node,canvasVersion:0,activeCanvas:null,render(){app.innerHTML='<nav class="th-tabs"></nav>';},window:{addEventListener(){}},location:{hash:'#cloud-tests'},localStorage,Intl,Date,Math,console,closeModal(){},modal(html){context.dialog=html;},setTimeout,JSON,fetch:async(url,options={})=>{
+ const context=vm.createContext({MindseaTestHistory:H,MindseaHistoryUI:{records:()=>[],snapshot:r=>'<div class="th-result">snapshot-'+r.id+'</div>'},app,document:{},$:node,canvasVersion:0,activeCanvas:null,render(){app.innerHTML='<nav class="th-tabs"></nav>';},window:{addEventListener(){}},location:{hash:'#cloud-tests'},localStorage,Intl,Date,Math,console,closeModal(){},modal(html){context.dialog=html;},setTimeout,JSON,fetch:async(url,options={})=>{
   calls.push({url,options});const data=options.body?JSON.parse(options.body):null;let result={};
   if(url==='/api/session')result={signedIn:true,userId:'alice',isAdmin:false,available:true,cloud:state.cloud,statistics:state.statistics,noticeVersion:'2026-12-02-v1'};
   else if(url==='/api/preferences'){state.cloud=data.cloud;state.statistics=data.statistics;result=data;}
+  else if(url.startsWith('/api/attempts/')){const detail=state.details?.[url.split('/').at(-1)];if(!detail)return {ok:false,json:async()=>({error:'找不到這份雲端紀錄。'})};result={record:detail,source:'completed'};}
   else if(url==='/api/attempts'&&options.method==='POST'){state.records.push({id:'cloud-'+data.clientId,clientId:data.clientId,testId:data.testId,testTitle:'測驗',title:'結果',source:'completed',receivedAt:new Date().toISOString()});result={record:{id:'cloud-'+data.clientId}};}
   else if(url==='/api/attempts'){if(state.failList)return {ok:false,json:async()=>({error:'連線暫停'})};result={records:state.records,cursor:null};}
   return {ok:true,json:async()=>result};
@@ -35,4 +36,11 @@ test('Failed list reads stop retrying automatically and expose a manual recovery
 test('Queued records remain account-scoped and legacy records are not silently uploaded',async()=>{
  const u=controller({cloud:true});await settle();assert.equal(u.calls.filter(c=>c.options.method==='POST').length,0);
  assert.ok(u.app.innerHTML.includes('本機舊紀錄不參與統計'));assert.ok(u.app.innerHTML.includes('上傳最多 10 份'));
+});
+
+test('A failed detail navigation cannot display the previous record under a new ID',async()=>{
+ const u=controller();await settle();const catalog=require('../server/published-catalog.json');
+ u.state.details={first:H.captureLegacy(catalog[0].definition,Array(12).fill(0),{id:'first'})};
+ u.context.location.hash='#cloud-record/first';u.context.render();await settle();assert.ok(u.app.innerHTML.includes('snapshot-first'));
+ u.context.location.hash='#cloud-record/missing';u.context.render();await settle();assert.ok(!u.app.innerHTML.includes('snapshot-first'));assert.ok(u.app.innerHTML.includes('找不到這份雲端紀錄'));
 });
