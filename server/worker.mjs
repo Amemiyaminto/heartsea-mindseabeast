@@ -81,7 +81,7 @@ export async function api(request,env){
    try{record=score(version,data.answers,'temporary',now,validDate(data.startedAt)&&Date.parse(data.startedAt)<=Date.now()?data.startedAt:null);}catch{fail(400,'答案不完整或不符合這個題庫。');}
   }
   // Unknown imported versions use a separate, immutable catalog record, never a scoring source.
-  const versionId=version?.id||'import-'+await digest([record.testId,record.questionnaireVersion,record.questions]);
+  const versionId=version?.id||'local-import-'+record.testId;
   const fingerprint=await digest([data.source,data.source==='local-import'?record:[data.testId,data.questionnaireVersion,data.answers]]),id=await digest([user.id,data.clientId]);
   const existing=await stmt(db,'SELECT fingerprint,snapshot_json,source FROM attempts WHERE id=? AND user_id=?',id,user.id).first();
   if(existing){if(existing.fingerprint!==fingerprint)fail(409,'相同提交編號已有不同內容，原紀錄已保留。');return json({record:JSON.parse(existing.snapshot_json),source:existing.source,idempotent:true});}
@@ -90,7 +90,7 @@ export async function api(request,env){
   // received_at separately records the trusted server upload time.
   record.id=id;
   const operations=[];
-  if(!version)operations.push(stmt(db,'INSERT INTO test_versions(id,test_id,questionnaire_version,definition_json,published_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING',versionId,record.testId,record.questionnaireVersion,JSON.stringify({questions:record.questions,unverified:true}),now));
+  if(!version)operations.push(stmt(db,'INSERT INTO test_versions(id,test_id,questionnaire_version,definition_json,published_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING',versionId,record.testId,'unverified',JSON.stringify({unverified:true}),now));
   operations.push(stmt(db,'INSERT INTO attempts(id,user_id,client_id,version_id,received_at,source,fingerprint,snapshot_json) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',id,user.id,data.clientId,versionId,now,data.source,fingerprint,JSON.stringify(record)));
   record.questions.forEach((q,i)=>operations.push(stmt(db,'INSERT INTO answers(attempt_id,ordinal,question_id,value) VALUES(?,?,?,?) ON CONFLICT(attempt_id,ordinal) DO NOTHING',id,i,q.id,record.answers[i])));
   await db.batch(operations);

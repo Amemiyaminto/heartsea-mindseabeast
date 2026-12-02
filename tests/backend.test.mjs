@@ -67,3 +67,12 @@ test('A rare result hides its whole distribution, not just a reconstructable cel
  for(let i=0;i<11;i++){const u=client(env,'sample-'+i);await u('preferences','POST',preferences(true,true));const p=submission('self');p.answers=Array.from({length:12},(_,n)=>i===10?(n<3?4:0):(n>=3&&n<6?4:0));await u('attempts','POST',p);}
  const stats=(await client(env,'owner')('admin/statistics')).data.groups.find(g=>g.testId==='self');assert.equal(stats.participants,11);assert.equal(stats.resultGroups,null);assert.equal(stats.questions[0].counts,null);
 });
+test('Unknown imported question text stays only in the deletable private snapshot',async()=>{
+ const {db,sql}=database(),alice=client({DB:db});await alice('preferences','POST',preferences());
+ const snapshot=H.captureLegacy(CATALOG[0].definition,Array(12).fill(0),{id:'private-import',origin:'legacy-import'});
+ snapshot.questionnaireVersion='private-unknown-version';snapshot.questions[0].text='這段私人文字不應留在共用題庫';
+ const response=await alice('attempts','POST',{source:'local-import',clientId:'private-import',snapshot});assert.equal(response.status,201);
+ assert.ok(!JSON.stringify(sql.prepare('SELECT * FROM test_versions').all()).includes(snapshot.questions[0].text));
+ assert.ok(!JSON.stringify(sql.prepare('SELECT * FROM test_versions').all()).includes(snapshot.questionnaireVersion));
+ await alice('account-data','DELETE',{});assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM attempts').get().n,0);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,0);
+});
