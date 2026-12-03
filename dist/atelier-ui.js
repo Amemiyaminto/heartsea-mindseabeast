@@ -24,7 +24,11 @@ home=function(){return `<div class="atelier-home">
 const previousResult=result;
 result=function(...args){return previousResult(...args).replace(/<img\b[^>]*>/,`<figure class="a-result-medallion"><img class="a-result-portrait" src="${portrait}" alt="汐羽陪你回看這次探索" width="1122" height="1402"><figcaption>汐羽，陪你讀懂自己</figcaption></figure>`);};
 document.body.classList.add('atelier-mode');
-document.querySelectorAll('.brand').forEach(el=>{const footer=!!el.closest('.site-footer');el.classList.add('a-image-brand');el.setAttribute('aria-label','心海獸 Heartsea Beasts 拾光修燈所｜首頁');el.innerHTML=`<img class="a-logo-image" src="assets/brand/heartsea-logo-192.webp" srcset="assets/brand/heartsea-logo-192.webp 192w, assets/brand/heartsea-logo-384.webp 384w, assets/brand/heartsea-logo-800.webp 800w" sizes="${footer?'160px':'(max-width: 700px) 72px, 96px'}" width="192" height="192" alt="心海獸 Heartsea Beasts 拾光修燈所" decoding="async">`;});
+document.querySelectorAll('.brand').forEach(el=>{const footer=!!el.closest('.site-footer');el.classList.add('a-image-brand');el.setAttribute('aria-label','心海獸 Heartsea Beasts 拾光修燈所｜首頁');el.innerHTML=`<img class="a-logo-image" src="assets/brand/heartsea-logo-192.webp" srcset="assets/brand/heartsea-logo-192.webp 192w, assets/brand/heartsea-logo-384.webp 384w, assets/brand/heartsea-logo-800.webp 800w" sizes="${footer?'160px':'(max-width: 700px) 52px, 72px'}" width="192" height="192" alt="心海獸 Heartsea Beasts 拾光修燈所" decoding="async">${footer?'':'<span class="a-header-wordmark"><strong>心海獸</strong><span>拾光修燈所</span></span>'}`;});
+// Keep the existing anchors and menu button so their navigation handlers survive.
+const headerRow=document.querySelector('.nav-inner'),headerNav=document.querySelector('#navigation'),menuButton=document.querySelector('#menu');
+if(headerRow&&headerNav&&menuButton){const actions=document.createElement('div');actions.className='a-header-actions';const cta=headerNav.querySelector('.button');if(cta){cta.textContent='開始整理';cta.setAttribute('aria-label','開始整理此刻心情');actions.appendChild(cta);}menuButton.innerHTML='<span class="a-menu-bars" aria-hidden="true"><i></i><i></i></span>';actions.appendChild(menuButton);headerRow.appendChild(actions);}
+
 document.querySelectorAll('#navigation a').forEach(el=>{for(const child of el.childNodes)if(child.nodeType===3)child.textContent=child.textContent.replace(/[↗→←]/g,'');});
 const previousRender=render;
 render=function(){

@@ -25,6 +25,7 @@ Traditional Chinese psychology-exploration website. Preserve the gentle watercol
 - dist/atelier-polish.css and dist/atelier-motion.js refine the integrated scene, gold ornaments and motion. Respect reduced-motion preference, keep actions immediate, preserve reading position and focus on same-route refreshes, and do not replay entrances for autosaves.
 - dist/assets/atelier/ contains the approved hero and result portrait; growth/kun-human-female.webp is the new Xiyu full-body art. Do not revert her lantern-keeper outfit to the older heroine.
 
+- dist/atelier-header.css is the final header refinement layer: light ivory surface, muted lavender navigation, contained original logo, centered desktop links and separate primary action. Keep the existing menu and action elements when rearranging so their handlers remain attached.
 - The official logo is the user-supplied circular Heartsea Beasts / 拾光修燈所 mark in dist/assets/brand/. Keep the full design and transparency intact. Original PNG and provenance are in docs/brand/. Do not replace it with a beast avatar or generated wordmark.
 
 ## Preserve
