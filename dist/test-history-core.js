@@ -73,7 +73,7 @@ function merge(data,records){
 function createRepository(storage){
  let data=fresh(),dirty=false,readFailed=false;
  try{const raw=storage.getItem(KEY);if(raw){const parsed=normalize(JSON.parse(raw));if(!parsed)throw Error();data=parsed;}}catch{readFailed=true;}
- function write(next){if(readFailed)throw Error('先前的測驗紀錄無法讀取，目前不會覆寫原資料。');storage.setItem(KEY,JSON.stringify(next));}
+ function write(next){if(readFailed)throw Error('先前的測驗紀錄無法讀取，目前不會覆寫原資料。');storage.setItem(KEY,JSON.stringify(next));root.MindseaMember?.changed();}
  return {
   get data(){return data;},get dirty(){return dirty||readFailed;},get readFailed(){return readFailed;},
   save(){try{write(data);dirty=false;return true;}catch{dirty=true;return false;}},
@@ -81,7 +81,7 @@ function createRepository(storage){
   remove(id){const next=copy(data);next.records=next.records.filter(r=>r.id!==id);for(const key of IDS)if(next.drafts[key]?.id===id)delete next.drafts[key];write(next);data=next;dirty=false;},
   importBackup(value){if(!object(value)||value.format!=='mindsea-test-history'||value.schemaVersion!==1||!Array.isArray(value.records)||value.records.length>5000)throw Error('這不是有效的測驗紀錄備份。');const next=merge(data,value.records);write(next);const count=next.records.length-data.records.length;data=next;dirty=false;return count;},
   exportBackup(){return {format:'mindsea-test-history',schemaVersion:1,exportedAt:new Date().toISOString(),records:copy(data.records)};},
-  clear(){storage.removeItem(KEY);data=fresh();dirty=false;readFailed=false;}
+  clear(){storage.removeItem(KEY);root.MindseaMember?.changed();data=fresh();dirty=false;readFailed=false;}
  };
 }
 const api={KEY,IDS,hash,newId,fresh,questions,captureLegacy,captureSoul,normalizeRecord,normalize,merge,createRepository};

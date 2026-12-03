@@ -1,6 +1,6 @@
 # 測驗雲端保存
 
-目前沿用原生前端與私人 Sites。Worker API 使用平台注入的登入身分，D1 保存四種測驗。沒有 AI API、獨立密碼系統或自行維運的主機。
+目前沿用原生前端與私人 Sites。Worker API 使用平台注入的登入身分，D1 保存四種測驗。沒有 AI API、獨立密碼系統或自行維運的主機。Google／Email 會員整合使用託管 Supabase Auth；未設定前沿用私人 Sites 身分，設定後只接受向 Supabase 驗證成功的會員權杖。詳見 [手機設定步驟](MEMBERSHIP-SETUP.md)。
 
 ## 資料與操作
 
@@ -21,10 +21,11 @@
 | GET /api/attempts | 本人紀錄摘要，每頁二十份，游標分頁 |
 | GET /api/attempts/:id | 本人完整結果與答案 |
 | DELETE /api/attempts/:id | 刪除本人單份紀錄、答案與統計快取 |
-| DELETE /api/account-data | 刪除本人作答、答案、選擇紀錄及統計快取 |
+| DELETE /api/test-data | 僅刪除本人逐次測驗、答案與測驗保存選擇，不移除完整備份 |
+| DELETE /api/account-data | 刪除本人全部雲端作答、完整備份、同步選擇及統計快取 |
 | GET /api/admin/statistics | 僅允許管理者讀取彙整統計 |
 
-寫入須登入、同來源 Origin、JSON 格式、最多 64 KiB，並以 X-Mindsea-Account 確認瀏覽器仍是同一帳號。所有資料擁有者以 Sites 注入的 oai-authenticated-user-id 判定，不採信瀏覽器填入的 userId。私人 Worker 僅透過 Sites dispatch 服務，不能另開允許訪客偽造這些標頭的直接來源。
+寫入須登入、同來源 Origin、JSON 格式、測驗請求最多 64 KiB，完整同步最多 2 MiB，並以 X-Mindsea-Account 確認瀏覽器仍是同一帳號。所有資料擁有者由伺服器判定：未配置外部會員時使用 Sites 注入的 oai-authenticated-user-id；Supabase 模式每次向 Auth User API 驗證 bearer，使用獨立的 supabase:UUID 身分，不採信瀏覽器填入的 userId。私人 Worker 僅透過 Sites dispatch 服務，不能另開允許訪客偽造這些標頭的直接來源。
 
 新作答只使用答案、題庫版本與提交編號，不採信前端分數、類型或結果文字。伺服器完成時間與接收時間可信；開始時間是使用者裝置提供的參考。每次重測使用新編號；同一提交重送回原紀錄，不同內容使用相同編號回 409。每帳號每分鐘最多二十筆新保存，超過可稍後重試。
 
@@ -57,8 +58,21 @@ runtime 的 `ADMIN_USER_IDS` 為穩定管理者身分 ID 的逗號分隔允許�
 ## 保留限制
 
 - 現站私人存取，只讓現有允許的帳號進入；登入功能不會自行開放給所有人。
-- 只有四份完成測驗同步，心情、生活主題、花園、日記與作答草稿不進入雲端。
+- 完整同步由會員另行同意，包含心情、生活主題、花園、日記、測驗歷史與作答草稿；這些私人備份不納入統計。
 - 結果為探索線索，非診斷、經驗驗證的人格量表或職業適任判斷。
 - 沒有完整內容編輯後台、逐題離開事件或完成率追蹤；不顯示虛構的完成率。
 - 使用者匯出只保護自己的紀錄，不能取代正式資料庫的維運備份與還原演練。平台備份與保留條件需依部署帳戶確認。
 - runtime、D1 與流量仍有平台用量限制；不宣稱永久零費用。本次沒有新增付費 AI 服務。
+
+
+## 完整會員同步
+
+新增 member_preferences（本人完整同步選擇、說明版本與時間）及 member_states（本人完整快照、單調遞增版本與更新時間）。已完成的測驗仍經原 attempts API 後端計分；完整快照只用於本人跨裝置恢復，不能成為統計樣本或可信成長證明。
+
+GET/POST /api/member/preferences 管理本人完整同步選擇。啟用時同時開啟新測驗保存、不開啟統計；暫停完整備份不會停止另一項新測驗保存。GET/POST/DELETE /api/member/state 只可讀寫本人完整快照，POST 必須提供已讀取的 revision。首次建立用 INSERT ON CONFLICT DO NOTHING，後續用條件 UPDATE 原子比對版本；舊版本回 409，前端停止自動覆寫並提供兩邊備份。單獨刪除快照留下 tombstone，防止舊分頁重建舊版本。
+
+同一瀏覽器綁定一個會員的完整資料，切換會員時停止自動上傳。本人可以明確選擇載入雲端、空白開始，或確認本機內容歸屬後手動轉存；不以相同 Email 自動連結平台與外部身分。載入完整快照時驗證四個資料區塊，localStorage 寫入失敗嘗試還原，成功後重載頁面以同步既有控制器狀態，不增加獎勵。
+
+前端以 1.8 秒去抖傳送已成功本機保存的變更；傳送中再編輯會於成功後補送，失敗不無限重試。另一分頁更改本機資料時停用同步，需重整。登出前明確提示下載未同步備份，確認後清除此裝置會員內容及該帳號待上傳佇列。
+
+外部設定需 MEMBER_AUTH_PROVIDER=supabase、SUPABASE_URL 與 SUPABASE_PUBLISHABLE_KEY，Google secret／SMTP 設定只放 Supabase。前端只得到公開驗證設定，伺服器拒絕 secret/service-role key；外部配置不完整或權杖無效時不降級使用 Sites 身分。既有 Sites 私人存取邊界保留。Google／Email 尚未有真實專案可驗收，不能以單元測試宣稱已可公開使用。

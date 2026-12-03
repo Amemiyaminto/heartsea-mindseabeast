@@ -4,7 +4,7 @@
 Traditional Chinese psychology-exploration website. Preserve the gentle watercolor character identity, eight families, three stages and private local progress.
 
 ## Commands
-- Node.js 20 or newer. No runtime dependencies or API keys.
+- Node.js 22.13 or newer. The pinned Supabase Auth SDK is bundled locally; local checks require no service credentials. Runtime Google/Email configuration is documented separately.
 - npm test — pure scoring, migration, asset and HTTP checks.
 - npm run check — source compilation, asset checks and supported CSS/HTML structure.
 - npm run dev — serves dist/ on 0.0.0.0:5173 with automatic browser refresh on saved file changes. PORT and HOST may be overridden.
@@ -37,12 +37,15 @@ Traditional Chinese psychology-exploration website. Preserve the gentle watercol
 - Start with present feelings and needs before deeper exploration. Reflection summaries use the user's own words; never infer diagnoses, fixed identities, relationship types or career aptitude from free text. No progress rewards or streak penalties for disclosing feelings.
 - Reflection storage uses mindsea-reflection-v1 separately from garden saves. Keep backup import validated, drafts resumable, and all private text escaped in HTML.
 - Test history uses mindsea-test-history-v1 separately from current answers. Retakes append; viewing/importing history never grants growth rewards. Preserve unknown legacy dates and frozen question/answer/result snapshots. History backup merges; garden/reflection backups retain their existing behavior.
-- Test answers/history may be uploaded only after explicit cloud opt-in. Use the Sites-injected user ID on the server; never trust an owner ID from the browser. Garden, journal and reflection remain browser-local. Do not claim those are synced.
-- server/worker.mjs exposes the same-origin API with Sites auth and D1. Published questionnaire/template rows are immutable. Keep imported local history outside statistics, preserve all ties, and never accept client-computed scores for new attempts.
+- Test answers/history and full private snapshots may be uploaded only after explicit opt-in. User requested all domains (garden, journal, reflection, drafts and test history) in membership sync. Use verified server identity, never an owner ID from the browser. Keep statistical consent separate and never analyze private text.
+- server/member-auth.mjs verifies Supabase Google/Email bearer tokens when explicitly configured; otherwise retain Sites identity for the current private testing site. No passwords or service-role keys. Incomplete external settings fail closed; do not fall back to Sites after an external token fails.
+- dist/member-ui.js manages account-scoped device binding and conflict-aware full snapshots. Keep revision compare-and-swap on the server, opt-in on each device, explicit pull/replace, and no automatic cross-account adoption. Full snapshot history is unverified and never counted in statistics.
+- server/worker.mjs exposes same-origin APIs with verified identity and D1. Published questionnaire/template rows are immutable. Keep imported local history outside statistics, preserve all ties, and never accept client-computed scores for new attempts.
 - Admin sees only opted-in aggregate statistics with minimum ten distinct accounts and whole-distribution suppression for small cells. Never expose raw user answers through an admin endpoint.
 - db/schema.ts and drizzle/ define migration-owned tables. Generate append-only migrations using npm run db:generate; no runtime schema changes.
 - npm run build packages dist/ frontend and server/ API into outputs/deploy. Keep outputs, local databases and real user data out of Git.
 - Do not place credentials, user backups, journals or .env files in Git.
+- Google/Email is not operational until the owner's Supabase and Google/SMTP setup is configured. Keep the current private Site audience. See docs/MEMBERSHIP-SETUP.md; do not claim actual provider sign-in was tested using mocks.
 - The character atlas always displays the final human form with no form selector. Family and gender selection remain available; actual garden growth still starts as a beast.
 - Do not replace illustrated characters with emoji or CSS placeholders.
 - Keep the page usable on mobile; family picker scrolls horizontally.

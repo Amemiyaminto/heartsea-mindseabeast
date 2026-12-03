@@ -1,17 +1,18 @@
 import {H,CATALOG,NOTICE_VERSION,MIN_SAMPLE,score} from './definitions.mjs';
+import {memberIdentity,publicAuthSettings} from './member-auth.mjs';
+import {memberStateRoute} from './member-state.mjs';
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, private','Vary':'Cookie','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'}});
 class ApiError extends Error{constructor(status,message){super(message);this.status=status;}}
 const fail=(status,message)=>{throw new ApiError(status,message);};
 const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(v);
 const validDate=v=>typeof v==='string'&&v.length<=40&&Number.isFinite(Date.parse(v));
 const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value))))).map(x=>x.toString(16).padStart(2,'0')).join('');
-function identity(request){const id=request.headers.get('oai-authenticated-user-id');return id&&id.length<=200?{id,email:request.headers.get('oai-authenticated-user-email')||''}:null;}
 function isAdmin(user,env){const list=value=>String(value||'').split(',').map(s=>s.trim()).filter(Boolean);return !!user&&(list(env.ADMIN_USER_IDS).includes(user.id)||list(env.ADMIN_EMAILS).some(email=>email.toLowerCase()===user.email.toLowerCase()));}
-async function body(request){
+async function body(request,limit=65536){
  if(request.headers.get('Origin')!==new URL(request.url).origin||request.headers.get('Sec-Fetch-Site')==='cross-site')fail(403,'請從心海獸網站內操作。');
  if(!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))fail(415,'請傳送 JSON 資料。');
  const reader=request.body?.getReader();if(!reader)fail(400,'缺少資料。');let size=0,chunks=[];
- while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>65536){await reader.cancel();fail(413,'這次提交的資料太大。');}chunks.push(value);}
+ while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();fail(413,'這次提交的資料太大，請先下載備份並減少舊紀錄。');}chunks.push(value);}
  const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}
  try{const data=JSON.parse(new TextDecoder().decode(bytes));if(!data||typeof data!=='object'||Array.isArray(data))throw Error();return data;}catch{fail(400,'資料格式不正確。');}
 }
@@ -52,14 +53,17 @@ async function statistics(db,now){
  await db.batch([stmt(db,'DELETE FROM statistics_cache'),stmt(db,'INSERT INTO statistics_cache(key,created_at,data_json) VALUES(?,?,?)',key,now,JSON.stringify(result))]);return result;
 }
 export async function api(request,env){
- const url=new URL(request.url),path=url.pathname,user=identity(request),now=new Date().toISOString(),db=env.DB;
+ const url=new URL(request.url),path=url.pathname,now=new Date().toISOString(),db=env.DB;
+ if(path==='/api/auth/config'&&request.method==='GET')return json(publicAuthSettings(env));
+ const user=await memberIdentity(request,env);
  if(path==='/api/session'&&request.method==='GET'){
   const available=await ready(db),preferences=user&&available?await profile(db,user):{cloud:0,statistics:0};
-  return json({signedIn:!!user,userId:user?.id||null,isAdmin:isAdmin(user,env),available,cloud:!!preferences.cloud,statistics:!!preferences.statistics,noticeVersion:NOTICE_VERSION});
+  return json({signedIn:!!user,userId:user?.id||null,email:user?.email||null,authProvider:publicAuthSettings(env).provider,isAdmin:isAdmin(user,env),available,cloud:!!preferences.cloud,statistics:!!preferences.statistics,noticeVersion:NOTICE_VERSION});
  }
  if(!user)fail(401,'請先登入後再使用雲端紀錄。');
  if(['POST','DELETE'].includes(request.method)&&request.headers.get('X-Mindsea-Account')!==user.id)fail(409,'登入帳號已改變，請重新整理後再操作。');
  if(!await ready(db))fail(503,'雲端保存目前尚未就緒，請保留本機紀錄。');
+ const memberResponse=await memberStateRoute({request,path,db,user,now,body,json,fail,stmt});if(memberResponse)return memberResponse;
  if(path==='/api/preferences'&&request.method==='POST'){
   const data=await body(request);if(typeof data.cloud!=='boolean'||typeof data.statistics!=='boolean'||data.noticeVersion!==NOTICE_VERSION||data.statistics&&!data.cloud)fail(400,'請重新確認保存與統計說明。');
   await db.batch([
@@ -108,8 +112,11 @@ export async function api(request,env){
   if(request.method==='GET')return json({record:JSON.parse(row.snapshot_json),source:row.source});
   await body(request);await db.batch([stmt(db,'DELETE FROM answers WHERE attempt_id=? AND EXISTS(SELECT 1 FROM attempts WHERE id=? AND user_id=?)',match[1],match[1],user.id),stmt(db,'DELETE FROM attempts WHERE id=? AND user_id=?',match[1],user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
  }
+ if(path==='/api/test-data'&&request.method==='DELETE'){
+  await body(request);await db.batch([stmt(db,'DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)',user.id),stmt(db,'DELETE FROM attempts WHERE user_id=?',user.id),stmt(db,'DELETE FROM consents WHERE user_id=?',user.id),stmt(db,'UPDATE users SET cloud=0,statistics=0 WHERE id=?',user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
+ }
  if(path==='/api/account-data'&&request.method==='DELETE'){
-  await body(request);await db.batch([stmt(db,'DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)',user.id),stmt(db,'DELETE FROM attempts WHERE user_id=?',user.id),stmt(db,'DELETE FROM consents WHERE user_id=?',user.id),stmt(db,'DELETE FROM users WHERE id=?',user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
+  await body(request);await db.batch([stmt(db,'DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)',user.id),stmt(db,'DELETE FROM attempts WHERE user_id=?',user.id),stmt(db,'DELETE FROM consents WHERE user_id=?',user.id),stmt(db,'DELETE FROM member_states WHERE user_id=?',user.id),stmt(db,'DELETE FROM member_preferences WHERE user_id=?',user.id),stmt(db,'DELETE FROM users WHERE id=?',user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
  }
  if(path==='/api/admin/statistics'&&request.method==='GET'){
   if(!isAdmin(user,env))fail(403,'這個帳號沒有統計瀏覽權限。');return json(await statistics(db,now));
@@ -122,5 +129,5 @@ export default {async fetch(request,env){
   if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
   if(env.ASSETS)return env.ASSETS.fetch(request);
   return new Response('Static assets unavailable',{status:503});
- }catch(error){return json({error:error instanceof ApiError?error.message:'雲端操作暫時失敗，請保留本機紀錄並稍後重試。'},error instanceof ApiError?error.status:503);}
+ }catch(error){const known=error instanceof ApiError||[401,503].includes(error.status);return json({error:known?error.message:'雲端操作暫時失敗，請保留本機紀錄並稍後重試。'},known?error.status:503);}
 }};

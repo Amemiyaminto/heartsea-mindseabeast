@@ -8,7 +8,7 @@
   const date=value=>new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
   const routeParts=()=>location.hash.slice(1).split('/');
   const notice=()=>readFailed?'<p class="r-save-notice" role="status">先前的整理資料暫時無法讀取。你仍可繼續使用；離開前可以匯出目前這份整理。</p>':'';
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(data));saveFailed=false;readFailed=false;}catch{saveFailed=true;}status();return !saveFailed;}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(data));globalThis.MindseaMember?.changed();saveFailed=false;readFailed=false;}catch{saveFailed=true;}status();return !saveFailed;}
   function status(){const element=$('#reflection-save-status');if(!element)return;element.textContent=saveFailed?'瀏覽器暫時無法保存。請離開前匯出備份；目前內容仍留在這個頁面。':'已暫存於這個瀏覽器，可以稍後再回來。';element.classList.toggle('failed',saveFailed);}
   const saveStatus=()=>'<p id="reflection-save-status" class="r-save-status" role="status"></p>';
   function companion(){
@@ -20,7 +20,7 @@
   globalThis.MindseaReflectionHome=()=>`<section class="container r-home-section"><div class="section-heading"><div><p class="eyebrow">WHEN YOU FEEL READY</p><h2 class="section-title">有餘裕時，再靠近自己一點</h2><p>不用一次想清楚人生。從一個生活片段，慢慢找到自己的線索。</p></div><a class="text-button" href="#self-map">我的自我地圖 ↗</a></div><div class="r-topic-grid">${topicCards()}</div></section>`;
   function hub(){
     const draft=data.draft,saved=data.entries.some(e=>e.id===draft.id),hasDraft=R.hasContent(draft)&&!saved;
-    return `<div class="container r-shell">${notice()}<section class="r-intro"><div><p class="eyebrow">A LITTLE ROOM FOR YOU</p><h1>先讓心裡的事，<br>有個位置。</h1><p class="r-sub">有點亂、有點累，或還不知道怎麼說，都可以。<br>我們一次只整理一小塊。</p></div><div class="r-intro-art">${companion()}<p>我在這裡，陪你慢慢來。</p></div></section><section class="r-welcome-panel"><h2>${hasDraft?'上次寫到一半的話，也在這裡。':'今天，先照顧眼前的自己。'}</h2><p>辨認感受 → 分開事情與想法 → 看見需要 → 留下一小步。<br>每一欄都可以略過，不用把自己說得很完整。</p><div class="r-home-actions"><a class="button" href="#checkin/${hasDraft?draft.step:0}" ${saved?'data-new-checkin':''}>${hasDraft?'接著整理':'整理此刻心情'} ${icon('arrow')}</a><a class="text-button" href="#self-map">看看我留下的線索 ↗</a></div><p class="r-small-note">約 3–5 分鐘，也可以只留下一句話。紀錄只保存在這個瀏覽器。</p></section><div class="r-section-head"><h2>有餘裕時，再慢慢認識自己</h2></div><p class="r-section-sub">從具體經驗出發，看看哪些描述有共鳴，也保留還不確定的地方。</p><div class="r-topic-grid">${topicCards()}</div><p class="r-small-note">心海獸提供自我反思提問與日常練習。測驗與角色故事是探索的線索，對自己的理解也能隨著生活改變。</p></div>`;
+    return `<div class="container r-shell">${notice()}<section class="r-intro"><div><p class="eyebrow">A LITTLE ROOM FOR YOU</p><h1>先讓心裡的事，<br>有個位置。</h1><p class="r-sub">有點亂、有點累，或還不知道怎麼說，都可以。<br>我們一次只整理一小塊。</p></div><div class="r-intro-art">${companion()}<p>我在這裡，陪你慢慢來。</p></div></section><section class="r-welcome-panel"><h2>${hasDraft?'上次寫到一半的話，也在這裡。':'今天，先照顧眼前的自己。'}</h2><p>辨認感受 → 分開事情與想法 → 看見需要 → 留下一小步。<br>每一欄都可以略過，不用把自己說得很完整。</p><div class="r-home-actions"><a class="button" href="#checkin/${hasDraft?draft.step:0}" ${saved?'data-new-checkin':''}>${hasDraft?'接著整理':'整理此刻心情'} ${icon('arrow')}</a><a class="text-button" href="#self-map">看看我留下的線索 ↗</a></div><p class="r-small-note">約 3–5 分鐘，也可以只留下一句話。紀錄先保存在這個瀏覽器；可至會員中心啟用完整同步。</p></section><div class="r-section-head"><h2>有餘裕時，再慢慢認識自己</h2></div><p class="r-section-sub">從具體經驗出發，看看哪些描述有共鳴，也保留還不確定的地方。</p><div class="r-topic-grid">${topicCards()}</div><p class="r-small-note">心海獸提供自我反思提問與日常練習。測驗與角色故事是探索的線索，對自己的理解也能隨著生活改變。</p></div>`;
   }
   function chips(values,selected,kind){return `<div class="r-chips" role="group" aria-label="${kind==='emotions'?'此刻的感受':'此刻的需要'}，最多選三個">${values.map(v=>`<button type="button" class="r-chip" data-reflection-chip="${kind}" data-value="${v}" aria-pressed="${selected.includes(v)}">${v}</button>`).join('')}</div>`;}
   function field(key,label,help,value,max=600,placeholder='寫一句也可以；還不知道的地方可以先留白。'){
@@ -71,7 +71,7 @@
     if(!custom.includes(page)){
       previousRender();
       if(page==='privacy'){
-        $('.prose').insertAdjacentHTML('beforeend','<h2>心緒整理與自我地圖</h2><p>心情片段、自我探索草稿與地圖線索保存在這個瀏覽器，不會送出私人文字進行線上分析。你可以從自我地圖匯出、匯入備份，或刪除單一片段。此版本最多保留 30 份心情整理，每個探索主題保留最近一次內容。清除本機資料也會移除這些文字。</p>');
+        $('.prose').insertAdjacentHTML('beforeend','<h2>心緒整理與自我地圖</h2><p>心情片段、自我探索草稿與地圖線索先保存在這個瀏覽器。會員可自行啟用完整同步；私人文字不會用於 AI 分析或管理者統計。你可以從自我地圖匯出、匯入備份，或刪除單一片段。此版本最多保留 30 份心情整理，每個探索主題保留最近一次內容。清除本機資料也會移除這些文字。</p>');
         $('#clear-data').textContent='清除這台裝置的測驗、花園與自我整理';
         $('#clear-data').addEventListener('click',()=>{data=R.fresh();try{localStorage.removeItem(KEY);readFailed=false;}catch{saveFailed=true;}toast('這台裝置的測驗、花園與自我整理已清除。');});
       }

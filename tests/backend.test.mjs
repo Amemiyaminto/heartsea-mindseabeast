@@ -76,3 +76,43 @@ test('Unknown imported question text stays only in the deletable private snapsho
  assert.ok(!JSON.stringify(sql.prepare('SELECT * FROM test_versions').all()).includes(snapshot.questionnaireVersion));
  await alice('account-data','DELETE',{});assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM attempts').get().n,0);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,0);
 });
+
+const memberSnapshot=()=>({schemaVersion:1,garden:globalThis.MindseaGrowth.fresh(),reflection:globalThis.MindseaReflection.fresh(),history:H.fresh(),answers:{values:{answers:Array(12).fill(null),index:0}}});
+const syncPreference={enabled:true,noticeVersion:'2026-12-03-members-v1'};
+test('Full member sync is opt-in and private; arbitrary owners and invalid snapshots cannot bypass validation',async()=>{
+ const {db,sql}=database(),env={DB:db,ADMIN_USER_IDS:'admin'},alice=client(env),bob=client(env,'bob');const state=memberSnapshot();state.reflection.draft.event='只屬於我的私人文字';
+ assert.equal((await alice('member/state','POST',{revision:0,state})).status,403);
+ assert.equal((await alice('member/preferences','POST',syncPreference)).status,200);
+ assert.equal((await alice('member/state','POST',{revision:0,state,userId:'bob'})).status,200);
+ assert.equal((await alice('member/state')).data.state.reflection.draft.event,state.reflection.draft.event);
+ assert.equal((await bob('member/state')).data.state,null);
+ const invalid=structuredClone(state);invalid.reflection.draft.event='x'.repeat(601);
+ assert.equal((await alice('member/state','POST',{revision:1,state:invalid})).status,400);
+ assert.equal((await alice('member/state')).data.revision,1);
+ assert.ok(!JSON.stringify((await client(env,'admin')('admin/statistics')).data).includes(state.reflection.draft.event));
+ assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM attempts').get().n,0);
+});
+test('Concurrent devices use atomic revisions; stale writes, stale deletes and resurrection are rejected',async()=>{
+ const {db}=database(),alice=client({DB:db});const state=memberSnapshot();await alice('member/preferences','POST',syncPreference);
+ assert.equal((await alice('member/state','POST',{revision:9,state})).status,409);
+ assert.equal((await alice('member/state','POST',{revision:0,state})).data.revision,1);
+ assert.equal((await alice('member/state','POST',{revision:0,state})).status,409);
+ state.garden.pets.kun.xp=80;assert.equal((await alice('member/state','POST',{revision:1,state})).data.revision,2);
+ assert.equal((await alice('member/state','DELETE',{revision:1})).status,409);
+ assert.equal((await alice('member/state','DELETE',{revision:2})).data.revision,3);
+ assert.equal((await alice('member/state')).data.state,null);
+ assert.equal((await alice('member/state','POST',{revision:2,state})).status,403);
+ await alice('member/preferences','POST',syncPreference);
+ assert.equal((await alice('member/state','POST',{revision:0,state})).status,409);
+ assert.equal((await alice('member/state','POST',{revision:3,state})).data.revision,4);
+ await alice('member/preferences','POST',{...syncPreference,enabled:false});
+ assert.equal((await alice('member/state','POST',{revision:4,state})).status,403);
+});
+test('Test-only deletion preserves full member backups; full deletion leaves the other account intact',async()=>{
+ const {db,sql}=database(),alice=client({DB:db}),bob=client({DB:db},'bob');
+ for(const u of [alice,bob]){await u('member/preferences','POST',syncPreference);await u('member/state','POST',{revision:0,state:memberSnapshot()});await u('preferences','POST',preferences());await u('attempts','POST',submission());}
+ await alice('test-data','DELETE',{});assert.ok((await alice('member/state')).data.state);assert.equal((await alice('attempts')).data.records.length,0);
+ await alice('account-data','DELETE',{});assert.equal((await alice('member/state')).data.state,null);assert.equal((await alice('member/preferences')).data.enabled,false);
+ assert.ok((await bob('member/state')).data.state);assert.equal((await bob('attempts')).data.records.length,1);
+ assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM member_states').get().n,1);
+});

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {build} from 'esbuild';
+import './build-member-auth.mjs';
 const target='outputs/deploy';
 fs.rmSync(target,{recursive:true,force:true});
 fs.mkdirSync(target+'/dist/server',{recursive:true});
