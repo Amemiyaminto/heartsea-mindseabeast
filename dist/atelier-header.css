@@ -7,7 +7,8 @@
  transition:box-shadow 320ms var(--a-ease),border-color 320ms ease,top 350ms var(--a-ease)
 }
 .atelier-mode .site-header{width:calc(100% - 48px);max-width:1360px;margin:12px auto 0;top:12px}
-.atelier-mode[data-atelier-page="home"] .site-header{top:16px;left:24px;right:24px;width:auto;max-width:1360px;margin:auto}
+/* Keep the header's real height in the page flow so it cannot cover Xiyu on arrival. */
+.atelier-mode[data-atelier-page="home"] .site-header{position:sticky;top:16px;left:auto;right:auto;width:calc(100% - 48px);max-width:1360px;margin:16px auto 0}
 .atelier-mode[data-atelier-page="home"] .site-header.is-scrolled{top:8px;background:#fffdf8f5;box-shadow:0 8px 25px #66516d13;border-color:#d8c7af}
 .atelier-mode .site-header .nav-inner,
 .atelier-mode[data-atelier-page="home"] .site-header .nav-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:24px;min-height:94px;padding:10px 22px;max-width:none}
@@ -47,7 +48,7 @@
 }
 @media(max-width:700px){
  .atelier-mode .site-header{width:calc(100% - 24px);margin-top:9px;top:9px;border-radius:13px}
- .atelier-mode[data-atelier-page="home"] .site-header,.atelier-mode[data-atelier-page="home"] .site-header.is-scrolled{left:12px;right:12px;top:10px;width:auto;border-radius:13px}
+ .atelier-mode[data-atelier-page="home"] .site-header,.atelier-mode[data-atelier-page="home"] .site-header.is-scrolled{left:auto;right:auto;top:10px;width:calc(100% - 24px);margin:10px auto 0;border-radius:13px}
  .atelier-mode .site-header .nav-inner,.atelier-mode[data-atelier-page="home"] .site-header .nav-inner{min-height:72px;padding:9px 13px;gap:12px}
  .atelier-mode .site-header .brand.a-image-brand{gap:10px;width:auto;flex:none;min-height:0}
  .atelier-mode .site-header .a-logo-image{width:52px;height:52px;flex-basis:52px}
