@@ -125,3 +125,11 @@
 
 .a-main-scene .a-hero h1{font-family:'Kaiti TC','BiauKai','STKaiti',var(--serif)}
 .atelier-mode .button{font-family:var(--serif);font-weight:500}
+
+/* User-supplied full circular logo, kept intact without an extra decorative rim. */
+.atelier-mode .site-header .brand.a-image-brand{position:relative;display:block;flex:0 0 96px;width:96px;min-height:64px;margin:0;letter-spacing:0;line-height:1}
+.atelier-mode .site-header .a-logo-image{position:absolute;top:50%;left:0;transform:translateY(-50%);width:96px;height:96px;max-width:none;object-fit:contain;filter:drop-shadow(0 2px 4px #433e5415)}
+.atelier-mode .site-footer .brand.a-image-brand{display:block;flex:0 0 160px;width:160px;margin:0;letter-spacing:0;line-height:1}
+.atelier-mode .site-footer .a-logo-image{display:block;width:160px;height:160px;object-fit:contain}
+.atelier-mode .about-hero img[src*="heartsea-logo"]{object-fit:contain}
+@media(max-width:700px){.atelier-mode .site-header .brand.a-image-brand{flex-basis:72px;width:72px;min-height:45px}.atelier-mode .site-header .a-logo-image{width:72px;height:72px}.atelier-mode .site-footer .brand.a-image-brand{width:100%;margin:0 auto 18px}.atelier-mode .site-footer .a-logo-image{width:148px;height:148px;margin:auto}}

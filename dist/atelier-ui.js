@@ -24,8 +24,7 @@ home=function(){return `<div class="atelier-home">
 const previousResult=result;
 result=function(...args){return previousResult(...args).replace(/<img\b[^>]*>/,`<figure class="a-result-medallion"><img class="a-result-portrait" src="${portrait}" alt="汐羽陪你回看這次探索" width="1122" height="1402"><figcaption>汐羽，陪你讀懂自己</figcaption></figure>`);};
 document.body.classList.add('atelier-mode');
-document.querySelectorAll('.brand-symbol').forEach(el=>{el.textContent='';el.classList.add('a-brand-mark');el.innerHTML='<img src="assets/growth/kun-beast.webp" width="64" height="64" alt="" aria-hidden="true">';});
-document.querySelectorAll('.brand small').forEach(el=>el.textContent='Heartsea Beasts');
+document.querySelectorAll('.brand').forEach(el=>{const footer=!!el.closest('.site-footer');el.classList.add('a-image-brand');el.setAttribute('aria-label','心海獸 Heartsea Beasts 拾光修燈所｜首頁');el.innerHTML=`<img class="a-logo-image" src="assets/brand/heartsea-logo-192.webp" srcset="assets/brand/heartsea-logo-192.webp 192w, assets/brand/heartsea-logo-384.webp 384w, assets/brand/heartsea-logo-800.webp 800w" sizes="${footer?'160px':'(max-width: 700px) 72px, 96px'}" width="192" height="192" alt="心海獸 Heartsea Beasts 拾光修燈所" decoding="async">`;});
 document.querySelectorAll('#navigation a').forEach(el=>{for(const child of el.childNodes)if(child.nodeType===3)child.textContent=child.textContent.replace(/[↗→←]/g,'');});
 const previousRender=render;
 render=function(){

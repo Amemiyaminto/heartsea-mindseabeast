@@ -25,6 +25,8 @@ Traditional Chinese psychology-exploration website. Preserve the gentle watercol
 - dist/atelier-polish.css and dist/atelier-motion.js refine the integrated scene, gold ornaments and motion. Respect reduced-motion preference, keep actions immediate, preserve reading position and focus on same-route refreshes, and do not replay entrances for autosaves.
 - dist/assets/atelier/ contains the approved hero and result portrait; growth/kun-human-female.webp is the new Xiyu full-body art. Do not revert her lantern-keeper outfit to the older heroine.
 
+- The official logo is the user-supplied circular Heartsea Beasts / 拾光修燈所 mark in dist/assets/brand/. Keep the full design and transparency intact. Original PNG and provenance are in docs/brand/. Do not replace it with a beast avatar or generated wordmark.
+
 ## Preserve
 - Storage keys mindsea-v2 and mindsea-garden-v3; keep old four-family backups compatible.
 - Growth thresholds: beast 0, chibi 80, human 200. Gender shares family growth; families grow independently. No decay.
