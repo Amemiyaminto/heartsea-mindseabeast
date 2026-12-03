@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+ <defs><g id="sprig" stroke="#b99b69" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13 43c1-17 11-28 30-30M15 32c7 0 11-3 13-9M23 20c1 7 4 11 10 13"/>
+  <path d="M17 30c-6-1-8-5-6-10 6 1 8 5 6 10Zm10-11c-1-6 2-10 7-10 1 6-2 9-7 10Zm3 13c5-4 10-4 13 1-5 4-10 4-13-1Z" fill="#e8dbc2"/>
+  <g transform="translate(23 23)" fill="#fbf4e8"><path d="M0-6c5-5 8-1 5 3 7 0 7 5 1 6 3 5-1 8-5 3-3 6-8 3-5-2-7 0-7-5-1-6-3-5 1-8 5-4Z"/><circle r="1.8" fill="#c8ab78" stroke="none"/></g>
+  <circle cx="40" cy="18" r="1.2" fill="#c8ab78" stroke="none"/>
+ </g></defs>
+ <path d="M32 6h96c18 0 26 8 26 26v96c0 18-8 26-26 26H32c-18 0-26-8-26-26V32C6 14 14 6 32 6Z" stroke="#bba16f" stroke-width="2.2"/>
+ <use href="#sprig"/><use href="#sprig" transform="translate(160 0) scale(-1 1)"/><use href="#sprig" transform="translate(0 160) scale(1 -1)"/><use href="#sprig" transform="translate(160 160) scale(-1 -1)"/>
+</svg>

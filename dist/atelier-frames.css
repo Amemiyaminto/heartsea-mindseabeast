@@ -1,0 +1,134 @@
+/* Final frame layer: decorations reserve real space inside each element. */
+.atelier-mode{--a-frame-edge:clamp(18px,1.6vw,24px);--a-frame-padding:clamp(12px,1.5vw,22px)}
+
+/* One complete surface; remove the oval, inset ring and external pseudo-frame. */
+.atelier-mode .button:not(.site-header .button){
+ position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:52px;max-width:100%;min-width:0;padding:10px 20px;margin-inline:0;
+ border:1px solid #bca16f;border-radius:10px;border-image:none;
+ background:#745d83;color:#fffafd;box-shadow:none;font-size:16px;line-height:1.55;
+ letter-spacing:.025em;white-space:normal;overflow-wrap:anywhere;text-align:center;
+ transition:transform 180ms var(--a-ease),filter 220ms ease;isolation:isolate
+}
+.atelier-mode .button:not(.site-header .button)::before,
+.atelier-mode .button:not(.site-header .button)::after{content:none;display:none}
+.atelier-mode .button.secondary:not(.site-header .button){background:#fcf8f4;color:#604c6b;box-shadow:none}
+.atelier-mode .button:not(.site-header .button):hover{background:#745d83;box-shadow:none;filter:brightness(.98);transform:translateY(-1px)}
+.atelier-mode .button.secondary:not(.site-header .button):hover{background:#fcf8f4;filter:brightness(.985)}
+.atelier-mode .button:not(.site-header .button):active,
+.atelier-mode .button:not(.site-header .button).is-pressed{transform:translateY(1px);box-shadow:none;filter:brightness(.97)}
+.atelier-mode .button:not(.site-header .button):focus-visible{outline:2px solid #8b6c9c;outline-offset:4px}
+.atelier-mode .button:not(.site-header .button):disabled{transform:none;filter:none;opacity:.5;cursor:default}
+@supports(border-image-source:url('assets/atelier/botanical-button-primary.svg')){
+ .atelier-mode .button:not(.site-header .button){
+  border:solid transparent;border-width:12px 26px;border-radius:0;padding:5px 8px;
+  border-image-source:url('assets/atelier/botanical-button-primary.svg');border-image-slice:24 48 fill;
+  border-image-width:1;border-image-outset:0;border-image-repeat:stretch;background:none
+ }
+ .atelier-mode .button.secondary:not(.site-header .button){border-image-source:url('assets/atelier/botanical-button-secondary.svg');background:none}
+ .atelier-mode .button:not(.site-header .button):hover,
+ .atelier-mode .button.secondary:not(.site-header .button):hover{background:none}
+}
+
+/* Fixed-size botanical corners with extending straight sides, without overlays. */
+.atelier-mode :is(.a-main-scene,.a-side-card,.a-arrival-card,.result-cover,.th-result,.g-soul-result-cover,.g-library-stage){
+ position:relative;min-width:0;max-width:100%;border:1px solid #c9b58e;border-radius:16px;
+ background-clip:padding-box;box-shadow:0 8px 25px #66516a08
+}
+.atelier-mode :is(.a-main-scene,.th-result,.g-library-stage)::after,
+.atelier-mode :is(.a-side-card,.a-arrival-card,.result-cover)::before{content:none;display:none}
+@supports(border-image-source:url('assets/atelier/botanical-panel-frame.svg')){
+ .atelier-mode :is(.a-main-scene,.a-side-card,.a-arrival-card,.result-cover,.th-result,.g-soul-result-cover,.g-library-stage){
+  border:var(--a-frame-edge) solid transparent;border-radius:0;
+  border-image-source:url('assets/atelier/botanical-panel-frame.svg');border-image-slice:48;
+  border-image-width:1;border-image-outset:0;border-image-repeat:stretch
+ }
+}
+.atelier-mode :is(.a-side-card,.a-arrival-card,.result-cover,.th-result,.g-soul-result-cover,.g-library-stage){padding:var(--a-frame-padding)}
+.atelier-mode .a-main-scene{padding-bottom:clamp(38px,6vw,90px)}
+.atelier-mode .a-main-scene .a-hero-actions{width:min(100%,300px);max-width:100%;margin:24px auto 20px;gap:16px}
+.atelier-mode .a-main-scene .a-hero-actions>.button{width:100%}
+.atelier-mode .a-main-scene .a-hero-note{margin:18px 0 12px;padding:0 4px}
+.atelier-mode .a-main-scene .a-portal-scene{padding:12px clamp(8px,2vw,24px) 0}
+.atelier-mode .a-main-scene .a-portals{margin:0 auto;gap:clamp(14px,1.6vw,22px);grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
+.atelier-mode .a-main-scene .a-portal{
+ --a-frame-edge:18px;min-width:0;min-height:232px;padding:16px 12px;
+ border:var(--a-frame-edge) solid transparent;border-radius:0;
+ border-image:url('assets/atelier/botanical-panel-frame.svg') 48 / 1 / 0 stretch;
+ background:linear-gradient(150deg,#fffaf4ec,#f3ecf4ec);background-clip:padding-box;
+ box-shadow:none;filter:none;transition:transform 220ms var(--a-ease),filter 220ms ease
+}
+.atelier-mode .a-main-scene .a-portal::before{content:none;display:none}
+.atelier-mode .a-main-scene .a-portal:hover{transform:translateY(-3px);filter:brightness(1.025)}
+.atelier-mode .a-main-scene .a-portal:active{transform:translateY(1px)}
+.atelier-mode .a-main-scene .a-portal h2{font-size:clamp(19px,1.7vw,23px);line-height:1.65;letter-spacing:.04em;margin:10px 0 5px}
+.atelier-mode .a-main-scene .a-portal p{font-size:15px;line-height:1.8;overflow-wrap:anywhere}
+
+/* Portrait and action occupy separate rows, including long result names. */
+.atelier-mode .a-side-record,.atelier-mode .a-side-story{grid-template-columns:clamp(76px,7vw,100px) minmax(0,1fr);gap:0 14px}
+.atelier-mode .a-side-record .a-side-portrait{width:100%;max-width:100px;height:112px;grid-column:1;grid-row:2/4;margin:0;box-shadow:none;border-radius:50px}
+.atelier-mode .a-side-record>h3,.atelier-mode .a-side-record>p,
+.atelier-mode .a-side-story>h3,.atelier-mode .a-side-story>p{grid-column:2;min-width:0;overflow-wrap:anywhere}
+.atelier-mode .a-side-record>h3,.atelier-mode .a-side-story>h3{font-size:20px;line-height:1.65;margin:0 0 6px}
+.atelier-mode .a-side-record>p,.atelier-mode .a-side-story>p{font-size:15px;line-height:1.85;margin:0}
+.atelier-mode .a-side-record>.button,.atelier-mode .a-side-story>.button{grid-column:1/-1;grid-row:4;width:100%;margin:18px 0 0}
+.atelier-mode .a-side-story .a-story-thumb{grid-column:1;grid-row:2/4;width:100%;height:auto;min-height:106px;align-self:stretch;margin:0;border-radius:12px}
+.atelier-mode .a-side-quiz{padding-top:144px}
+.atelier-mode .a-side-sky{height:150px}
+.atelier-mode .a-side-card .a-side-title{margin-bottom:18px;font-size:21px;line-height:1.6}
+.atelier-mode .a-side-card .a-side-title::after{content:none;display:none}
+.atelier-mode .a-side-quiz>h2{font-size:22px;line-height:1.7}
+.atelier-mode .a-side-quiz>.button{margin:12px auto 4px}
+.atelier-mode .a-mini-families{gap:10px;padding:5px 1px 12px}
+
+.atelier-mode .a-side-portrait::before,.atelier-mode .a-family-portrait::after,.atelier-mode .a-keeper-art::before{content:none;display:none}
+.atelier-mode .a-result-medallion::before{box-shadow:none;border-color:#c6ac7f}
+.atelier-mode :is(.panel,.r-card,.member-card,.th-record,.g-task){border-color:#dfd2df;box-shadow:none}
+.atelier-mode :is(.a-home-layout,.a-home-side,.result-cover,.g-library-stage,.g-soul-result-cover)>*{min-width:0}
+.atelier-mode :is(.quiz-actions,.r-flow-actions,.r-summary-actions,.th-detail-actions,.member-actions,.a-rail-controls){gap:16px;flex-wrap:wrap}
+.atelier-mode .a-rail-controls{row-gap:20px}
+
+@media(max-width:1100px){
+ .atelier-mode .a-home-layout{grid-template-columns:minmax(0,1fr)}
+ .atelier-mode .a-home-side{gap:20px;padding-top:24px}
+}
+@media(max-width:700px){
+ .atelier-mode{--a-frame-edge:18px;--a-frame-padding:12px}
+ .atelier-mode .a-home-layout{margin:12px 12px 0}
+ .atelier-mode .a-main-scene{--a-hero-art-height:clamp(280px,86vw,380px);padding-bottom:28px}
+ .atelier-mode .a-main-scene>.a-hero-image{height:var(--a-hero-art-height);object-position:12% 28%}
+ .atelier-mode .a-main-scene .a-hero{padding:0 12px 12px}
+ .atelier-mode .a-main-scene .a-hero-copy{width:100%;margin:2px 0 0;padding:0}
+ .atelier-mode .a-main-scene .a-hero h1{font-size:clamp(24px,6.4vw,30px);margin:0;letter-spacing:.015em;line-height:1.8}
+ .atelier-mode .a-main-scene .a-hero-signature{top:calc(var(--a-hero-art-height) - 54px);left:14px;max-width:calc(100% - 28px);flex-wrap:wrap;gap:4px 8px;font-size:17px;padding:5px 10px}
+ .atelier-mode .a-main-scene .a-hero-actions{width:100%;max-width:310px;margin:22px auto;gap:16px}
+ .atelier-mode .a-main-scene .a-hero-note{font-size:14px;line-height:1.9;margin:18px 0 10px}
+ .atelier-mode .a-main-scene .a-portal-scene{padding:8px 10px 0}
+ .atelier-mode .a-main-scene .a-portal-heading{font-size:20px;line-height:1.8;margin:8px 0 18px;letter-spacing:.02em}
+ .atelier-mode .a-main-scene .a-portals{grid-template-columns:minmax(0,1fr);gap:16px}
+ .atelier-mode .a-main-scene .a-portal{--a-frame-edge:16px;display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:0 14px;min-height:120px;padding:10px 12px;text-align:left}
+ .atelier-mode .a-main-scene .a-portal .a-sign{position:static;grid-column:1;grid-row:1/3;width:52px;height:52px;margin:0}
+ .atelier-mode .a-main-scene .a-portal h2{grid-column:2;margin:0 0 4px;font-size:21px;letter-spacing:.025em}
+ .atelier-mode .a-main-scene .a-portal p{grid-column:2;margin:0;font-size:15px;line-height:1.75}
+ .atelier-mode .a-side-record,.atelier-mode .a-side-story{grid-template-columns:86px minmax(0,1fr);gap:0 12px}
+ .atelier-mode .a-home-side{gap:20px;padding-top:22px}
+ .atelier-mode .a-side-card .a-side-title{font-size:22px}
+ .atelier-mode .a-arrival-card{margin-top:28px}
+ .atelier-mode .result-cover{gap:20px}
+ .atelier-mode .result-cover>div,.atelier-mode .a-result-medallion{max-width:100%;min-width:0}
+ .atelier-mode :is(.quiz-actions,.r-flow-actions){align-items:stretch}
+ .atelier-mode :is(.quiz-actions,.r-flow-actions)>.button{flex:1 1 180px}
+ .atelier-mode .a-rail-controls>.button{order:3;flex:1 0 100%}
+}
+@media(max-width:380px){
+ .atelier-mode{--a-frame-edge:16px;--a-frame-padding:10px}
+ .atelier-mode .button:not(.site-header .button){font-size:15px}
+ .atelier-mode .a-main-scene .a-hero{padding-inline:8px}
+ .atelier-mode .a-main-scene .a-portal{grid-template-columns:44px minmax(0,1fr);gap:0 10px;padding-inline:8px}
+ .atelier-mode .a-main-scene .a-portal .a-sign{width:44px;height:44px}
+ .atelier-mode .a-main-scene .a-portal h2{font-size:19px}
+ .atelier-mode .a-side-record,.atelier-mode .a-side-story{grid-template-columns:72px minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ .atelier-mode .button:not(.site-header .button),.atelier-mode .a-main-scene .a-portal{transition:none;transform:none!important;filter:none!important}
+}

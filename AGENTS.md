@@ -26,6 +26,7 @@ Traditional Chinese psychology-exploration website. Preserve the gentle watercol
 - dist/assets/atelier/ contains the approved hero and result portrait; growth/kun-human-female.webp is the new Xiyu full-body art. Do not revert her lantern-keeper outfit to the older heroine.
 
 - dist/atelier-header.css is the final header refinement layer: light ivory surface, muted lavender navigation, contained original logo, centered desktop links and separate primary action. Keep the existing menu and action elements when rearranging so their handlers remain attached.
+- dist/atelier-frames.css loads last and owns body button/panel frames. Botanical SVGs use nine-slice border images with real border space and no outset; do not restore oval outlines, inset rings, external pseudo-frames or whole-image stretching. Header controls remain simple. Side-card portraits must end before the full-width action row; mobile portals stack vertically.
 - Keep the homepage header sticky and in normal flow so its actual height reserves space above Xiyu's artwork on mobile and desktop; do not restore a fixed overlay.
 - The official logo is the user-supplied circular Heartsea Beasts / 拾光修燈所 mark in dist/assets/brand/. Keep the full design and transparency intact. Original PNG and provenance are in docs/brand/. Do not replace it with a beast avatar or generated wordmark.
 

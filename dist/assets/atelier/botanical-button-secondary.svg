@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="80" viewBox="0 0 280 80" fill="none">
+ <defs><linearGradient id="surface" x1="0" y1="0" x2="0" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#fffdf8"/><stop offset="1" stop-color="#f4ecf3"/></linearGradient>
+ <g id="leaf" stroke="#b79864" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 50c7-2 12-9 13-19M22 43c-7-1-8-6-6-10 6 1 8 5 6 10Zm5-8c-1-6 2-10 7-10 1 6-2 9-7 10Z"/><path d="m23 52 2-4 4 2-2 4Z" fill="#b79864" stroke="none"/></g></defs>
+ <path d="M42 8h196c8 0 13 4 16 11l6 12 11 9-11 9-6 12c-3 7-8 11-16 11H42c-8 0-13-4-16-11l-6-12-11-9 11-9 6-12C29 12 34 8 42 8Z" fill="url(#surface)" stroke="#bca16f" stroke-width="2" stroke-linejoin="round"/>
+ <use href="#leaf"/><use href="#leaf" transform="translate(280 0) scale(-1 1)"/>
+</svg>
