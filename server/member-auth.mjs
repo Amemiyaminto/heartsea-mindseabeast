@@ -1,4 +1,4 @@
-// Supabase owns Google/Email verification. Passwords and provider secrets never enter D1.
+// Supabase owns Google/Email verification. Provider secrets never enter browser or application data.
 export function authSettings(env) {
   const external = !!env.MEMBER_AUTH_PROVIDER && env.MEMBER_AUTH_PROVIDER !== 'sites';
   let url = null;

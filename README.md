@@ -15,7 +15,7 @@
 - [心海夥伴圖鑑](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#characters)
 - [GitHub 儲存庫](https://github.com/Amemiyaminto/heartsea-mindseabeast)
 
-預覽站目前採私人存取，可能需要登入具有存取權的 ChatGPT 帳號。網站的存取登入與「玩家帳號同步」是不同功能；此版本可選擇啟用測驗保存或完整會員同步（包含花園、日記、心情、自我整理及草稿）。Google／Email 介面與驗證串接已實作，但擁有者尚未建立 Supabase 專案；目前仍以網站帳號測試，不代表一般會員已可註冊。
+預覽站目前採私人存取，可能需要登入具有存取權的 ChatGPT 帳號。網站的存取登入與「玩家帳號同步」是不同功能；此版本可選擇啟用測驗保存或完整會員同步（包含花園、日記、心情、自我整理及草稿）。Google／Email 介面與驗證串接已實作，Supabase 遠端資料庫與 Edge API 已建立並完成資料庫權限／交易驗證；正式站仍以網站帳號及 D1 運行，待擁有者完成 Email／Google 設定後一起切換。詳見 [實際建置進度](docs/SUPABASE-MIGRATION.md) 與 [手機設定步驟](docs/MEMBERSHIP-SETUP.md)，一般會員尚未開放註冊。
 
 ## 正式 Logo
 

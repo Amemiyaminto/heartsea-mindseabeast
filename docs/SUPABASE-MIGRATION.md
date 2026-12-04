@@ -1,50 +1,47 @@
-# Supabase 集中式資料庫遷移
+# Supabase 集中式資料庫：實際進度
 
-更新：2026-12-04（台灣時間）。使用者已確認：Supabase 同時負責 Google／Email 登入與全部網站資料，使用 Free 方案。
+更新：2026-12-04。使用者已選擇 Supabase 負責 Google／Email 登入與全部網站資料。
 
-## 現況與實際進度
+## 已完成
 
-- 正式網站仍使用 Sites 託管與 D1。已確認有九張資料表；本輪只讀取資料表名稱，沒有讀取或搬移個人內容。
-- Supabase 整合已安裝，但目前對話尚無可用的 Supabase 專案操作連線。需要完成帳號連接／授權後，才能檢查 Organization、專案、Free 配額與地區。
-- 尚未建立 Supabase 專案、資料表或正式遷移；沒有更改現站登入、資料來源或存取範圍。
-- 原本「Supabase 只管登入，D1 存資料」的規劃已被此決定取代；舊程式仍正常運行，等新後端完成驗證再切換。
+- 已連接你現有的 `heartsea-members` 組織與專案，沒有另建付費專案或升級方案。
+- Project reference：`awikcjgkfmfqrywaceic`，東京 `ap-northeast-1`，API URL：`https://awikcjgkfmfqrywaceic.supabase.co`。
+- 已在遠端 PostgreSQL 的私人 `heartsea` schema 建立九張業務資料表，加上一張管理員允許清單 `administrators`。所有資料表啟用 RLS；一般會員只有本人資料的 SELECT 權限，不能直接寫入已驗證作答。
+- 已載入四份不可覆寫的發布題庫／固定結果；不串接付費 AI。
+- 已部署 `heartsea-api` Edge Function，啟用 JWT 驗證，並再次向 Auth 驗證會員與 Email。管理金鑰只使用 Supabase 平台注入的伺服器環境值，不存入 Sites、前端或 Git。
+- 多表保存透過僅限 service-role 執行的固定操作 RPC，在單次交易內完成。不接受任意 SQL。
+- 已完成前端同來源 API 代理與資料庫適配器；保留既有回應格式、後端計分、同意、提交重送與完整同步版本規則。
+- 第一版 Supabase 統計採即時計算，不使用共享統計快取；`statistics_cache` 保留相容結構。撤回同意後下次查詢直接反映。
 
-## 建置順序
+## 驗證與清理
 
-1. 取得已授權的 Supabase 連線，列出可用組織及既有專案，避免重複建立。僅使用 Free 方案；若組織或額度不允許免費建立，回報具體限制，不自行升級付費。
-2. 選定／建立心海獸專案，記錄服務回傳的真實 project reference、region 與 Project URL，不能自行編造。
-3. 建立版本化 PostgreSQL 遷移與資料擁有者權限，保留既有同意、題庫版本、結果快照與同步衝突規則。
-4. 先完成資料庫與伺服器存取測試，再接 Email 驗證登入；Google OAuth 的 Provider 設定需具備使用者自己的 Google Client 設定。
-5. 改寫網站伺服器資料存取層，保留後端計分。不能只把 Supabase URL 填進環境變數就宣稱網站已使用新資料庫。
-6. 分別以兩個測試帳號驗證隔離、保存、跨裝置讀取、衝突、刪除與唯讀統計。測試資料與使用者真實內容分開。
-7. 確認既有資料擁有者對應與匯入來源，先備份、驗證筆數及內容，再切換正式來源。原 D1 保留至遷移可核對，避免無法回復。
+- 原有及新增的十個測試檔、來源檢查、Sites 建置與 Edge 建置通過。
+- `supabase/tests/membership.sql` 已在真實遠端 PostgreSQL 執行，驗證兩個合成帳號的 RLS、禁止會員呼叫特權 RPC／直接寫入、批次原子回復、版本比較、暫停、刪除隔離。整份測試使用 BEGIN／ROLLBACK，不保留測試帳號或私人紀錄。
+- 曾以合成帳號驗證真實 Auth token 與 session；當時保存測試發現平台禁止沒有 WHERE 的快取清除。現已改為不寫入統計快取，相關適配器測試通過。
+- 臨時高權限測試端點被自動審核阻擋後，已停用為固定 410，並恢復 JWT 驗證；不再建立或呼叫這類端點。
+- 尚未完成真實 Email OTP、Google OAuth 或手機跨裝置端到端驗收，不能宣稱一般會員現在已可登入。
 
-## 目前九張資料表的遷移範圍
+## 尚未切換正式網站
 
-| 現有資料 | 新資料庫需保留的意義 |
-| --- | --- |
-| users | 會員的穩定身分、建立時間與保存／統計選擇；與 Supabase auth.users 建立明確對應 |
-| test_versions | 已發布且不可覆寫的題目與選項版本 |
-| result_templates | 固定結果內容版本，不串付費 AI |
-| attempts | 每次完成／匯入的測驗、可信上傳時間、來源、提交指紋與結果快照 |
-| answers | 每次作答的題號與答案，與完成紀錄以交易寫入 |
-| consents | 同意說明版本、選擇及時間 |
-| statistics_cache | 受樣本保護的彙整統計，不暴露原始答案 |
-| member_preferences | 完整私人資料同步選擇及其說明版本 |
-| member_states | 花園、日記、心情、自我整理、測驗歷史與草稿的完整備份；保留原子版本比較與刪除規則 |
+正式 Sites 仍使用現有 Sites 身分與 D1，保留可用流程與私人分享範圍。新的 Supabase 連接程式已準備好，但不在 Email 設定完成前啟用。
 
-PostgreSQL 型別、外鍵、索引與權限將以真實專案及驗證過的 migration 為準。此表是遷移範圍，不表示遠端資料表已建立。
+檢查舊 D1 的 users 為零筆，沒有既有雲端會員內容需要搬移。本機 localStorage 保留；之後由本人明確啟用同步。不能把相同 Email 當成舊 Sites 身分與新 Supabase 身分的合併依據。
 
-## 權限與計分不可退步
+目前一般 Email provider 已啟用、Google provider 未啟用。現有工具不支援修改 Supabase Auth 的回跳、寄信模板、Google Client Secret 或 SMTP；這些需你用控制台完成，詳見 [手機設定步驟](MEMBERSHIP-SETUP.md)。
 
-- 會員只能讀取／操作本人內容；資料擁有者使用驗證成功的登入身分，不能信任瀏覽器傳入的 owner ID。
-- 資料表啟用適當 RLS，匿名角色無法讀取私人資料。驗證過的測驗及答案不開放任意前端直接寫入，避免繞過後端計分。
-- 管理者只能查看經同意、達既有最小樣本要求的彙整結果，不提供逐人內容、原始答案瀏覽或題目編輯。
-- 全部寫入多表的操作必須保留原子性；同次提交重送不重複新增，兩台裝置的舊版本不能覆蓋新內容。
-- Sites 身分與 Supabase 身分不同，不因 Email 相同自動合併私人資料。舊本機匯入仍標記為未驗證歷史，不加入統計。
-- 心情、日記與界線／生活文字不送給 AI，也不加入管理者原始資料瀏覽。
-- 管理金鑰、資料庫密碼、OAuth secret 與 SMTP 密碼只存放在適當服務的安全設定中，不放入對話、前端或 Git。
+管理員清單目前保持空白。新增帳號的操作遭自動審核拒絕，理由是需要你明確指定可查看統計的 Email；不自動將網站擁有者或第一位註冊者提升權限。
 
-## 目前使用者需要完成的步驟
+## 完成手機設定後的啟用步驟
 
-完成 Supabase 帳號連接／授權。只有註冊或安裝，尚不足以讓目前對話列出及管理專案。連線就緒後接續原建置工作，不再重問是否採用集中式 Supabase。
+1. 確認 Site URL／Redirect URLs 與驗證碼模板；先測本人 Email，Google 可稍後另行完成。
+2. Sites runtime 一起設定 `MEMBER_AUTH_PROVIDER=supabase`、`MEMBER_DATA_PROVIDER=supabase`、`SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`，重新部署相同已保存版本。這是實際切換點，不能只設 URL 就宣稱資料已搬遷。
+3. 確認本人 Email／Google 登入與兩個會員的實際保存、跨裝置、衝突、刪除；若失敗不切換或回復原 runtime，保留本機資料。
+4. 依使用者明確提供的管理員 Email 設定私有允許清單，測試只讀彙整統計。樣本至少十個不同帳號；任何正數小格不足十時隱藏整組分布。
+5. 公開給其他人前，另行決定 Sites 分享範圍並完成寄信服務。沒有自行改為公開。
+
+## 維護
+
+- 已套用的遠端 migration 由原生工具記錄版本；本地 SQL 檔由 CLI 3.5.0 的 `migration new` 建立，內容保留在 `supabase/migrations/`，不要改寫已套用 SQL。遠端服務生成的版本號可能與本地建立時間不同，勿重複套用初始化 migration。
+- `server/postgres-operations.mjs` 是固定操作清單；`server/postgres-db.mjs` 只讓伺服器選取清單內的操作。新增路徑必須同步審查 SQL、交易及權限。
+- 修改 Edge 來源後執行 `npm run build:supabase`；部署 `outputs/supabase/heartsea-api.mjs`，維持 `verify_jwt=true`。
+- Supabase 的資料維護者技術上仍可存取資料；RLS 保護應用會員權限，不等於端到端加密。私人自由文字不加入管理者統計、不送給 AI。

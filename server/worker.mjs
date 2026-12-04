@@ -1,3 +1,4 @@
+import {supabaseProxy} from './supabase-proxy.mjs';
 import {H,CATALOG,NOTICE_VERSION,MIN_SAMPLE,score} from './definitions.mjs';
 import {memberIdentity,publicAuthSettings} from './member-auth.mjs';
 import {memberStateRoute} from './member-state.mjs';
@@ -125,9 +126,9 @@ export async function api(request,env){
 }
 export default {async fetch(request,env){
  try{
-  const url=new URL(request.url);if(url.pathname.startsWith('/api/'))return await api(request,env);
+  const url=new URL(request.url);if(url.pathname.startsWith('/api/'))return env.MEMBER_DATA_PROVIDER==='supabase'?await supabaseProxy(request,env,json):await api(request,env);
   if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
   if(env.ASSETS)return env.ASSETS.fetch(request);
   return new Response('Static assets unavailable',{status:503});
- }catch(error){const known=error instanceof ApiError||[401,503].includes(error.status);return json({error:known?error.message:'雲端操作暫時失敗，請保留本機紀錄並稍後重試。'},known?error.status:503);}
+ }catch(error){if(!(error instanceof ApiError)&&![401,503].includes(error.status))console.error('heartsea-api-failure',error.code||error.name,error instanceof TypeError?error.message:'operation failed');const known=error instanceof ApiError||[401,503].includes(error.status);return json({error:known?error.message:'雲端操作暫時失敗，請保留本機紀錄並稍後重試。'},known?error.status:503);}
 }};

@@ -1,5 +1,7 @@
 # 測驗雲端保存
 
+2026-12-04 更新：以下 D1 說明是現站保留模式。新的 Supabase 全資料後端已建立，尚待 Email／Google 設定及正式切換；請先看 [真實建置進度](SUPABASE-MIGRATION.md)。Supabase 模式不使用共享統計快取，管理者改由私人 `heartsea.administrators` 允許清單控制，不能沿用 Sites 管理名單當作已完成授權。
+
 目前沿用原生前端與私人 Sites。Worker API 使用平台注入的登入身分，D1 保存四種測驗。沒有 AI API、獨立密碼系統或自行維運的主機。Google／Email 會員整合使用託管 Supabase Auth；未設定前沿用私人 Sites 身分，設定後只接受向 Supabase 驗證成功的會員權杖。詳見 [手機設定步驟](MEMBERSHIP-SETUP.md)。
 
 ## 資料與操作

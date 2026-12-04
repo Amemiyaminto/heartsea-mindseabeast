@@ -19,7 +19,7 @@ globalThis.MindseaAuth={
  get config(){return config;},get error(){return initialError;},
  async headers(){await ready;if(initialError)throw Error(initialError);if(!client)return {};const {data,error}=await client.getSession();if(error)throw Error('登入已失效，請重新登入。');return data.session?{Authorization:'Bearer '+data.session.access_token}:{};},
  async google(){await ready;const {error}=await requireClient().signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/#member'}});if(error)throw Error('Google 登入未完成，請確認服務設定後重試。');},
- async email(email){await ready;const {error}=await requireClient().signInWithOtp({email,options:{shouldCreateUser:true}});if(error)throw Error('驗證信未送出，請稍後重試或確認 Email 登入設定。');},
+ async email(email){await ready;const {error}=await requireClient().signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/#member'}});if(error)throw Error('驗證信未送出，請稍後重試或確認 Email 登入設定。');},
  async verify(email,token){await ready;const {error}=await requireClient().verifyOtp({email,token,type:'email'});if(error)throw Error('驗證碼無效或已過期，請重新寄送。');},
  async signout(){await ready;if(client){const {error}=await client.signOut({scope:'local'});if(error)throw Error('登出未完成，請稍後再試。');}else location.assign('/signout-with-chatgpt?return_to=%2F%23member');}
 };
