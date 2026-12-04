@@ -24,7 +24,7 @@ function complete(testId,answers,selectedCode,allowCloud=true){
   if(draft?.version&&draft.version!==version(testId))throw Error('題庫已更新，請先重新開始這份測驗，再保存新版紀錄。');
   if(draft?.status==='completed'){
    const previous=repo.data.records.find(r=>r.id===draft.id);
-   if(previous&&JSON.stringify(previous.answers)===JSON.stringify(answers)){lastRecordId=previous.id;return repo.save();}
+   if(previous&&JSON.stringify(previous.answers)===JSON.stringify(answers)){lastRecordId=previous.id;if(testId==='heartsource'&&allowCloud)globalThis.MindseaCloud?.onCompleted(previous);return repo.save();}
    draft=null;
   }
   if(!draft)draft={id:H.newId(),startedAt:null,updatedAt:now,status:'draft',version:version(testId)};

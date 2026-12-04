@@ -81,7 +81,7 @@ function historyUI(s=storage()){
  const app=node('#app');Object.defineProperty(app,'innerHTML',{get:()=>output.html,set:v=>{output.html=v;output.append='';}});
  app.querySelector=()=>({insertAdjacentHTML:(_,html)=>{output.append+=html;}});
  const c=vm.createContext({Intl,Date,Math,localStorage:s,location:{hash:'#self-map/tests'},document:{querySelectorAll:()=>[]},window:{scrollTo(){}},$:node,app,canvasVersion:0,activeCanvas:null,icon:()=>'',closeModal(){},modal(html){output.modal=html;},toast(message){output.toast=message;},render(){},state(id){return current[id]??=(JSON.parse(s.getItem('mindsea-v2')||'{}')[id]||{answers:Array(12).fill(null),index:0});}});
- for(const file of ['data.js','growth-core.js','test-history-core.js','test-history-ui.js'])vm.runInContext(fs.readFileSync(path.join(dist,file),'utf8'),c,{filename:file});
+ for(const file of ['data.js','growth-core.js','heartsource-core.js','test-history-core.js','test-history-ui.js'])vm.runInContext(fs.readFileSync(path.join(dist,file),'utf8'),c,{filename:file});
  return {c,output,node,current,read:()=>JSON.parse(s.getItem(H.KEY)||'{"records":[],"drafts":{}}'),navigate(hash){c.location.hash=hash;vm.runInContext('render()',c);}};
 }
 test('Production completion hooks archive all four tests, preserve retakes and survive reload',()=>{
@@ -117,4 +117,8 @@ test('History renders escaped snapshots and warns when completion cannot be save
  u.c.MindseaHistoryUI.beginLegacyDraft('emotions');assert.equal(u.c.MindseaHistoryUI.completeLegacy('emotions'),false);
  u.navigate('#self-map/tests');assert.ok(u.output.html.includes('尚未成功寫入瀏覽器'));
  assert.ok(u.output.html.includes('已完成的測驗 <span>2 份'));assert.equal(u.read().records.length,1);
+});
+
+test('A person can opt in to server scoring after initially keeping the same heartsource result local',()=>{
+ const u=historyUI(),api=u.c.MindseaHistoryUI,uploads=[];u.c.MindseaCloud={onCompleted:r=>uploads.push(r.id)};api.beginHeartsource();const answers=Array(36).fill(2);assert.equal(api.completeHeartsource(answers,false),true);assert.equal(uploads.length,0);assert.equal(api.completeHeartsource(answers,true),true);assert.equal(uploads.length,1);assert.equal(u.read().records.filter(r=>r.testId==='heartsource').length,1);assert.equal(uploads[0],u.read().records[0].id);
 });
