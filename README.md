@@ -2,13 +2,21 @@
 
 陪伴使用者先整理當下的混亂與情緒，再透過心理探索、生活提問與角色陪伴，慢慢認識自己的繁體中文網站。
 
-目前的產品順序是：**先安頓感受 → 整理事情與想法 → 看見需要 → 留下一小步 → 有餘裕時再探索自己。**
+目前的主要動線是：**十二心源價值探索 → 自選情緒／界線／需要／目標練習 → 實際觀察 → 回看與調整。** 所有安定方法一開始就能使用，不必先完成測驗。
 
 本專案使用原生 HTML、CSS 與 JavaScript，可在 Codex Cloud 繼續開發與測試；正式網站由前端靜態資產與小型 Worker API 組成，測驗雲端紀錄使用 D1。
+
+## 心理學內容更新
+
+新增 36 題、12 面向的原創十二心源價值探索，以及七站十四張可略過的練習卡、情緒觀察點與旅程備份。分類參考 Schwartz 價值研究，不是已驗證的十二種固定人格；舊八型結果保留不重算。[完整依據、計分與後續研究計畫](docs/PSYCHOLOGY-IMPLEMENTATION.md)。新增資料需於會員中心重新同意同步範圍。
 
 ## 網站入口
 
 - [目前的私人預覽](https://heartsea-cloud-preview.blackdog14.chatgpt.site/)
+- [十二心源探索](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#heartsource)
+- [七站練習旅程](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#journey)
+- [情緒潮汐觀察](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#emotion-flow)
+- [心理學依據](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#research)
 - [自我整理](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#reflect)
 - [我的測驗紀錄](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#self-map/tests)
 - [我的自我地圖](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#self-map)

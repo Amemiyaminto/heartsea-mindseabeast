@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),{webcrypto}=require('node:crypto');
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),{webcrypto,createHash}=require('node:crypto');
 require('../dist/growth-core.js');const G=global.MindseaGrowth,R=require('../dist/reflection-core.js'),H=require('../dist/test-history-core.js');
 global.MindseaReflection=R;global.MindseaTestHistory=H;const D=require('../dist/member-data.js');
 const fingerprint=async state=>Buffer.from(await webcrypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(state)))).toString('hex');
@@ -11,10 +11,10 @@ async function controller({owner='alice',offline=false}={}){
  values['mindsea-member-device-v1']=JSON.stringify({userId:owner,revision:2,fingerprint:await fingerprint(state),enabled:true});
  function node(id){if(!nodes.has(id))nodes.set(id,{dataset:{},classList:{remove(){},toggle(){}},appendChild(){},setAttribute(){},querySelectorAll(){return[];},addEventListener(event,fn){this[event]=fn;},focus(){}});return nodes.get(id);}
  const app=node('#app');
- const ctx=vm.createContext({MindseaMemberData:D,MindseaAuth:{ready:Promise.resolve(),config:{enabled:false},error:'',headers:async()=>({})},MindseaGrowth:G,MindseaReflection:R,MindseaTestHistory:H,localStorage:storage,crypto:webcrypto,TextEncoder,Intl,Date,JSON,Blob,URL,console,app,$:node,canvasVersion:0,activeCanvas:null,render(){},modal(){},closeModal(){},location:{hash:'#member',reload(){}},document:{createElement:()=>node('created')},window:{addEventListener(name,fn){events[name]=fn;}},setTimeout(fn){timers.set(++sequence,fn);return sequence;},clearTimeout(id){timers.delete(id);},fetch:async(url,options={})=>{
+ const ctx=vm.createContext({MindseaMemberData:D,MindseaAuth:{ready:Promise.resolve(),config:{enabled:false},error:'',headers:async()=>({})},MindseaGrowth:G,MindseaReflection:R,MindseaTestHistory:H,localStorage:storage,crypto:{subtle:{async digest(algorithm,bytes){return createHash('sha256').update(bytes).digest();}}},TextEncoder,Intl,Date,JSON,Blob,URL,console,app,$:node,canvasVersion:0,activeCanvas:null,render(){},modal(){},closeModal(){},location:{hash:'#member',reload(){}},document:{createElement:()=>node('created')},window:{addEventListener(name,fn){events[name]=fn;}},setTimeout(fn){timers.set(++sequence,fn);return sequence;},clearTimeout(id){timers.delete(id);},fetch:async(url,options={})=>{
   const data=options.body?JSON.parse(options.body):null;calls.push({url,options,data});let response,status=200;
   if(url==='/api/session')response={signedIn:true,userId:'alice',email:'alice@example.test',authProvider:'sites',available:true,isAdmin:false};
-  else if(url==='/api/member/preferences')response={enabled:server.enabled,noticeVersion:'2026-12-03-members-v1'};
+  else if(url==='/api/member/preferences')response={enabled:server.enabled,noticeVersion:'2026-12-04-learning-v1'};
   else if(url==='/api/member/state'&&options.method==='POST'){
    if(server.offline)throw Error('offline');
    if(data.revision!==server.revision){status=409;response={error:'另一台裝置已更新'};}else{server.state=data.state;server.revision++;response={revision:server.revision,updatedAt:server.updatedAt};}

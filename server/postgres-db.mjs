@@ -11,7 +11,7 @@ export function postgresDatabase(url,serviceKey){
   // Avoid shared cache writes and stale consent on the Free deployment.
   const commands=items.filter(item=>!isCache(item));
   if(!commands.length)return items.map(empty);
-  const response=await fetch(url+'/rest/v1/rpc/heartsea_backend',{
+  const response=await fetch(url+'/rest/v1/rpc/heartsea_backend_v2',{
    method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'},
    body:JSON.stringify({operations:commands.map(item=>({operation:item.operation,args:item.args}))}),
    signal:AbortSignal.timeout(15000),redirect:'error'

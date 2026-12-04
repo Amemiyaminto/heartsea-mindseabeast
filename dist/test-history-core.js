@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const KEY='mindsea-test-history-v1',IDS=['values','emotions','self','soul'];
+const KEY='mindsea-test-history-v1',IDS=['values','emotions','self','soul','heartsource'];
 const copy=x=>JSON.parse(JSON.stringify(x));
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const text=(x,max=2000)=>typeof x==='string'&&x.length<=max;
@@ -30,16 +30,24 @@ function captureSoul(G,answers,meta={}){
  record.result={title:r.matches.length>1?'幾道微光之間':selected.name,summary:selected.description,tip:selected.reminder,matches:r.matches.map(t=>({id:t.code,name:t.name,description:t.description})),dimensions:G.AXES.map((a,i)=>({id:'axis-'+i,label:a.name,raw:r.scores[i],max:4,divisor:1,unit:'axis',left:a.left,right:a.right}))};
  return normalizeRecord(record)||(()=>{throw Error('無法建立靈譜紀錄。')})();
 }
+function heartsourceQuestions(S){return S.QUESTIONS.map(q=>({id:q.id,text:q.text,options:S.OPTIONS.map((label,value)=>({id:'importance-'+value,label,value,dimension:q.dimension}))}));}
+function captureHeartsource(S,answers,meta={}){
+ const record=metadata('heartsource','十二心源價值探索','heartsource',heartsourceQuestions(S),answers,meta),r=S.classify(answers);
+ record.scoringVersion='heartsource-1';
+ record.result={title:r.raw.every(v=>v===0)?'暫時還沒有共鳴的方向':r.flat?'這次沒有單一主心源':r.matches.length>1?'幾個同樣重要的方向':r.matches[0].name,summary:r.flat?'這次十二個方向的分數相同，先保留完整輪廓，不必勉強選一型。':r.matches.length>1?'這些方向在本次答案中同分；它們是生活價值的線索，不是固定人格。':r.matches[0]?.description||'這些目標目前可能不太貼近你，可以稍後再探索。',tip:'選一個有共鳴或不符合的方向，回想一次具體的選擇；再選一項自己願意嘗試的生活練習。',matches:r.matches.map(t=>({id:t.id,name:t.name,description:t.description})),dimensions:S.TYPES.map((t,i)=>({id:t.id,label:t.label,raw:r.raw[i],max:12,divisor:3,unit:'mean',left:'',right:''}))};
+ return normalizeRecord(record)||(()=>{throw Error('無法建立十二心源紀錄。')})();
+}
 function normalizeRecord(x){
- if(!object(x)||!identifier(x.id)||!IDS.includes(x.testId)||!text(x.testTitle,100)||!['choice','scale','soul'].includes(x.mode)||!['completed','legacy-import'].includes(x.origin)||!date(x.savedAt)||!(x.startedAt===null||date(x.startedAt))||!(x.completedAt===null||date(x.completedAt)))return null;
+ if(!object(x)||!identifier(x.id)||!IDS.includes(x.testId)||!text(x.testTitle,100)||!['choice','scale','soul','heartsource'].includes(x.mode)||!['completed','legacy-import'].includes(x.origin)||!date(x.savedAt)||!(x.startedAt===null||date(x.startedAt))||!(x.completedAt===null||date(x.completedAt)))return null;
  if(x.origin==='legacy-import'&&x.completedAt!==null||x.origin==='completed'&&!date(x.completedAt)||!text(x.questionnaireVersion,100)||!text(x.scoringVersion,100))return null;
- if(x.testId==='soul'&&x.mode!=='soul'||x.testId!=='soul'&&x.mode!==(x.testId==='values'?'choice':'scale'))return null;
- if(!Array.isArray(x.questions)||x.questions.length!==12||!Array.isArray(x.answers)||x.answers.length!==12||!object(x.result))return null;
- const result=x.result,dimCount=x.mode==='soul'?3:4;
- if(!text(result.title,150)||!text(result.summary)||!text(result.tip)||!Array.isArray(result.matches)||result.matches.length>8||!Array.isArray(result.dimensions)||result.dimensions.length!==dimCount)return null;
+ if(x.mode!==(x.testId==='heartsource'?'heartsource':x.testId==='soul'?'soul':x.testId==='values'?'choice':'scale'))return null;
+ const total=x.testId==='heartsource'?36:12;
+ if(!Array.isArray(x.questions)||x.questions.length!==total||!Array.isArray(x.answers)||x.answers.length!==total||!object(x.result))return null;
+ const result=x.result,dimCount=x.mode==='heartsource'?12:x.mode==='soul'?3:4;
+ if(!text(result.title,150)||!text(result.summary)||!text(result.tip)||!Array.isArray(result.matches)||result.matches.length>(x.mode==='heartsource'?12:8)||!Array.isArray(result.dimensions)||result.dimensions.length!==dimCount)return null;
  const qs=[];
- for(let i=0;i<12;i++){
-  const q=x.questions[i],count=x.mode==='choice'?4:x.mode==='scale'?5:2;
+ for(let i=0;i<total;i++){
+  const q=x.questions[i],count=x.mode==='choice'?4:['scale','heartsource'].includes(x.mode)?5:2;
   if(!object(q)||!identifier(q.id)||!text(q.text,1000)||!Array.isArray(q.options)||q.options.length!==count||qs.some(p=>p.id===q.id))return null;
   const options=[];
   for(const o of q.options){if(!object(o)||!identifier(o.id)||!text(o.label,1000)||!Number.isInteger(o.value)||o.value<0||o.value>=count||!Number.isInteger(o.dimension)||o.dimension<0||o.dimension>=dimCount||options.some(p=>p.value===o.value||p.id===o.id))return null;options.push({id:o.id,label:o.label,value:o.value,dimension:o.dimension});}
@@ -50,8 +58,8 @@ function normalizeRecord(x){
  x.answers.forEach((value,i)=>{const o=qs[i].options.find(o=>o.value===value);expected[o.dimension]+=x.mode==='choice'?1:value;});
  const dimensions=[];
  for(let i=0;i<dimCount;i++){
-  const d=result.dimensions[i];if(!object(d)||!identifier(d.id)||!text(d.label,150)||!Number.isInteger(d.raw)||d.raw!==expected[i]||d.max!==(x.mode==='soul'?4:12)||d.raw<0||d.raw>d.max||!Number.isInteger(d.divisor)||d.divisor<1||d.divisor>12||d.unit!==(x.mode==='soul'?'axis':x.mode==='scale'?'mean':'count')||!text(d.left,150)||!text(d.right,150))return null;
-  if(x.mode==='scale'&&d.divisor!==qs.filter(q=>q.options.every(o=>o.dimension===i)).length)return null;
+  const d=result.dimensions[i];if(!object(d)||!identifier(d.id)||!text(d.label,150)||!Number.isInteger(d.raw)||d.raw!==expected[i]||d.max!==(x.mode==='soul'?4:12)||d.raw<0||d.raw>d.max||!Number.isInteger(d.divisor)||d.divisor<1||d.divisor>12||d.unit!==(x.mode==='soul'?'axis':['scale','heartsource'].includes(x.mode)?'mean':'count')||!text(d.left,150)||!text(d.right,150))return null;
+  if(['scale','heartsource'].includes(x.mode)&&d.divisor!==qs.filter(q=>q.options.every(o=>o.dimension===i)).length)return null;
   dimensions.push({id:d.id,label:d.label,raw:d.raw,max:d.max,divisor:d.divisor,unit:d.unit,left:d.left,right:d.right});
  }
  const matches=[];for(const m of result.matches){if(!object(m)||!identifier(m.id)||!text(m.name,150)||!text(m.description)||matches.some(p=>p.id===m.id))return null;matches.push({id:m.id,name:m.name,description:m.description});}
@@ -84,6 +92,6 @@ function createRepository(storage){
   clear(){storage.removeItem(KEY);root.MindseaMember?.changed();data=fresh();dirty=false;readFailed=false;}
  };
 }
-const api={KEY,IDS,hash,newId,fresh,questions,captureLegacy,captureSoul,normalizeRecord,normalize,merge,createRepository};
+const api={KEY,IDS,hash,newId,fresh,questions,captureLegacy,captureSoul,heartsourceQuestions,captureHeartsource,normalizeRecord,normalize,merge,createRepository};
 root.MindseaTestHistory=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

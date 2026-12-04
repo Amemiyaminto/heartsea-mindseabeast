@@ -31,7 +31,7 @@ test('Consent is explicit, statistics optional and account separation enforced f
 });
 test('Four server-scored tests ignore client scores; repeat submissions are idempotent and conflicts reject',async()=>{
  const {db,sql}=database(),alice=client({DB:db});await alice('preferences','POST',preferences());
- for(const testId of H.IDS){const payload={...submission(testId),result:{title:'fake',dimensions:[999]},userId:'bob'};const a=await alice('attempts','POST',payload);assert.equal(a.status,201);assert.notEqual(a.data.record.result.title,'fake');assert.ok(H.normalizeRecord(a.data.record));assert.equal(a.data.record.answers.length,12);const b=await alice('attempts','POST',payload);assert.equal(b.status,200);assert.equal(b.data.record.id,a.data.record.id);payload.answers[0]=1;assert.equal((await alice('attempts','POST',payload)).status,409);}
+ for(const testId of H.IDS.filter(id=>id!=='heartsource')){const payload={...submission(testId),result:{title:'fake',dimensions:[999]},userId:'bob'};const a=await alice('attempts','POST',payload);assert.equal(a.status,201);assert.notEqual(a.data.record.result.title,'fake');assert.ok(H.normalizeRecord(a.data.record));assert.equal(a.data.record.answers.length,12);const b=await alice('attempts','POST',payload);assert.equal(b.status,200);assert.equal(b.data.record.id,a.data.record.id);payload.answers[0]=1;assert.equal((await alice('attempts','POST',payload)).status,409);}
  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM attempts').get().n,4);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,48);
  const stale=submission();stale.questionnaireVersion='old';assert.equal((await alice('attempts','POST',stale)).status,409);
  const broken=submission();broken.answers=[0];assert.equal((await alice('attempts','POST',broken)).status,400);
@@ -78,7 +78,7 @@ test('Unknown imported question text stays only in the deletable private snapsho
 });
 
 const memberSnapshot=()=>({schemaVersion:1,garden:globalThis.MindseaGrowth.fresh(),reflection:globalThis.MindseaReflection.fresh(),history:H.fresh(),answers:{values:{answers:Array(12).fill(null),index:0}}});
-const syncPreference={enabled:true,noticeVersion:'2026-12-03-members-v1'};
+const syncPreference={enabled:true,noticeVersion:'2026-12-04-learning-v1'};
 test('Full member sync is opt-in and private; arbitrary owners and invalid snapshots cannot bypass validation',async()=>{
  const {db,sql}=database(),env={DB:db,ADMIN_USER_IDS:'admin'},alice=client(env),bob=client(env,'bob');const state=memberSnapshot();state.reflection.draft.event='只屬於我的私人文字';
  assert.equal((await alice('member/state','POST',{revision:0,state})).status,403);
@@ -115,4 +115,22 @@ test('Test-only deletion preserves full member backups; full deletion leaves the
  await alice('account-data','DELETE',{});assert.equal((await alice('member/state')).data.state,null);assert.equal((await alice('member/preferences')).data.enabled,false);
  assert.ok((await bob('member/state')).data.state);assert.equal((await bob('attempts')).data.records.length,1);
  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM member_states').get().n,1);
+});
+
+test('New heartsource responses are server scored; twelve-way ties and old history remain independent',async()=>{
+ const {db}=database(),alice=client({DB:db}),v=CATALOG.find(v=>v.testId==='heartsource');await alice('preferences','POST',preferences());
+ const input={clientId:'heartsource-new',source:'completed',testId:'heartsource',questionnaireVersion:v.questionnaireVersion,answers:Array(36).fill(2),result:{title:'forged'}};
+ const r=await alice('attempts','POST',input);assert.equal(r.status,201);assert.notEqual(r.data.record.result.title,'forged');assert.equal(r.data.record.result.matches.length,12);assert.equal(r.data.record.questions.length,36);assert.equal(r.data.record.scoringVersion,'heartsource-1');
+ assert.equal((await alice('attempts','POST',{...input,clientId:'bad-length',answers:Array(12).fill(2)})).status,400);
+ assert.equal((await alice('attempts','POST',input)).data.idempotent,true);
+ assert.equal((await client({DB:db},'bob')('attempts/'+r.data.record.id)).status,404);
+});
+test('New private learning data needs renewed full-sync consent and stays out of admin statistics',async()=>{
+ const {db,sql}=database(),alice=client({DB:db}),snapshot=memberSnapshot();snapshot.learning=globalThis.MindseaLearning.fresh();snapshot.learning.flow=[{id:'only-alice',at:'2026-12-04T00:00:00Z',emotion:'生氣',intensity:9,note:'Never send my note to statistics'}];
+ await alice('member/preferences','POST',syncPreference);sql.prepare('UPDATE member_preferences SET notice_version=? WHERE user_id=?').run('2026-12-03-members-v1','alice');
+ assert.equal((await alice('member/preferences')).data.enabled,false);assert.equal((await alice('member/state','POST',{revision:0,state:snapshot})).status,403);
+ assert.equal((await alice('member/preferences','POST',syncPreference)).status,200);assert.equal((await alice('member/state','POST',{revision:0,state:snapshot})).status,200);
+ const state=(await alice('member/state')).data.state;assert.equal(state.learning.flow[0].note,snapshot.learning.flow[0].note);
+ assert.equal((await client({DB:db},'bob')('member/state')).data.state,null);
+ const stats=(await client({DB:db,ADMIN_USER_IDS:'owner'},'owner')('admin/statistics')).data;assert.ok(!JSON.stringify(stats).includes('Never send'));
 });

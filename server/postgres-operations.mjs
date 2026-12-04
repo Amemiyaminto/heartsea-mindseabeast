@@ -151,7 +151,7 @@ export const OPERATIONS=[
   },
   {
     "name": "member_preferences",
-    "sql": "SELECT enabled FROM member_preferences WHERE user_id=?",
+    "sql": "SELECT enabled,notice_version FROM member_preferences WHERE user_id=?",
     "integers": []
   },
   {

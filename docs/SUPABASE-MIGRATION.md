@@ -29,7 +29,7 @@
 
 目前一般 Email provider 已啟用、Google provider 未啟用。現有工具不支援修改 Supabase Auth 的回跳、寄信模板、Google Client Secret 或 SMTP；這些需你用控制台完成，詳見 [手機設定步驟](MEMBERSHIP-SETUP.md)。
 
-管理員清單目前保持空白。新增帳號的操作遭自動審核拒絕，理由是需要你明確指定可查看統計的 Email；不自動將網站擁有者或第一位註冊者提升權限。
+管理員已依使用者明確指定的 Email 完成一筆授權並驗證；不自動將網站擁有者或第一位註冊者提升權限。
 
 ## 完成手機設定後的啟用步驟
 
@@ -45,3 +45,8 @@
 - `server/postgres-operations.mjs` 是固定操作清單；`server/postgres-db.mjs` 只讓伺服器選取清單內的操作。新增路徑必須同步審查 SQL、交易及權限。
 - 修改 Edge 來源後執行 `npm run build:supabase`；部署 `outputs/supabase/heartsea-api.mjs`，維持 `verify_jwt=true`。
 - Supabase 的資料維護者技術上仍可存取資料；RLS 保護應用會員權限，不等於端到端加密。私人自由文字不加入管理者統計、不送給 AI。
+
+
+## 十二心源／探索旅程更新待接續
+
+現站 D1 已實作第五份原創測驗、新的 learning 私人備份區塊與同步重新同意。Supabase 新交易函式的 migration 位於 `supabase/migrations/20261204085217_heartsea_learning_consent_rpc.sql`，首次套用的工具確認已逾時，尚未套用。新版適配器使用 `heartsea_backend_v2`；Supabase Edge 正式部署保持舊版，不得在 migration、第五份題庫與測試完成前切換。詳細狀態見 [心理學實作](PSYCHOLOGY-IMPLEMENTATION.md)。

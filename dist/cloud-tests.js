@@ -2,7 +2,7 @@
 'use strict';
 const H=globalThis.MindseaTestHistory,UI=globalThis.MindseaHistoryUI;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const key='mindsea-cloud-queue-v1',titles={values:'核心價值觀探索',emotions:'情緒與壓力覺察',self:'個性與行為探索',soul:'心海靈譜'};
+const key='mindsea-cloud-queue-v1',titles={values:'核心價值觀探索',emotions:'情緒與壓力覺察',self:'個性與行為探索',soul:'舊版八型心海靈譜',heartsource:'十二心源價值探索'};
 let session=null,message='',queueWarning='',busy=false,records=[],cursor=null,loaded=false,currentDetail=null,statistics=null,detailKey='',flushing=false;
 let queues={};try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))queues=raw;}catch{queueWarning='待上傳資料暫時無法讀取；請保留本機測驗備份。';}
 const own=()=>{if(!session?.userId)return null;const id=session.userId;if(!Object.hasOwn(queues,id)||!queues[id]||typeof queues[id]!=='object')Object.defineProperty(queues,id,{value:{pending:{},uploaded:{}},enumerable:true,writable:true,configurable:true});const q=queues[id];q.pending??={};q.uploaded??={};return q;};

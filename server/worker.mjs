@@ -35,7 +35,7 @@ async function published(db,id){
 }
 function safeDistribution(counts){const entries=Object.entries(counts);return entries.some(([,count])=>count>0&&count<MIN_SAMPLE)?null:Object.fromEntries(entries);}
 async function statistics(db,now){
- const key=now.slice(0,13),cached=await stmt(db,'SELECT data_json FROM statistics_cache WHERE key=?',key).first();if(cached)return JSON.parse(cached.data_json);
+ const key=now.slice(0,13)+'|'+CATALOG.map(v=>v.id).join('|'),cached=await stmt(db,'SELECT data_json FROM statistics_cache WHERE key=?',key).first();if(cached)return JSON.parse(cached.data_json);
  // Only the latest verified, opted-in attempt per account/test version contributes.
  const rows=(await stmt(db,`SELECT snapshot_json,version_id FROM (
  SELECT a.snapshot_json,a.version_id,ROW_NUMBER() OVER(PARTITION BY a.user_id,a.version_id ORDER BY a.received_at DESC,a.id DESC) AS rank
