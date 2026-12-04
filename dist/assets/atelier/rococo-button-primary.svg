@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="80" viewBox="0 0 320 80" fill="none">
+ <defs>
+  <linearGradient id="surface" x1="0" y1="0" x2="0" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#806b88"/><stop offset="1" stop-color="#705772"/></linearGradient>
+  <linearGradient id="foil" x1="10" y1="6" x2="56" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#b49549"/><stop offset=".45" stop-color="#ead79b"/><stop offset="1" stop-color="#c3a85f"/></linearGradient>
+  <g id="scroll" fill="url(#foil)">
+   <path d="M10 23C16 15 19 10 29 11C37 12 36 21 30 22C25 23 22 18 26 15C25 20 30 21 32 18C35 13 27 12 23 15C18 18 14 21 10 23Z"/>
+   <path d="M25 13C29 5 33 4 38 5C35 7 34 10 33 12Z"/>
+   <path d="M34 16C40 10 45 10 51 12C46 13 42 18 34 16Z"/>
+   <path d="M37 19C43 16 48 19 53 17C48 24 42 23 37 19Z"/>
+   <path d="M15 21C15 13 16 10 20 8C19 13 21 17 15 21Z"/>
+  </g>
+ </defs>
+ <path d="M30 8H290L312 24V56L290 72H30L8 56V24Z" fill="url(#surface)" stroke="#c4a65f" stroke-width="1.8" stroke-linejoin="round"/>
+ <use href="#scroll"/><use href="#scroll" transform="translate(320 0) scale(-1 1)"/>
+ <use href="#scroll" transform="translate(0 80) scale(1 -1)"/><use href="#scroll" transform="translate(320 80) scale(-1 -1)"/>
+</svg>

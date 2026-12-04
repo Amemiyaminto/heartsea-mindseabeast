@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="36" viewBox="0 0 280 36" fill="none">
+ <defs><linearGradient id="gold" x1="0" y1="0" x2="280" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#c6ab64" stop-opacity=".1"/><stop offset=".3" stop-color="#b99a4d"/><stop offset=".5" stop-color="#d1b870"/><stop offset=".7" stop-color="#b99a4d"/><stop offset="1" stop-color="#c6ab64" stop-opacity=".1"/></linearGradient>
+ <g id="scroll" fill="#c1a457"><path d="M139 19C125 24 116 24 115 16C114 8 125 6 128 13C124 9 119 12 120 16C122 22 131 20 139 19Z"/><path d="M134 18C132 10 127 7 123 7C129 3 137 10 134 18Z"/><path d="M130 23C125 26 122 28 117 25C119 32 127 30 130 23Z"/><path d="M114 18C105 12 99 12 95 14C102 14 106 19 114 18Z"/></g></defs>
+ <path d="M5 18H111M169 18H275" stroke="url(#gold)" stroke-width="1.2"/>
+ <use href="#scroll"/><use href="#scroll" transform="translate(280 0) scale(-1 1)"/>
+ <path d="M140 5C132 12 136 18 140 22C144 18 148 12 140 5ZM140 31L137 25L140 22L143 25Z" fill="#c6aa60"/>
+</svg>

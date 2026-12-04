@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none">
+ <defs>
+  <linearGradient id="foil" x1="9" y1="10" x2="81" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#b79746"/><stop offset=".32" stop-color="#d1bb79"/><stop offset=".52" stop-color="#eadba6"/><stop offset=".72" stop-color="#c2a459"/><stop offset="1" stop-color="#a98b43"/></linearGradient>
+  <g id="bough" fill="url(#foil)">
+   <path d="M17 17C31 9 44 14 40 26C37 36 23 38 21 29C20 22 28 18 33 24C28 21 25 26 28 29C33 33 39 27 36 21C33 15 24 16 19 21Z"/>
+   <path d="M31 19C43 30 56 29 68 20C78 13 87 12 92 17C97 23 93 30 87 29C83 28 82 24 85 22C84 26 89 28 91 25C96 17 85 14 76 19C58 32 44 34 31 19Z"/>
+   <path d="M38 26C38 16 42 9 50 8C46 14 46 20 47 23C44 23 41 24 38 26Z"/>
+   <path d="M46 28C52 15 59 16 63 13C62 22 54 25 46 28Z"/>
+   <path d="M53 29C62 35 69 33 73 29C70 39 59 37 53 29Z"/>
+   <path d="M66 23C70 14 76 9 83 11C77 13 74 17 72 22Z"/>
+   <path d="M25 18C18 10 15 10 11 11C10 15 10 18 18 25C16 19 19 16 25 18Z"/>
+   <path d="M20 32C12 32 8 28 8 24C14 25 16 27 20 32Z"/>
+  </g>
+  <g id="corner">
+   <use href="#bough"/>
+   <use href="#bough" transform="matrix(0 1 1 0 0 0)"/>
+   <path d="M25 25C30 29 29 36 34 39C38 42 43 41 44 37C46 45 40 49 34 45C29 42 30 34 25 25Z" fill="url(#foil)"/>
+   <path d="M25 25C29 30 36 29 39 34C42 38 41 43 37 44C45 46 49 40 45 34C42 29 34 30 25 25Z" fill="url(#foil)"/>
+   <path d="M36 36C34 32 33 28 34 24C39 28 40 32 36 36Z" fill="url(#foil)"/>
+   <path d="M19 54C16 66 11 74 13 86C14 91 18 94 18 89" stroke="url(#foil)" stroke-width="1.9" stroke-linecap="round"/>
+   <path d="M54 19C66 16 74 11 86 13C91 14 94 18 89 18" stroke="url(#foil)" stroke-width="1.9" stroke-linecap="round"/>
+   <path d="M13 96V92M96 13H92" stroke="#c2a459" stroke-width="1.8"/>
+  </g>
+ </defs>
+ <path d="M96 13H224M307 96V224M224 307H96M13 224V96" stroke="#c2a459" stroke-width="1.7"/>
+ <use href="#corner"/>
+ <use href="#corner" transform="translate(320 0) scale(-1 1)"/>
+ <use href="#corner" transform="translate(0 320) scale(1 -1)"/>
+ <use href="#corner" transform="translate(320 320) scale(-1 -1)"/>
+</svg>
