@@ -1,0 +1,100 @@
+/* A single reading column: the illustration has its own natural-size surface. */
+.atelier-mode{--a-home-gutter:clamp(12px,3vw,48px)}
+.atelier-mode[data-atelier-page="home"] .site-header{width:min(calc(100% - 2 * var(--a-home-gutter)),1360px)}
+.atelier-mode .a-home-layout{
+ display:flex;flex-direction:column;align-items:stretch;gap:clamp(28px,4vw,56px);
+ width:min(calc(100% - 2 * var(--a-home-gutter)),1360px);max-width:1360px;
+ margin:clamp(18px,2.5vw,36px) auto 0;padding:0
+}
+.atelier-mode .a-main-scene{width:100%;min-height:0;padding:0;background:#fcf7ef}
+.atelier-mode .a-main-scene::before{content:none;display:none}
+.atelier-mode .a-main-scene .a-hero{
+ position:relative;display:block;width:100%;max-width:none;height:auto;min-height:0;
+ margin:0;padding:0;aspect-ratio:auto;overflow:visible;background:transparent
+}
+.atelier-mode .a-main-scene .a-hero-visual{position:relative;width:100%;min-width:0;isolation:isolate}
+.atelier-mode .a-main-scene .a-hero-visual>.a-hero-image{
+ display:block;position:relative;inset:auto;width:100%;max-width:100%;height:auto;
+ object-fit:contain;object-position:center;z-index:0;margin:0;mask-image:none;-webkit-mask-image:none
+}
+.atelier-mode .a-main-scene .a-hero-copy{
+ position:absolute;top:clamp(40px,6vw,90px);right:clamp(22px,4vw,68px);left:auto;
+ width:44%;max-width:560px;min-width:0;margin:0;padding:0;z-index:2;text-align:center
+}
+.atelier-mode .a-main-scene .a-hero h1{font-size:clamp(30px,2.8vw,42px);line-height:1.7;letter-spacing:.035em;margin:0}
+.atelier-mode .a-main-scene .a-hero-copy>p:not(.eyebrow):not(.a-hero-note){font-size:clamp(16px,1.3vw,19px);line-height:1.95;margin:14px 0 22px}
+.atelier-mode .a-main-scene .a-hero-actions{width:min(100%,320px);max-width:100%;margin:22px auto;gap:18px}
+.atelier-mode .a-main-scene .a-hero-note{margin:16px 0 0;padding:0;font-size:14px;line-height:1.9}
+.atelier-mode .a-main-scene .a-hero-signature{
+ position:absolute;inset:auto auto 20px 20px;max-width:calc(100% - 40px);
+ margin:0;gap:6px 12px;flex-wrap:wrap;z-index:2
+}
+.atelier-mode .a-main-scene .a-portal-scene{padding:clamp(26px,4vw,48px) clamp(12px,3vw,40px) clamp(26px,4vw,44px);background:linear-gradient(#fcf7ef,#f8f0f5)}
+.atelier-mode .a-main-scene .a-portal-heading{margin:0 0 24px;line-height:1.8}
+.atelier-mode .a-main-scene .a-portals{width:100%;max-width:1120px;gap:clamp(18px,2vw,28px)}
+.atelier-mode .a-main-scene .a-portal{min-height:210px}
+
+/* Related sections follow the artwork instead of forming a competing sidebar. */
+.atelier-mode .a-home-side{
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:clamp(24px,3vw,40px);
+ width:min(100%,1040px);max-width:100%;margin:0 auto;padding:0
+}
+.atelier-mode .a-home-side .a-side-card{
+ --a-frame-edge:clamp(22px,2.1vw,30px);width:100%;max-width:100%;min-width:0;
+ padding:clamp(20px,3vw,36px);text-align:center
+}
+.atelier-mode .a-home-side .a-side-card.a-side-quiz{padding-top:164px}
+.atelier-mode .a-home-side .a-side-sky{height:172px}
+.atelier-mode .a-home-side .a-side-card :is(h2,h3,p){max-width:650px;margin-inline:auto}
+.atelier-mode .a-home-side .a-side-card h2{font-size:clamp(22px,2vw,28px);line-height:1.7}
+.atelier-mode .a-home-side .a-side-card p{font-size:16px;line-height:1.95}
+.atelier-mode .a-home-side .a-side-card .button{width:min(100%,360px);margin:20px auto 0;max-width:100%}
+.atelier-mode .a-home-side :is(.a-side-record,.a-side-story){display:flex;flex-direction:column;align-items:center;gap:0}
+.atelier-mode .a-home-side .a-side-record .a-side-portrait{flex-shrink:0;width:112px;max-width:112px;height:132px;margin:8px auto 18px}
+.atelier-mode .a-home-side .a-side-story .a-story-thumb{width:min(100%,480px);min-height:0;height:180px;align-self:center;flex-shrink:0;margin:4px auto 20px}
+.atelier-mode .a-home-side .a-mini-families{width:fit-content;max-width:100%;margin:12px auto 20px;grid-auto-columns:76px;gap:12px;padding:4px 0 12px;justify-content:start}
+.atelier-mode .a-home-side .a-mini-families a{height:138px}
+
+/* Keep the later welcome and keeper sections in the same vertical reading rhythm. */
+.atelier-mode .atelier-home :is(.a-arrival,.a-keeper){display:flex;flex-direction:column;align-items:center;gap:32px;text-align:center}
+.atelier-mode .atelier-home .a-arrival>div,.atelier-mode .atelier-home .a-keeper>div{min-width:0;width:100%;max-width:760px}
+.atelier-mode .atelier-home .a-arrival .a-arrival-card{width:100%;max-width:760px;margin-top:0}
+.atelier-mode .atelier-home .a-keeper .a-keeper-art{width:min(100%,340px);height:auto;min-height:0;max-width:340px}
+.atelier-mode .atelier-home .a-keeper-art img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;margin:0}
+
+@media(max-width:1100px){
+ .atelier-mode .a-main-scene .a-hero-copy{position:relative;inset:auto;width:min(100%,680px);max-width:100%;margin:24px auto 0;padding:0 clamp(18px,4vw,40px) 28px}
+ .atelier-mode .a-main-scene .a-hero h1{font-size:clamp(28px,3.5vw,38px)}
+ .atelier-mode .a-main-scene .a-hero-signature{font-size:18px;inset:auto auto 16px 16px;max-width:calc(100% - 32px)}
+ .atelier-mode .a-main-scene .a-portal-scene{padding-top:24px}
+}
+@media(max-width:700px){
+ .atelier-mode{--a-home-gutter:12px}
+ .atelier-mode .a-home-layout{margin-top:12px;gap:28px}
+ .atelier-mode .a-main-scene{--a-hero-art-height:clamp(280px,86vw,380px)}
+ .atelier-mode .a-main-scene .a-hero-visual>.a-hero-image{height:var(--a-hero-art-height);object-fit:cover;object-position:12% 28%;mask-image:linear-gradient(#000 83%,transparent);-webkit-mask-image:linear-gradient(#000 83%,transparent)}
+ .atelier-mode .a-main-scene .a-hero-copy{width:100%;margin:6px auto 0;padding:0 12px 18px}
+ .atelier-mode .a-main-scene .a-hero h1{font-size:clamp(24px,6.4vw,30px);line-height:1.8;letter-spacing:.015em}
+ .atelier-mode .a-main-scene .a-hero-copy>p:not(.eyebrow):not(.a-hero-note){font-size:16px;line-height:1.9;margin:12px 0 20px}
+ .atelier-mode .a-main-scene .a-hero-actions{width:100%;max-width:310px;margin:22px auto;gap:16px}
+ .atelier-mode .a-main-scene .a-hero-signature{inset:auto auto 22px 14px;font-size:17px;padding:5px 10px;max-width:calc(100% - 28px);gap:4px 8px}
+ .atelier-mode .a-main-scene .a-hero-signature span{font-size:12px;line-height:1.6}
+ .atelier-mode .a-main-scene .a-hero-note{margin:16px 0 0;font-size:14px}
+ .atelier-mode .a-main-scene .a-portal-scene{padding:16px 10px 24px}
+ .atelier-mode .a-main-scene .a-portals{grid-template-columns:minmax(0,1fr);gap:16px}
+ .atelier-mode .a-main-scene .a-portal{min-height:120px}
+ .atelier-mode .a-home-side{gap:22px}
+ .atelier-mode .a-home-side .a-side-card{padding:18px 12px}
+ .atelier-mode .a-home-side .a-side-card.a-side-quiz{padding-top:150px}
+ .atelier-mode .a-home-side .a-side-sky{height:156px}
+ .atelier-mode .a-home-side .a-side-card h2{font-size:22px}
+ .atelier-mode .a-home-side .a-side-card p{font-size:15px}
+ .atelier-mode .a-home-side .a-side-story .a-story-thumb{height:150px}
+ .atelier-mode .a-home-side .a-mini-families{width:100%;grid-auto-columns:56px;gap:10px}
+ .atelier-mode .a-home-side .a-mini-families a{height:106px}
+}
+@media(max-width:380px){
+ .atelier-mode .a-main-scene .a-hero-copy{padding-inline:8px}
+ .atelier-mode .a-main-scene .a-hero-signature{font-size:16px;gap:3px 6px;padding-inline:8px}
+ .atelier-mode .a-home-side .a-side-card .button{font-size:15px;padding-inline:5px}
+}
