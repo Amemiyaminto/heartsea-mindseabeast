@@ -24,3 +24,34 @@ test('A bearer is verified at the configured provider; forged browser owner IDs 
   status=500;await assert.rejects(memberIdentity(request,env),e=>e.status===503);
  }finally{globalThis.fetch=saved;}
 });
+
+// Exercise our browser adapter without sending a real email or creating accounts.
+async function browserAuth({initializationError=null,emailError=null}={}){
+ const {readFileSync}=await import('node:fs'),vm=await import('node:vm');const calls=[],returns=[];let options;
+ class GoTrueClient{
+  constructor(o){options=o;}
+  async initialize(){return {error:initializationError};}
+  async getSession(){return {data:{session:null},error:null};}
+  onAuthStateChange(){}
+  async signInWithOtp(value){calls.push(value);return {error:emailError};}
+ }
+ const context=vm.createContext({GoTrueClient,URL,history:{replaceState(_state,_title,url){returns.push(url);}},location:{origin:'https://heartsea.test',href:'https://heartsea.test/#error=access_denied'},window:{dispatchEvent(){}},Event,setTimeout,fetch:async()=>({ok:true,json:async()=>({enabled:true,url:'https://example.supabase.co',publishableKey:'sb_publishable_test'})})});
+ vm.runInContext(readFileSync('client/member-auth.mjs','utf8').replace(/^import .*;\n/,''),context);
+ await context.MindseaAuth.ready;return {auth:context.MindseaAuth,calls,options,returns};
+}
+test('An expired callback permits requesting a fresh link while retaining PKCE and the fixed return URL',async()=>{
+ const {auth,calls,options,returns}=await browserAuth({initializationError:{message:'expired'}});
+ assert.equal(auth.error,'');assert.match(auth.notice,/重新寄送/);assert.equal(options.flowType,'pkce');assert.equal(options.detectSessionInUrl,true);
+ assert.deepEqual(returns,['/#member']);
+ await auth.email('owner@example.test');assert.equal(calls[0].email,'owner@example.test');assert.equal(calls[0].options.emailRedirectTo,'https://heartsea.test/#member');
+});
+test('Email delivery restrictions explain the next action without exposing provider details',async()=>{
+ const {auth}=await browserAuth({emailError:{code:'email_address_not_authorized',message:'private details'}});
+ await assert.rejects(auth.email('owner@example.test'),error=>/專案團隊信箱/.test(error.message)&&!error.message.includes('private details'));
+ const limited=await browserAuth({emailError:{status:429}});await assert.rejects(limited.auth.email('owner@example.test'),/暫時限制/);
+});
+test('Only explicit public configuration enables Google or OTP',()=>{
+ const defaults=publicAuthSettings(env);assert.equal(defaults.emailMode,'link');assert.equal(defaults.googleEnabled,false);
+ const enabled=publicAuthSettings({...env,MEMBER_EMAIL_MODE:'otp',SUPABASE_GOOGLE_ENABLED:'true',MEMBER_EMAIL_TEST_ONLY:'true'});
+ assert.equal(enabled.emailMode,'otp');assert.equal(enabled.googleEnabled,true);assert.equal(enabled.emailTestOnly,true);
+});

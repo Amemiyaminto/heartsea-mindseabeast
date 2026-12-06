@@ -1,44 +1,41 @@
 # 用手機完成心海獸 Email／Google 登入
 
-資料庫與新版登入 API 已替你建立完成（2026-12-05 更新），**不用再建立專案或提供任何密鑰**。目前正式網站保留原有登入與 D1，等待以下設定完成後一起切換到 Supabase。
+更新：2026-12-06。你目前沒有自訂網域或寄信服務，因此本次採用 **Supabase 預設 Email 登入連結**進行私人測試，不要求先購買網域、設定 SMTP 或修改模板。資料庫仍為 Free。
 
-專案：`Amemiyaminto's Project`／`awikcjgkfmfqrywaceic`，組織 `heartsea-members`，已確認 Free 方案。手機畫面太窄時，可開啟瀏覽器選單的「電腦版網站」。
+專案：`Amemiyaminto's Project`／`awikcjgkfmfqrywaceic`，組織 `heartsea-members`。網站維持僅擁有者可存取，不開放一般會員註冊測試。
 
-## 先完成 Email 的兩項設定
+## 現在只需要測試收信
 
-### 1. 回跳網址
+1. 在一般瀏覽器開啟 [心海獸會員中心](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#member)。
+2. 輸入**註冊 Supabase 的專案團隊信箱**，按「寄送登入連結」。內建寄信拒絕非專案團隊信箱，並有低量寄送限制；管理員允許清單和 Supabase 團隊是不同清單。
+3. 查看收件匣與垃圾郵件。首次信件可能是 **Confirm email address**，後續是 **Sign in**；點信中的連結，不需要輸入驗證碼。
+4. 請在申請登入的同一台裝置、同一個瀏覽器開啟連結。PKCE 驗證資料保存在該瀏覽器；手機郵件 App 若另開內建瀏覽器，請複製連結貼回原本瀏覽器。
+5. 返回會員中心後應顯示已登入的 Email。連結過期可重新寄送，不會因失效連結把登入表單永久鎖住。
 
-開啟 [這個專案的 URL Configuration](https://supabase.com/dashboard/project/awikcjgkfmfqrywaceic/auth/url-configuration)。
+不需把密碼、登入連結或驗證碼貼到對話。網站目前沒有實際替你寄測試信；請本人在會員中心提出登入要求。
 
-Site URL 填入：
+## 已確認的回跳網址
+
+2026-12-06 使用者提供的控制台截圖已確認以下值。除非網站網址變更，這頁不需再改。
+
+Site URL：
 
 ```text
 https://heartsea-cloud-preview.blackdog14.chatgpt.site
 ```
 
-Redirect URLs 加入以下兩筆並儲存：
+Redirect URLs：
 
 ```text
 https://heartsea-cloud-preview.blackdog14.chatgpt.site/
 https://heartsea-cloud-preview.blackdog14.chatgpt.site/#member
 ```
 
-### 2. 登入驗證碼信件
+## 目前不要改信件模板
 
-開啟 [Email Templates](https://supabase.com/dashboard/project/awikcjgkfmfqrywaceic/auth/templates)。若介面名稱不同，從 Authentication → Email／Email Templates 找到。
+控制台顯示 **Set up custom SMTP to edit templates**，代表未接自訂 SMTP 時無法編輯模板。先前「直接貼上驗證碼信件」的步驟漏掉這個前提，已由本文件更正。
 
-在 **Magic Link** 與 **Confirm Signup** 兩個模板的內容都放入：
-
-```html
-<h2>心海獸登入驗證碼</h2>
-<p>請回到心海獸會員中心，輸入以下驗證碼：</p>
-<p><strong>{{ .Token }}</strong></p>
-<p>如果不是你提出的要求，可以忽略這封信。</p>
-```
-
-兩份都按 Save。網站採驗證碼登入，不需要設定會員密碼。Email provider 已確認開啟，Google 尚未開啟。
-
-完成這兩項後，回覆「Email 設定好了」，即可接續啟用、實際測試寄信與保存。先使用 Supabase 組織團隊成員的信箱；內建寄信有收件人與寄送量限制。
+目前保留預設信件即可。若曾打開 Enable custom SMTP 但沒有填入有效寄信服務，請 Cancel，不要儲存空白設定。公開給一般會員前，再選擇寄信服務與完成其寄件身分驗證；不會自動購買方案或升級 Supabase。
 
 ## 再設定 Google 登入
 
@@ -57,35 +54,35 @@ https://awikcjgkfmfqrywaceic.supabase.co/auth/v1/callback
 
 官方說明：[Google 登入](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)。
 
-## 讓一般訪客也能收信
+## 未來改為驗證碼或一般會員收信
 
-公開測試前，需在 Authentication 的 SMTP Settings 設定自己的寄信服務。Supabase 內建寄信僅供受限測試，不能視為面向一般會員的寄信服務；寄信方案與網域費用由你另行選擇，不會自動替你購買。
+設定有效自訂 SMTP 後，才能修改 **Magic link or OTP** 與 **Confirm sign up** 模板。若要以驗證碼取代登入連結，兩份信件都包含 `{{ .Token }}`，並由開發端一起設定 `MEMBER_EMAIL_MODE=otp` 後部署。僅修改前端文字不會改變寄出的信件內容。
 
-參考：[SMTP 說明](https://supabase.com/docs/guides/auth/auth-smtp)、[Email 模板](https://supabase.com/docs/guides/auth/auth-email-templates)。
+參考：[SMTP 說明](https://supabase.com/docs/guides/auth/auth-smtp)、[Email 密碼以外登入](https://supabase.com/docs/guides/auth/auth-email-passwordless)。
 
-## 設定完成後由程式端啟用
+## 程式端設定與驗收範圍
 
-以下由開發端處理，你不用在手機上找程式碼：
+本次私人測試版本使用以下 Sites runtime；公開設定不包含 service-role 或 Google Client Secret。
 
-| Sites runtime 設定 | 值 |
+| 設定 | 值 |
 | --- | --- |
-| MEMBER_AUTH_PROVIDER | supabase |
-| MEMBER_DATA_PROVIDER | supabase |
+| MEMBER_AUTH_PROVIDER、MEMBER_DATA_PROVIDER | supabase，兩個一起啟用 |
 | SUPABASE_URL | https://awikcjgkfmfqrywaceic.supabase.co |
-| SUPABASE_PUBLISHABLE_KEY | 已連接專案的 publishable key，由工具取得，不需貼在對話 |
+| SUPABASE_PUBLISHABLE_KEY | 工具取得的公開金鑰，不需使用者貼在對話 |
+| MEMBER_EMAIL_MODE | link |
+| MEMBER_EMAIL_TEST_ONLY | true |
+| SUPABASE_GOOGLE_ENABLED | false；Google provider 完成後才改 true |
 
-兩個 provider 旗標一起啟用並部署，才真正讓登入與全部新資料集中 Supabase。服務端管理金鑰由 Supabase Edge 平台注入，不能填入 Sites 或前端。
+資料庫保存、RLS、衝突與刪除已完成工程測試；**真實收信、點連結返回、跨裝置保存仍待本人操作驗收**，不能以單元測試代替。
 
-你先前明確指定的管理員 Email 已加入私人允許清單；其他管理員仍需另外明確指定。沒有「第一位會員自動變管理員」的機制；管理者介面只提供經同意、樣本足夠的整體統計，不提供逐人日記、原始答案或題目編輯。
+## 登入後確認保存
 
-## 手機驗收
+1. 先下載本機完整備份，再明確啟用完整同步；統計同意另外選擇。
+2. 選擇保存本機內容或載入雲端；不會依 Email 自動合併舊 Sites 身分。
+3. 保存測驗、心情、日記、花園及草稿；另一台裝置需重新申請登入連結，再明確載入自己的雲端資料。
+4. 同時修改應拒絕舊 revision，保留兩邊備份；切換帳號不得自動上傳前一位的內容。
+5. 你先前指定的管理員已在私人允許清單內。應用後台只看經同意且至少十個不同帳號的匿名統計，不提供逐人私人文字或題目編輯。
 
-1. 從 [會員中心](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#member) 測試 Email 驗證碼、Google、重整與登出。
-2. 明確啟用完整同步；先下載本機備份，再選擇本機或雲端版本。統計需另外同意。
-3. 保存測驗、心情、日記、花園及草稿；第二台裝置登入本人帳號並明確載入雲端，核對內容與成長值。
-4. 同時修改時，舊 revision 應回報衝突並停止覆寫；下載兩份備份後自行選擇版本。
-5. 切換帳號不可讀取或自動上傳前一會員的內容；刪除雲端資料後重新讀取確認。
+完整備份上限約 2 MiB；同步須在頁面開啟且有網路時進行。網站私人存取邊界維持不變，完成 Email 或 Google 都不會自動公開。
 
-目前網站仍是私人站。完成 Google／Email 不會自動讓其他人進入，公開分享需另行決定。同步要在頁面開啟且有網路時運作，完整備份上限約 2 MiB；關閉頁面前請確認成功保存。
-
-完整進度與驗證範圍：[Supabase 建置紀錄](SUPABASE-MIGRATION.md)。
+完整進度：[Supabase 建置紀錄](SUPABASE-MIGRATION.md)。

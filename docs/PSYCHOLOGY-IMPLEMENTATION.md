@@ -68,9 +68,9 @@
 
 ## 本次部署與尚待事項
 
-現站仍以私人 Sites／D1 運行，新測驗、結果、練習與保存已接入同一套 Worker。Supabase 登入仍等待擁有者設定，不在本次改變登入與分享範圍。
+網站沿用私人 Sites，本次 2026-12-06 版本接上 Supabase Email 登入連結進行本人驗收；新測驗、結果、練習與保存沿用同一套 Worker API 合約，分享範圍不變。
 
-Supabase 的新 `heartsea_backend_v2` 同步版本交易函式已於 2026-12-05 套用；第五份心源題庫／固定結果已載入並逐份比對，含 36 題作答、learning 私人資料往返、同意版本、RLS 與原子回復的真實 PostgreSQL 測試通過。新版 JWT 保護的 Edge API 已部署為第 6 版。正式網站仍為 Sites／D1，待 Google／Email 設定與實際登入、跨裝置保存驗收完成才切換；見 [Supabase 實際進度](SUPABASE-MIGRATION.md)。
+Supabase 的新 `heartsea_backend_v2` 同步版本交易函式已於 2026-12-05 套用；第五份心源題庫／固定結果已載入並逐份比對，含 36 題作答、learning 私人資料往返、同意版本、RLS 與原子回復的真實 PostgreSQL 測試通過。新版 JWT 保護的 Edge API 已部署為第 6 版。本次前端啟用私人 Email 連結測試；真實登入、跨裝置保存與 Google 仍待驗收；見 [Supabase 實際進度](SUPABASE-MIGRATION.md)。
 
 ## 研究與驗收的下一步
 

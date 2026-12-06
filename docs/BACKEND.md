@@ -1,8 +1,8 @@
 # 測驗雲端保存
 
-2026-12-04 更新：以下 D1 說明是現站保留模式。新的 Supabase 全資料後端已建立，尚待 Email／Google 設定及正式切換；請先看 [真實建置進度](SUPABASE-MIGRATION.md)。Supabase 模式不使用共享統計快取，管理者改由私人 `heartsea.administrators` 允許清單控制，不能沿用 Sites 管理名單當作已完成授權。
+2026-12-06 更新：以下 D1 說明是保留的舊模式。本次私人驗收版本使用 Supabase 全資料後端與預設 Email 登入連結，真人登入、跨裝置與 Google 仍待驗收；請先看 [真實建置進度](SUPABASE-MIGRATION.md)。Supabase 模式不使用共享統計快取，管理者改由私人 `heartsea.administrators` 允許清單控制，不能沿用 Sites 管理名單當作已完成授權。
 
-目前沿用原生前端與私人 Sites。Worker API 使用平台注入的登入身分，D1 保存四種測驗。沒有 AI API、獨立密碼系統或自行維運的主機。Google／Email 會員整合使用託管 Supabase Auth；未設定前沿用私人 Sites 身分，設定後只接受向 Supabase 驗證成功的會員權杖。詳見 [手機設定步驟](MEMBERSHIP-SETUP.md)。
+沿用原生前端與私人 Sites。舊模式 Worker 使用平台身分與 D1；目前私人驗收版本改由 Supabase 驗證身分，保存五種發布測驗。沒有 AI API、獨立密碼系統或自行維運的主機。Google／Email 會員整合使用託管 Supabase Auth；未設定前沿用私人 Sites 身分，設定後只接受向 Supabase 驗證成功的會員權杖。詳見 [手機設定步驟](MEMBERSHIP-SETUP.md)。
 
 ## 資料與操作
 
@@ -77,4 +77,4 @@ GET/POST /api/member/preferences 管理本人完整同步選擇。啟用時同�
 
 前端以 1.8 秒去抖傳送已成功本機保存的變更；傳送中再編輯會於成功後補送，失敗不無限重試。另一分頁更改本機資料時停用同步，需重整。登出前明確提示下載未同步備份，確認後清除此裝置會員內容及該帳號待上傳佇列。
 
-外部設定需 MEMBER_AUTH_PROVIDER=supabase、SUPABASE_URL 與 SUPABASE_PUBLISHABLE_KEY，Google secret／SMTP 設定只放 Supabase。前端只得到公開驗證設定，伺服器拒絕 secret/service-role key；外部配置不完整或權杖無效時不降級使用 Sites 身分。既有 Sites 私人存取邊界保留。Google／Email 尚未有真實專案可驗收，不能以單元測試宣稱已可公開使用。
+外部設定需 MEMBER_AUTH_PROVIDER=supabase、SUPABASE_URL 與 SUPABASE_PUBLISHABLE_KEY，Google secret／SMTP 設定只放 Supabase。前端只得到公開驗證設定，伺服器拒絕 secret/service-role key；外部配置不完整或權杖無效時不降級使用 Sites 身分。既有 Sites 私人存取邊界保留。Supabase 真實專案與資料庫工程驗證已完成，Email 連結與跨裝置仍待本人驗收，不能以單元測試宣稱已可公開使用。

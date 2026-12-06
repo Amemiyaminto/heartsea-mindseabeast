@@ -10,7 +10,7 @@ export function authSettings(env) {
 }
 export function publicAuthSettings(env) {
   const s = authSettings(env);
-  return { provider: s.provider, enabled: s.enabled, ...(s.enabled ? { url: s.url, publishableKey: s.key } : {}) };
+  return { provider: s.provider, enabled: s.enabled, ...(s.enabled ? { url: s.url, publishableKey: s.key, emailMode: env.MEMBER_EMAIL_MODE === 'otp' ? 'otp' : 'link', googleEnabled: env.SUPABASE_GOOGLE_ENABLED === 'true', emailTestOnly: env.MEMBER_EMAIL_TEST_ONLY === 'true' } : {}) };
 }
 export async function memberIdentity(request, env) {
   const settings = authSettings(env);
