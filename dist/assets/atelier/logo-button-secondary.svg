@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="80" viewBox="0 0 320 80" fill="none">
+ <title>Heartsea logo inspired secondary button: sea scrolls, blossom and compass star</title>
+ <defs>
+  <clipPath id="surface-clip"><path d="M32 8H288C298 8 302 17 306 25C309 30 312 35 312 40C312 45 309 50 306 55C302 63 298 72 288 72H32C22 72 18 63 14 55C11 50 8 45 8 40C8 35 11 30 14 25C18 17 22 8 32 8Z"/></clipPath>
+  <linearGradient id="paper" x1="0" y1="0" x2="0" y2="80" gradientUnits="userSpaceOnUse"><stop stop-color="#fffef9"/><stop offset="1" stop-color="#f6f1f3"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="8" x2="0" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#b98e4d"/><stop offset=".28" stop-color="#e8cf99"/><stop offset=".62" stop-color="#b88a47"/><stop offset="1" stop-color="#d9b777"/></linearGradient>
+  <radialGradient id="wash"><stop stop-color="#e4e9f4" stop-opacity=".4"/><stop offset="1" stop-color="#e4e9f4" stop-opacity="0"/></radialGradient>
+  <g id="curl" stroke="url(#gold)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M29 19C39 9 55 10 58 16C61 23 48 26 46 20C44 15 52 13 54 18C49 12 38 15 29 19Z"/>
+   <path d="M33 18C42 18 49 11 63 13"/>
+  </g>
+  <g id="flower" fill="#fffaf1" stroke="#c6a16a" stroke-width=".75">
+   <ellipse cy="-5.5" rx="3.8" ry="6"/><ellipse cy="-5.5" rx="3.8" ry="6" transform="rotate(72)"/><ellipse cy="-5.5" rx="3.8" ry="6" transform="rotate(144)"/><ellipse cy="-5.5" rx="3.8" ry="6" transform="rotate(216)"/><ellipse cy="-5.5" rx="3.8" ry="6" transform="rotate(288)"/>
+   <circle r="2.2" fill="#dbb371" stroke="none"/>
+  </g>
+  <g id="star" fill="#fffaf1" stroke="url(#gold)" stroke-width="1">
+   <path d="M0-13C1.5-3 3-1.5 10 0C3 1.5 1.5 3 0 13C-1.5 3-3 1.5-10 0C-3-1.5-1.5-3 0-13Z"/>
+   <path d="M0-6V6M-4 0H4" stroke-width=".65"/>
+  </g>
+ </defs>
+ <path d="M32 8H288C298 8 302 17 306 25C309 30 312 35 312 40C312 45 309 50 306 55C302 63 298 72 288 72H32C22 72 18 63 14 55C11 50 8 45 8 40C8 35 11 30 14 25C18 17 22 8 32 8Z" fill="url(#paper)" stroke="url(#gold)" stroke-width="1.7"/>
+ <path d="M58 11H262M58 69H262" stroke="#fff1cf" stroke-opacity=".5" stroke-width=".65"/>
+ <ellipse cx="160" cy="18" rx="145" ry="43" fill="url(#wash)" clip-path="url(#surface-clip)"/>
+ <use href="#curl"/><use href="#curl" transform="translate(320) scale(-1 1)"/>
+ <path d="M28 59C36 67 49 66 61 64M292 59C284 67 271 66 259 64" stroke="url(#gold)" stroke-width="1" stroke-linecap="round"/>
+ <path d="M39 63C35 58 31 58 28 59C31 63 35 64 39 63ZM49 64C50 58 55 57 59 58C57 62 53 65 49 64Z" fill="#fffaf1" fill-opacity=".6" stroke="url(#gold)" stroke-width=".7"/>
+ <path d="M281 63C285 58 289 58 292 59C289 63 285 64 281 63ZM271 64C270 58 265 57 261 58C263 62 267 65 271 64Z" fill="#fffaf1" fill-opacity=".6" stroke="url(#gold)" stroke-width=".7"/>
+ <use href="#flower" transform="translate(43 61) scale(.66)"/><use href="#flower" transform="translate(277 61) scale(.66)"/>
+ <use href="#star" transform="translate(15 16) scale(.78)"/><use href="#star" transform="translate(305 16) scale(.78)"/>
+ <circle cx="30" cy="25" r="1.1" fill="#e5c990"/><circle cx="290" cy="25" r="1.1" fill="#e5c990"/>
+</svg>

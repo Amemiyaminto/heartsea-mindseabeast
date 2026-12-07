@@ -1,0 +1,111 @@
+/* The logo's champagne linework, sea scrolls, white blossoms and compass stars.
+   A single nine-slice surface owns each control; ornaments never sit over text. */
+.atelier-mode{
+ --a-button-secondary:url('assets/atelier/logo-button-secondary.svg');
+ --a-button-primary:url('assets/atelier/logo-button-primary.svg');
+ --a-button-selected:url('assets/atelier/logo-button-selected.svg');
+ --a-button-compact:url('assets/atelier/logo-button-compact.svg');
+ --a-button-ink:#625167;--a-button-focus:#637da5
+}
+.atelier-mode :is(button,.button,.site-header .button,.text-button,.tab,.answer,.th-tabs a,.section-nav a,.ds-options label){
+ --a-button-art:var(--a-button-secondary);
+ box-sizing:border-box;position:relative;max-width:100%;min-width:0;min-height:44px;
+ border:1px solid #cfb788;border-radius:12px;border-image:none;
+ background:#fcf9f5;color:var(--a-button-ink);box-shadow:none;
+ padding:9px 16px;font-size:1rem;line-height:1.6;letter-spacing:.025em;
+ white-space:normal;overflow-wrap:anywhere;text-decoration:none;
+ transition:transform 180ms var(--a-ease),filter 220ms ease,color 180ms ease;
+ -webkit-tap-highlight-color:transparent
+}
+.atelier-mode :is(button,.button,.site-header .button,.text-button,.tab)::before,
+.atelier-mode :is(button,.button,.site-header .button,.text-button,.tab)::after{content:none;display:none}
+.atelier-mode .button:not(.secondary):not(.soft){
+ --a-button-art:var(--a-button-primary);background:#566f99;color:#fffaf0;
+ min-height:56px;padding:11px 22px;text-align:center
+}
+@supports(border-image-source:url('assets/atelier/logo-button-secondary.svg')){
+ .atelier-mode :is(button,.button,.site-header .button,.text-button,.tab,.answer,.th-tabs a,.section-nav a,.ds-options label){
+  border:solid transparent;border-width:9px 20px;border-radius:0;
+  border-image-source:var(--a-button-art);border-image-slice:28 70 fill;
+  border-image-width:1;border-image-outset:0;border-image-repeat:stretch;
+  background:transparent;padding:5px 9px;background-clip:padding-box
+ }
+ .atelier-mode .button{border-width:14px 35px;padding:5px 10px;min-height:56px}
+ .atelier-mode .button:not(.secondary):not(.soft){background:transparent;padding:5px 10px}
+}
+.atelier-mode :is(button,.button,.site-header .button,.text-button,.tab,.answer,.th-tabs a,.section-nav a,.ds-options label):hover{
+ background-color:transparent;box-shadow:none;filter:brightness(1.035);transform:translateY(-1px)
+}
+.atelier-mode .button:not(.secondary):not(.soft):hover{background:transparent;color:#fffaf0}
+.atelier-mode :is(button,.button,.site-header .button,.text-button,.tab):is(:active,.is-pressed){transform:translateY(1px);box-shadow:none;filter:brightness(.97)}
+.atelier-mode :is(button,.button,.site-header .button,.text-button,.tab,.answer,.th-tabs a,.section-nav a):focus-visible,
+.atelier-mode :is(.answer,.ds-options label):focus-within{outline:2px solid var(--a-button-focus);outline-offset:3px}
+.atelier-mode :is(button,.button,.site-header .button,.text-button,.tab):is(:disabled,[aria-disabled="true"]){opacity:.48;filter:saturate(.5);transform:none;cursor:default;box-shadow:none}
+/* Choice labels keep their native radios and all selection semantics. */
+.atelier-mode :is(.tab.active,.tab[aria-selected="true"],button[aria-pressed="true"],.g-family-option.active,.g-stage.active,.th-tabs a.active,.section-nav a.active,.answer:has(input:checked),.ds-options label:has(input:checked)){
+ --a-button-art:var(--a-button-selected);border-image-source:var(--a-button-art);
+ color:#3c5479;box-shadow:none;background:transparent;font-weight:500
+}
+.atelier-mode :is(.answer,.ds-options label){padding:9px 12px;min-height:60px}
+.atelier-mode :is(.answer,.ds-options label) input{accent-color:#657da5;flex-shrink:0}
+.atelier-mode .g-family-option{padding:6px;gap:8px}
+.atelier-mode .g-family-option small{font-size:.75rem;line-height:1.5}
+.atelier-mode .g-stage{padding:8px 5px}
+.atelier-mode .g-stage small{font-size:.75rem}
+.atelier-mode :is(.tabs,.r-chips,.th-tabs,.detail-tablist,.g-gender){gap:8px}
+.atelier-mode :is(.quiz-actions,.r-flow-actions,.r-summary-actions,.member-actions,.th-detail-actions){gap:12px;flex-wrap:wrap}
+.atelier-mode .text-button.member-danger{color:#934c59}
+/* Small controls use a square motif, leaving the centre free for the icon. */
+.atelier-mode :is(.icon-button,.mobile-menu){
+ --a-button-art:var(--a-button-compact);border-image-source:var(--a-button-art);
+ border-image-slice:18 fill;border-width:8px;padding:4px;min-width:44px;
+ width:44px;height:44px;min-height:44px;line-height:1;color:#65556e
+}
+.atelier-mode .icon-button{font-size:24px}
+/* Retain the header's existing collapse rules and mobile visibility. */
+.atelier-mode .site-header .a-header-actions>.button{
+ --a-button-art:var(--a-button-primary);border:8px solid transparent;border-radius:0;
+ border-image:var(--a-button-art) 28 70 fill / 1 / 0 stretch;
+ min-height:44px;padding:4px 12px;font-size:.9375rem;line-height:1.5;
+ color:#fffaf0;background:transparent;box-shadow:none;white-space:normal
+}
+.atelier-mode .site-header .a-header-actions>.button:hover{background:transparent;box-shadow:none;color:#fffaf0}
+.atelier-mode .site-header .mobile-menu,
+.atelier-mode[data-atelier-page="home"] .site-header .mobile-menu,
+.atelier-mode[data-atelier-page="home"] .site-header.is-scrolled .mobile-menu{
+ border:8px solid transparent;border-radius:0;
+ border-image:var(--a-button-compact) 18 fill / 1 / 0 stretch;
+ padding:4px;background:transparent;box-shadow:none;color:#65556e
+}
+@media(max-width:700px){
+ .atelier-mode .button{border-width:12px 30px;padding-inline:7px}
+ .atelier-mode :is(.text-button,.tab,.r-chip,.th-tabs a,.section-nav a){border-inline-width:17px;padding-inline:6px;font-size:.9375rem}
+ .atelier-mode :is(.answer,.ds-options label){border-inline-width:16px;padding-inline:8px}
+ .atelier-mode .g-family-option{border-inline-width:12px;padding-inline:4px}
+ .atelier-mode .g-family-option img{flex-shrink:0}
+ .atelier-mode .site-header .a-header-actions>.button{border-inline-width:15px;font-size:.875rem;padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .atelier-mode :is(button,.button,.site-header .button,.text-button,.tab,.answer,.th-tabs a,.section-nav a,.ds-options label){transition:none;transform:none!important}
+}
+@media(forced-colors:active){
+ .atelier-mode :is(button,.button,.site-header .button,.text-button,.tab,.answer,.th-tabs a,.section-nav a,.ds-options label){border-image:none;border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
+ .atelier-mode :is(.tab.active,[aria-pressed="true"],.answer:has(input:checked),.ds-options label:has(input:checked)){outline:2px solid Highlight;outline-offset:2px}
+}
+/* Navigation uses the same linework at a quieter scale. */
+.atelier-mode .site-header #navigation a[data-nav]{
+ border:solid transparent;border-width:6px 12px;
+ border-image:var(--a-button-secondary) 28 70 fill / 1 / 0 stretch;
+ border-radius:0;padding:4px 5px;background:transparent;box-shadow:none;
+ min-height:44px;color:#66546e;font-size:.9375rem;line-height:1.5
+}
+.atelier-mode .site-header #navigation a[data-nav]:hover{background:transparent;filter:brightness(1.025)}
+.atelier-mode .site-header #navigation a[data-nav].active{border-image-source:var(--a-button-selected);background:transparent;color:#3c5479;box-shadow:none}
+@media(max-width:1200px){.atelier-mode .site-header #navigation a[data-nav]{min-height:48px;justify-content:flex-start;font-size:1rem}}
+@supports not(border-image-source:url('assets/atelier/logo-button-secondary.svg')){
+ .atelier-mode :is(button,.button,.site-header .button,.text-button,.tab):hover{background:#fcf9f5}
+ .atelier-mode .button:not(.secondary):not(.soft):hover{background:#566f99}
+ .atelier-mode .site-header .a-header-actions>.button{border:1px solid #c6a46b;border-radius:10px;padding:10px 16px;background:#566f99}
+ .atelier-mode .site-header #navigation a[data-nav]{border:1px solid #dac9ac;border-radius:10px;background:#fcf9f5}
+ .atelier-mode :is(.tab.active,[aria-pressed="true"],.answer:has(input:checked),.ds-options label:has(input:checked)),.atelier-mode .site-header #navigation a[data-nav].active{background:#e6edf8;border-color:#8298b7}
+}

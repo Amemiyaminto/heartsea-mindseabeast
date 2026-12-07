@@ -1,34 +1,7 @@
 /* Acanthus goldwork inspired by the approved reference; every ornament reserves real space. */
 .atelier-mode{--a-frame-edge:clamp(26px,2.5vw,36px);--a-frame-padding:clamp(10px,1.2vw,18px)}
 
-/* One complete surface; remove the oval, inset ring and external pseudo-frame. */
-.atelier-mode .button:not(.site-header .button){
- position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;
- min-height:52px;max-width:100%;min-width:0;padding:10px 20px;margin-inline:0;
- border:1px solid #c4a65f;border-radius:6px;border-image:none;
- background:#745d83;color:#fffafd;box-shadow:none;font-size:16px;line-height:1.55;
- letter-spacing:.025em;white-space:normal;overflow-wrap:anywhere;text-align:center;
- transition:transform 180ms var(--a-ease),filter 220ms ease;isolation:isolate
-}
-.atelier-mode .button:not(.site-header .button)::before,
-.atelier-mode .button:not(.site-header .button)::after{content:none;display:none}
-.atelier-mode .button.secondary:not(.site-header .button){background:#fcf8f4;color:#604c6b;box-shadow:none}
-.atelier-mode .button:not(.site-header .button):hover{background:#745d83;box-shadow:none;filter:brightness(1.055);transform:translateY(-1px)}
-.atelier-mode .button.secondary:not(.site-header .button):hover{background:#fcf8f4;filter:brightness(1.025)}
-.atelier-mode .button:not(.site-header .button):active,
-.atelier-mode .button:not(.site-header .button).is-pressed{transform:translateY(1px);box-shadow:none;filter:brightness(.97)}
-.atelier-mode .button:not(.site-header .button):focus-visible{outline:2px solid #8b6c9c;outline-offset:4px}
-.atelier-mode .button:not(.site-header .button):disabled{transform:none;filter:none;opacity:.5;cursor:default}
-@supports(border-image-source:url('assets/atelier/rococo-button-primary.svg')){
- .atelier-mode .button:not(.site-header .button){
-  border:solid transparent;border-width:12px 29px;border-radius:0;padding:5px 8px;
-  border-image-source:url('assets/atelier/rococo-button-primary.svg');border-image-slice:24 58 fill;
-  border-image-width:1;border-image-outset:0;border-image-repeat:stretch;background:none
- }
- .atelier-mode .button.secondary:not(.site-header .button){border-image-source:url('assets/atelier/rococo-button-secondary.svg');background:none}
- .atelier-mode .button:not(.site-header .button):hover,
- .atelier-mode .button.secondary:not(.site-header .button):hover{background:none}
-}
+/* Button surfaces now belong to atelier-buttons.css. Panel framing stays here. */
 
 /* Fixed-size botanical corners with extending straight sides, without overlays. */
 .atelier-mode :is(.a-main-scene,.a-side-card,.a-arrival-card,.result-cover,.th-result,.g-soul-result-cover,.g-library-stage){
@@ -131,7 +104,6 @@
 }
 @media(max-width:380px){
  .atelier-mode{--a-frame-edge:22px;--a-frame-padding:10px}
- .atelier-mode .button:not(.site-header .button){font-size:15px}
  .atelier-mode .a-main-scene .a-hero{padding-inline:8px}
  .atelier-mode .a-main-scene .a-portal{grid-template-columns:44px minmax(0,1fr);gap:0 10px;padding-inline:8px}
  .atelier-mode .a-main-scene .a-portal .a-sign{width:44px;height:44px}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+ <title>Heartsea compact control with fine gold and compass corners</title>
+ <defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffef9"/><stop offset="1" stop-color="#edf0f7"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#c29a58"/><stop offset=".5" stop-color="#e6ca92"/><stop offset="1" stop-color="#b58a49"/></linearGradient><g id="star"><path d="M0-5C.5-1.5 1.5-.5 5 0C1.5.5.5 1.5 0 5C-.5 1.5-1.5.5-5 0C-1.5-.5-.5-1.5 0-5Z" fill="#fff8e9" stroke="#c49d60" stroke-width=".9"/></g></defs>
+ <rect x="5" y="5" width="54" height="54" rx="13" fill="url(#paper)" stroke="url(#gold)" stroke-width="1.4"/>
+ <path d="M20 8H44M20 56H44M8 20V44M56 20V44" stroke="#e5cd9d" stroke-width=".65"/>
+ <use href="#star" transform="translate(9 9)"/><use href="#star" transform="translate(55 55)"/>
+</svg>
