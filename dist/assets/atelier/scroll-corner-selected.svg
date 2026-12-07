@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+ <title>Heartsea rectangular gold scroll-corner selected button frame</title>
+ <defs>
+  <linearGradient id="surface" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#eef3fb"/><stop offset="1" stop-color="#dfe8f5"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#b98c29"/><stop offset=".25" stop-color="#ebc95b"/><stop offset=".52" stop-color="#d2a43a"/><stop offset=".76" stop-color="#f0d47c"/><stop offset="1" stop-color="#b98c29"/></linearGradient>
+  <g id="arm" stroke="url(#gold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M8 40V34C8 28 18 28 18 22C18 16 8 17 8 23C8 26 12 27 13 24"/>
+   <path d="M12 40V36C12 31 23 32 23 23" stroke-width=".85"/>
+   <path d="M10 31C3 33 6 41 10 40" stroke-width="1.15"/>
+  </g>
+  <g id="corner">
+   <use href="#arm"/><use href="#arm" transform="matrix(0 1 1 0 0 0)"/>
+   <g fill="url(#gold)">
+    <path d="M10 13C5 14 3 10 2 7C7 7 11 9 10 13ZM13 10C10 7 12 3 15 1C17 5 16 9 13 10ZM17 12C17 7 22 6 25 7C23 11 21 14 17 12Z"/>
+    <circle cx="14.5" cy="15.5" r="1.65"/>
+   </g>
+   <path d="M16 18C15 12 22 12 22 17C22 21 17 23 14 22" stroke="url(#gold)" stroke-width="1.15" stroke-linecap="round"/>
+  </g>
+ </defs>
+ <rect x="10" y="10" width="108" height="108" rx="8" fill="url(#surface)"/>
+ <path d="M40 8H88M120 40V88M88 120H40M8 88V40" stroke="url(#gold)" stroke-width="1.7"/>
+ <path d="M40 12H88M116 40V88M88 116H40M12 88V40" stroke="#e5c973" stroke-width=".85"/>
+ <use href="#corner"/><use href="#corner" transform="translate(128 0) scale(-1 1)"/><use href="#corner" transform="translate(0 128) scale(1 -1)"/><use href="#corner" transform="translate(128 128) scale(-1 -1)"/>
+</svg>
