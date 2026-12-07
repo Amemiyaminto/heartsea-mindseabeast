@@ -18,10 +18,11 @@ test('A bearer is verified at the configured provider; forged browser owner IDs 
  try{
   const request=new Request('https://heartsea.test/api/session',{headers:{Authorization:'Bearer '+token,'oai-authenticated-user-id':'another-owner'}});
   const user=await memberIdentity(request,env);assert.equal(user.id,'supabase:11111111-1111-4111-8111-111111111111');
-  assert.equal(calls[0].url,'https://example-project.supabase.co/auth/v1/user');assert.equal(calls[0].options.redirect,'error');
+  assert.equal(calls[0].url,'https://example-project.supabase.co/auth/v1/user');assert.equal(calls[0].options.redirect,'manual');
   confirmed=false;await assert.rejects(memberIdentity(request,env),e=>e.status===401);
   status=401;await assert.rejects(memberIdentity(request,env),e=>e.status===401);
   status=500;await assert.rejects(memberIdentity(request,env),e=>e.status===503);
+  status=302;await assert.rejects(memberIdentity(request,env),e=>e.status===503);
  }finally{globalThis.fetch=saved;}
 });
 

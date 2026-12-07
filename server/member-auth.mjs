@@ -25,7 +25,7 @@ export async function memberIdentity(request, env) {
   if (!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(authorization)) throw Object.assign(new Error('登入已失效，請重新登入。'), { status: 401 });
   let response;
   try {
-    response = await fetch(settings.url + '/auth/v1/user', { headers: { apikey: settings.key, Authorization: authorization }, redirect: 'error', signal: AbortSignal.timeout(8000) });
+    response = await fetch(settings.url + '/auth/v1/user', { headers: { apikey: settings.key, Authorization: authorization }, redirect: 'manual', signal: AbortSignal.timeout(8000) });
   } catch { throw Object.assign(new Error('會員驗證暫時無法連線，資料尚未變更。'), { status: 503 }); }
   if (response.status === 401 || response.status === 403) throw Object.assign(new Error('登入已失效，請重新登入。'), { status: 401 });
   if (!response.ok) throw Object.assign(new Error('會員驗證暫時無法使用。'), { status: 503 });

@@ -1,6 +1,6 @@
 # Supabase 集中式資料庫：實際進度
 
-更新：2026-12-06。使用者已選擇 Supabase 負責 Google／Email 登入與全部網站資料。
+更新：2026-12-07。使用者已選擇 Supabase 負責 Google／Email 登入與全部網站資料。
 
 ## 已完成
 
@@ -8,7 +8,7 @@
 - Project reference：`awikcjgkfmfqrywaceic`，東京 `ap-northeast-1`，API URL：`https://awikcjgkfmfqrywaceic.supabase.co`。
 - 已在遠端 PostgreSQL 的私人 `heartsea` schema 建立九張業務資料表，加上一張管理員允許清單 `administrators`。所有資料表啟用 RLS；一般會員只有本人資料的 SELECT 權限，不能直接寫入已驗證作答。
 - 已載入五份不可覆寫的發布題庫／固定結果，包含新版十二心源 36 題；遠端題庫與結果內容逐份核對一致，不串接付費 AI。
-- 已部署 `heartsea-api` Edge Function 第 6 版，啟用 JWT 驗證，並再次向 Auth 驗證會員與 Email。管理金鑰只使用 Supabase 平台注入的伺服器環境值，不存入 Sites、前端或 Git。
+- 已部署 `heartsea-api` Edge Function 第 7 版，啟用 JWT 驗證，並再次向 Auth 驗證會員與 Email。管理金鑰只使用 Supabase 平台注入的伺服器環境值，不存入 Sites、前端或 Git。
 - 多表保存透過僅限 service-role 執行的固定操作 RPC，在單次交易內完成。不接受任意 SQL。
 - 已完成前端同來源 API 代理與資料庫適配器；保留既有回應格式、後端計分、同意、提交重送與完整同步版本規則。
 - 第一版 Supabase 統計採即時計算，不使用共享統計快取；`statistics_cache` 保留相容結構。撤回同意後下次查詢直接反映。
@@ -25,11 +25,11 @@
 
 2026-12-06 使用者提供控制台截圖確認 Site URL 與兩筆 Redirect URLs 已設定正確。因沒有網域與寄信服務，本次採預設登入連結，保留原始信件，不再要求先修改 OTP 模板。
 
-本次版本使用 runtime revision 2：Auth／Data provider 一起改為 Supabase，Email mode 為 link，Google 未啟用且隱藏按鈕，頁面提示只用專案團隊信箱測試。這是擁有者私人驗收階段，尚未完成真人登入與跨裝置驗收，也沒有開放網站分享範圍。
+本次版本使用 runtime revision 2：Auth／Data provider 一起改為 Supabase，Email mode 為 link，Google 隨後於 runtime revision 3 啟用按鈕，頁面提示只用專案團隊信箱測試。這是擁有者私人驗收階段，尚未完成真人登入與跨裝置驗收，也沒有開放網站分享範圍。
 
 2026-12-06 再次檢查舊 D1 的 users 為零筆，沒有雲端會員內容需要搬移。D1 綁定與舊模式保留作回復用途，本機 localStorage 不搬移；本人登入後需明確啟用同步與選擇版本，不能依相同 Email 合併身分。
 
-Email provider 已啟用、Google provider 未啟用。控制台目前要求接自訂 SMTP 才可修改模板；現有工具不支援修改 Auth 的回跳、模板或 SMTP，本次沒有繞過限制。登入使用已配置的預設連結與 PKCE，同一瀏覽器接收回跳，失效連結可重新申請。
+Email provider 已啟用、Google provider 現已啟用。控制台目前要求接自訂 SMTP 才可修改模板；現有工具不支援修改 Auth 的回跳、模板或 SMTP，本次沒有繞過限制。登入使用已配置的預設連結與 PKCE，同一瀏覽器接收回跳，失效連結可重新申請。
 
 管理員已有一筆明確授權；它不等於 Supabase 組織團隊名單。內建 SMTP 僅寄給專案團隊信箱，無法用一般訪客信箱驗收。
 
@@ -39,7 +39,7 @@ Email provider 已啟用、Google provider 未啟用。控制台目前要求接�
 2. 明確啟用完整同步，確認私人資料能保存與讀回；另一台裝置需另申請自己的登入連結。
 3. 驗收版本衝突、登出、帳號隔離與刪除。若服務異常，停止測試並回復舊 runtime／部署，保留本機備份。
 4. 驗收明確指定的管理員只讀匿名統計；不足十個不同帳號不顯示分布。
-5. Google provider、自訂寄信與一般訪客使用仍是後續項目，不能把預設 SMTP 私人測試視為正式對外寄信服務。
+5. Google 已啟用，應用保存、跨裝置、自訂寄信與一般訪客使用仍待驗收，不能把預設 SMTP 私人測試視為正式對外寄信服務。
 
 ## 維護
 
@@ -54,7 +54,7 @@ Email provider 已啟用、Google provider 未啟用。控制台目前要求接�
 - 已套用 `20261205133221_heartsea_learning_consent_rpc`；對應本地 CLI 建立的 `supabase/migrations/20261204085217_heartsea_learning_consent_rpc.sql`。此前未成功套用的長版已縮小為新增同步同意版本讀取，其餘固定操作沿用原本已驗證的 v1 交易函式；不刪表、不搬移或覆寫會員內容。
 - v2 為 SECURITY INVOKER，固定 search_path，只有 service_role 可執行。會員及匿名角色不可直接呼叫。所有固定操作仍在同一次 RPC 交易中執行；任一失敗整批回復。
 - 新增 `heartsource-2026-12-04-1` 題庫與固定結果；原有四份發布內容保持不變。
-- 新版 Edge API 已部署為 ACTIVE 第 6 版，對應最新 `outputs/supabase/heartsea-api.mjs`，`verify_jwt=true`。本次前端啟用私人 Email 連結驗收；真人登入與跨裝置驗收仍待完成。
+- 新版 Edge API 已部署為 ACTIVE 第 7 版，對應最新 `outputs/supabase/heartsea-api.mjs`，`verify_jwt=true`。本次前端啟用私人 Email 連結驗收；真人登入與跨裝置驗收仍待完成。
 - 安全檢查沒有 ERROR／WARN；四張僅供伺服器使用的題庫、模板、統計快取與管理員表因刻意沒有會員政策而顯示 INFO。這是預設拒絕，不開放客戶端寫入來消除提示。
 
 ## 直接查看後端
@@ -74,3 +74,13 @@ Table Editor 上方的 schema 請選 **heartsea**；只看 public 會是空的�
 | administrators | 私有管理員允許清單 |
 
 這個總覽供專案維護者使用，和網站的會員中心／只讀匿名統計頁不同。Supabase 專案維護者有資料庫管理權限；應用管理員不因此取得逐人私人資料的瀏覽功能。
+
+## 2026-12-07：登入後連線修正
+
+Auth 紀錄已顯示成功的 Google Login，但 Sites 的帶憑證 `/api/session` 在 0 ms 回傳 503。根因是網站固定 Cloudflare 相容日期 `2026-12-01`，`fetch(...,{redirect:'error'})` 需 `fetch_redirect_error` 旗標，或到 `2026-12-22` 才預設支援；未登入的 session 不向外請求，因此此前匿名健康檢查沒覆蓋此路徑。
+
+修正為 `redirect:'manual'`，代理明確拒絕 3xx，不跟隨重新導向、不將 Bearer 或伺服器金鑰送往其他主機。Auth 與 RPC 的非成功回應仍拒絕。未關閉 JWT／RLS、未改 Google 憑證、未建立高權限測試端點。Edge API 第 7 版仍 `verify_jwt=true`。
+
+新增舊版 Cloudflare 行為模擬的帶憑證 session 測試、上游重新導向拒絕測試及 RPC 金鑰不跟隨重新導向測試；十一個測試檔、來源檢查與雙端建置通過。完整應用會員讀取與保存仍須本人重新整理驗收。維護端 service token 同時帶 Authorization 的請求被 Sites 存取層回絕，不能當成應用端到端成功證據。
+
+參考：[Cloudflare Request redirect](https://developers.cloudflare.com/workers/runtime-apis/request/)。

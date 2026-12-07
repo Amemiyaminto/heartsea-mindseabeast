@@ -32,3 +32,26 @@ test('Supabase statistics cache operations stay local and never cause shared tab
  const saved=globalThis.fetch;globalThis.fetch=()=>{throw Error('Unexpected cache request');};
  try{const db=postgresDatabase(env.SUPABASE_URL,'server-only-example');assert.equal(await db.prepare('SELECT data_json FROM statistics_cache WHERE key=?').bind('hour').first(),null);assert.equal((await db.batch([db.prepare('DELETE FROM statistics_cache').bind()]))[0].meta.changes,0);}finally{globalThis.fetch=saved;}
 });
+
+test('Authenticated proxy works on the deployed Cloudflare compatibility date and refuses upstream redirects',async()=>{
+ const saved=globalThis.fetch,calls=[];let status=200;
+ // The pre-2026-12-22 Cloudflare runtime rejects redirect:error before any I/O.
+ globalThis.fetch=async(url,options)=>{
+  if(!['follow','manual'].includes(options.redirect))throw TypeError('Unsupported redirect mode');
+  calls.push({url,options});return new Response(JSON.stringify({signedIn:true}),{status,headers:status===302?{Location:'https://untrusted.example/collect'}:{}});
+ };
+ try{
+  const request=()=>new Request('https://heartsea.test/api/session',{headers:{Authorization:'Bearer example-user-session'}});
+  assert.equal((await supabaseProxy(request(),env,json)).status,200);assert.equal(calls[0].options.redirect,'manual');
+  status=302;await assert.rejects(supabaseProxy(request(),env,json),e=>e.status===503);
+  assert.equal(calls.length,2);assert.ok(calls.every(c=>c.url.startsWith(env.SUPABASE_URL+'/functions/v1/heartsea-api/')));
+ }finally{globalThis.fetch=saved;}
+});
+test('Privileged RPC does not follow a redirect with the server credential',async()=>{
+ const saved=globalThis.fetch,calls=[];globalThis.fetch=async(url,options)=>{calls.push({url,options});return new Response(null,{status:307,headers:{Location:'https://untrusted.example/collect'}});};
+ try{
+  const db=postgresDatabase(env.SUPABASE_URL,'server-only-example');
+  await assert.rejects(db.prepare('SELECT cloud,statistics FROM users WHERE id=?').bind('test').first(),e=>e.code==='database_307_unknown');
+  assert.equal(calls.length,1);assert.equal(calls[0].options.redirect,'manual');
+ }finally{globalThis.fetch=saved;}
+});

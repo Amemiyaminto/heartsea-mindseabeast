@@ -1,10 +1,14 @@
 # 用手機完成心海獸 Email／Google 登入
 
-更新：2026-12-06。你目前沒有自訂網域或寄信服務，因此本次採用 **Supabase 預設 Email 登入連結**進行私人測試，不要求先購買網域、設定 SMTP 或修改模板。資料庫仍為 Free。
+更新：2026-12-07。你目前沒有自訂網域或寄信服務，因此目前支援 Google 登入與 **Supabase 預設 Email 登入連結**進行私人測試，不要求先購買網域、設定 SMTP 或修改模板。資料庫仍為 Free。
 
 專案：`Amemiyaminto's Project`／`awikcjgkfmfqrywaceic`，組織 `heartsea-members`。網站維持僅擁有者可存取，不開放一般會員註冊測試。
 
-## 現在只需要測試收信
+## 先測 Google 登入
+
+Google provider 已啟用，網站 Google 按鈕也已開啟。從會員中心按「使用 Google 繼續」，選取測試帳號。Google Cloud 若仍為 Testing，該 Gmail 須在 Audience → Test users 內。2026-12-07 已觀察到成功的 Google 授權，應用連線修正版需重新整理後驗收；不需重做 Google 憑證。
+
+## Email 連結測試
 
 1. 在一般瀏覽器開啟 [心海獸會員中心](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#member)。
 2. 輸入**註冊 Supabase 的專案團隊信箱**，按「寄送登入連結」。內建寄信拒絕非專案團隊信箱，並有低量寄送限制；管理員允許清單和 Supabase 團隊是不同清單。
@@ -71,7 +75,7 @@ https://awikcjgkfmfqrywaceic.supabase.co/auth/v1/callback
 | SUPABASE_PUBLISHABLE_KEY | 工具取得的公開金鑰，不需使用者貼在對話 |
 | MEMBER_EMAIL_MODE | link |
 | MEMBER_EMAIL_TEST_ONLY | true |
-| SUPABASE_GOOGLE_ENABLED | false；Google provider 完成後才改 true |
+| SUPABASE_GOOGLE_ENABLED | true；runtime revision 3 已啟用 |
 
 資料庫保存、RLS、衝突與刪除已完成工程測試；**真實收信、點連結返回、跨裝置保存仍待本人操作驗收**，不能以單元測試代替。
 

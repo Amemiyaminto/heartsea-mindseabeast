@@ -23,7 +23,7 @@
 - [心海夥伴圖鑑](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#characters)
 - [GitHub 儲存庫](https://github.com/Amemiyaminto/heartsea-mindseabeast)
 
-預覽站目前採私人存取，可能需要登入具有存取權的 ChatGPT 帳號。網站的存取登入與「玩家帳號同步」是不同功能；此版本可選擇啟用測驗保存或完整會員同步（包含花園、日記、心情、自我整理及草稿）。Google／Email 介面與驗證串接已實作，Supabase 遠端資料庫與 Edge API 已建立並完成資料庫權限／交易驗證；2026-12-06 的私人測試版本接上 Supabase，以預設 Email 登入連結驗收，使用專案團隊信箱且需原瀏覽器開啟；Google 與一般訪客寄信尚未啟用。詳見 [實際建置進度](docs/SUPABASE-MIGRATION.md) 與 [手機設定步驟](docs/MEMBERSHIP-SETUP.md)，一般會員尚未開放註冊。
+預覽站目前採私人存取，可能需要登入具有存取權的 ChatGPT 帳號。網站的存取登入與「玩家帳號同步」是不同功能；此版本可選擇啟用測驗保存或完整會員同步（包含花園、日記、心情、自我整理及草稿）。Google／Email 介面與驗證串接已實作，Supabase 遠端資料庫與 Edge API 已建立並完成資料庫權限／交易驗證；2026-12-06 的私人測試版本接上 Supabase，以預設 Email 登入連結驗收，使用專案團隊信箱且需原瀏覽器開啟；Google 已啟用，一般訪客 Email 寄信尚未配置；2026-12-07 補上登入後代理連線相容性修正，應用保存仍待本人驗收。詳見 [實際建置進度](docs/SUPABASE-MIGRATION.md) 與 [手機設定步驟](docs/MEMBERSHIP-SETUP.md)，一般會員尚未開放註冊。
 
 ## 正式 Logo
 
@@ -124,7 +124,7 @@
 - 包含測驗答案、歷史、草稿、花園成長與日記、心情及自我整理。啟用完整同步也啟用新測驗的後端保存；統計仍須另行選擇。
 - 使用原子版本檢查防止兩台裝置互相覆寫；不自動合併帳號或靜默載入雲端版本，失敗保留本機。
 - 管理者只讀彙整結果與匯出彙整 JSON，不提供題目／結果文案編輯或逐人私人內容。
-- 會員使用 Supabase Auth；目前為 Email 連結私人測試，Google 待設定；[手機設定步驟](docs/MEMBERSHIP-SETUP.md)。現站維持私人存取，不因登入介面而自行公開。
+- 會員使用 Supabase Auth；目前為 Email 連結私人測試，Google 已啟用，應用保存仍待本人驗收；[手機設定步驟](docs/MEMBERSHIP-SETUP.md)。現站維持私人存取，不因登入介面而自行公開。
 
 ## 測驗雲端保存與整體統計
 

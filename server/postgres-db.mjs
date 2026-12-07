@@ -14,7 +14,7 @@ export function postgresDatabase(url,serviceKey){
   const response=await fetch(url+'/rest/v1/rpc/heartsea_backend_v2',{
    method:'POST',headers:{apikey:serviceKey,Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'},
    body:JSON.stringify({operations:commands.map(item=>({operation:item.operation,args:item.args}))}),
-   signal:AbortSignal.timeout(15000),redirect:'error'
+   signal:AbortSignal.timeout(15000),redirect:'manual'
   });
   if(!response.ok){const details=await response.json().catch(()=>({}));throw Object.assign(Error('Database operation failed'),{code:'database_'+response.status+'_'+String(details.code||'unknown').replace(/[^A-Za-z0-9_]/g,'')});}
   const result=await response.json();if(!Array.isArray(result)||result.length!==commands.length)throw Error('Database response invalid');let index=0;return items.map(item=>isCache(item)?empty():result[index++]);
