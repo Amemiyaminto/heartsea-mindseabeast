@@ -4,23 +4,23 @@ import '../dist/test-history-core.js';
 import '../dist/learning-core.js';
 import '../dist/member-data.js';
 export const normalizeMemberState=globalThis.MindseaMemberData.normalize;
-export const SYNC_NOTICE='2026-12-04-learning-v1';
+export const SYNC_NOTICE='2026-12-09-auto-backup-v1';
 export async function memberStateRoute({request,path,db,user,now,body,json,fail,stmt}){
  if(!['/api/member/state','/api/member/preferences'].includes(path))return null;
  const preference=await stmt(db,'SELECT enabled,notice_version FROM member_preferences WHERE user_id=?',user.id).first();
- if(path==='/api/member/preferences'&&request.method==='GET')return json({enabled:!!preference?.enabled&&preference.notice_version===SYNC_NOTICE,noticeVersion:SYNC_NOTICE});
+ if(path==='/api/member/preferences'&&request.method==='GET')return json({enabled:preference?!!preference.enabled:true,configured:!!preference,current:preference?.notice_version===SYNC_NOTICE,automatic:true,noticeVersion:SYNC_NOTICE});
  if(path==='/api/member/preferences'&&request.method==='POST'){
-  const data=await body(request);if(typeof data.enabled!=='boolean'||data.noticeVersion!==SYNC_NOTICE)fail(400,'請重新確認完整同步說明。');
-  const profile=await stmt(db,'SELECT statistics FROM users WHERE id=?',user.id).first();
-  await db.batch([stmt(db,'INSERT INTO users(id,created_at,cloud,statistics) VALUES(?,?,?,0) ON CONFLICT(id) DO UPDATE SET cloud=CASE WHEN excluded.cloud=1 THEN 1 ELSE users.cloud END',user.id,now,+data.enabled),stmt(db,'INSERT INTO member_preferences(user_id,enabled,notice_version,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled,notice_version=excluded.notice_version,updated_at=excluded.updated_at',user.id,+data.enabled,SYNC_NOTICE,now),stmt(db,'INSERT INTO consents(id,user_id,notice_version,cloud,statistics,recorded_at) VALUES(?,?,?,?,?,?)',crypto.randomUUID(),user.id,SYNC_NOTICE,+data.enabled,profile?.statistics||0,now)]);
-  return json({enabled:data.enabled,noticeVersion:SYNC_NOTICE});
+  const data=await body(request);if(typeof data.enabled!=='boolean'||data.noticeVersion!==SYNC_NOTICE)fail(400,'備份設定已更新，請重新連線。');
+  await db.batch([stmt(db,'INSERT INTO users(id,created_at,cloud,statistics) VALUES(?,?,?,0) ON CONFLICT(id) DO UPDATE SET cloud=CASE WHEN excluded.cloud=1 THEN 1 ELSE users.cloud END',user.id,now,+data.enabled),stmt(db,'INSERT INTO member_preferences(user_id,enabled,notice_version,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled,notice_version=excluded.notice_version,updated_at=excluded.updated_at',user.id,+data.enabled,SYNC_NOTICE,now),...(!data.enabled?[stmt(db,'UPDATE users SET cloud=0,statistics=0 WHERE id=?',user.id),stmt(db,'DELETE FROM statistics_cache')]:[])]);
+  // This records a service setting, not a fabricated explicit consent. Statistics stay separate.
+  return json({enabled:data.enabled,configured:true,current:true,automatic:true,noticeVersion:SYNC_NOTICE});
  }
  const get=()=>stmt(db,'SELECT revision,payload_json,updated_at FROM member_states WHERE user_id=?',user.id).first();
  if(request.method==='GET'&&path==='/api/member/state'){
   const row=await get();return json(row?{revision:row.revision,updatedAt:row.updated_at,state:JSON.parse(row.payload_json)}:{revision:0,updatedAt:null,state:null});
  }
  if(request.method==='POST'&&path==='/api/member/state'){
-  if(!preference?.enabled||preference.notice_version!==SYNC_NOTICE)fail(403,'保存範圍已加入十二心源與探索旅程，請回會員中心重新確認完整同步說明。');
+  if(!preference?.enabled||preference.notice_version!==SYNC_NOTICE)fail(403,'自動備份已暫停或設定已更新，請回會員中心重新連線。');
   const data=await body(request,2*1024*1024),state=normalizeMemberState(data.state);
   if(!state||!Number.isSafeInteger(data.revision)||data.revision<0||data.revision>=2147483647)fail(400,'同步內容或版本不正確，原資料已保留。');
   const payload=JSON.stringify(state);

@@ -19,3 +19,12 @@ test('A partial browser storage failure rolls back earlier keys',()=>{
  store.setItem=(key,value)=>{if(key===D.KEYS.reflection&&!failed){failed=true;throw Error('quota');}save(key,value);};
  const next=state();next.garden.pets.kun.xp=200;assert.throws(()=>D.apply(store,next));assert.equal(JSON.stringify(store.values),before);
 });
+
+test('Only untouched device defaults count as empty; answers, private text and rewards are preserved',()=>{
+ assert.equal(D.isEmpty(state()),true);
+ for(const change of [s=>s.garden.pets.kun.xp=10,s=>s.garden.selected='fox',s=>s.reflection.draft.event='我的故事',s=>s.answers.self={answers:[1,...Array(11).fill(null)],index:0}]){
+  const value=state();change(value);assert.equal(D.isEmpty(value),false);
+ }
+ const freshAnswers=state();freshAnswers.answers.self={answers:Array(12).fill(null),index:0};assert.equal(D.isEmpty(freshAnswers),true);
+ assert.equal(D.isEmpty({schemaVersion:1}),false);
+});

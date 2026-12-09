@@ -1,7 +1,7 @@
 import {supabaseProxy} from './supabase-proxy.mjs';
 import {H,CATALOG,NOTICE_VERSION,MIN_SAMPLE,score} from './definitions.mjs';
 import {memberIdentity,publicAuthSettings} from './member-auth.mjs';
-import {memberStateRoute} from './member-state.mjs';
+import {memberStateRoute,SYNC_NOTICE} from './member-state.mjs';
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, private','Vary':'Cookie','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'}});
 class ApiError extends Error{constructor(status,message){super(message);this.status=status;}}
 const fail=(status,message)=>{throw new ApiError(status,message);};
@@ -117,7 +117,7 @@ export async function api(request,env){
   await body(request);await db.batch([stmt(db,'DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)',user.id),stmt(db,'DELETE FROM attempts WHERE user_id=?',user.id),stmt(db,'DELETE FROM consents WHERE user_id=?',user.id),stmt(db,'UPDATE users SET cloud=0,statistics=0 WHERE id=?',user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
  }
  if(path==='/api/account-data'&&request.method==='DELETE'){
-  await body(request);await db.batch([stmt(db,'DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)',user.id),stmt(db,'DELETE FROM attempts WHERE user_id=?',user.id),stmt(db,'DELETE FROM consents WHERE user_id=?',user.id),stmt(db,'DELETE FROM member_states WHERE user_id=?',user.id),stmt(db,'DELETE FROM member_preferences WHERE user_id=?',user.id),stmt(db,'DELETE FROM users WHERE id=?',user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
+  await body(request);await db.batch([stmt(db,'DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)',user.id),stmt(db,'DELETE FROM attempts WHERE user_id=?',user.id),stmt(db,'DELETE FROM consents WHERE user_id=?',user.id),stmt(db,'DELETE FROM member_states WHERE user_id=?',user.id),stmt(db,'INSERT INTO users(id,created_at,cloud,statistics) VALUES(?,?,?,0) ON CONFLICT(id) DO UPDATE SET cloud=CASE WHEN excluded.cloud=1 THEN 1 ELSE users.cloud END',user.id,now,0),stmt(db,'UPDATE users SET cloud=0,statistics=0 WHERE id=?',user.id),stmt(db,'INSERT INTO member_preferences(user_id,enabled,notice_version,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled,notice_version=excluded.notice_version,updated_at=excluded.updated_at',user.id,0,SYNC_NOTICE,now),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true,backupPaused:true});
  }
  if(path==='/api/admin/statistics'&&request.method==='GET'){
   if(!isAdmin(user,env))fail(403,'這個帳號沒有統計瀏覽權限。');return json(await statistics(db,now));

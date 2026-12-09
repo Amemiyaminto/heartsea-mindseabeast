@@ -1,3 +1,4 @@
+import {SYNC_NOTICE} from '../server/member-state.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -78,8 +79,8 @@ test('Unknown imported question text stays only in the deletable private snapsho
 });
 
 const memberSnapshot=()=>({schemaVersion:1,garden:globalThis.MindseaGrowth.fresh(),reflection:globalThis.MindseaReflection.fresh(),history:H.fresh(),answers:{values:{answers:Array(12).fill(null),index:0}}});
-const syncPreference={enabled:true,noticeVersion:'2026-12-04-learning-v1'};
-test('Full member sync is opt-in and private; arbitrary owners and invalid snapshots cannot bypass validation',async()=>{
+const syncPreference={enabled:true,noticeVersion:SYNC_NOTICE};
+test('Full backup settings are private; arbitrary owners and invalid snapshots cannot bypass validation',async()=>{
  const {db,sql}=database(),env={DB:db,ADMIN_USER_IDS:'admin'},alice=client(env),bob=client(env,'bob');const state=memberSnapshot();state.reflection.draft.event='只屬於我的私人文字';
  assert.equal((await alice('member/state','POST',{revision:0,state})).status,403);
  assert.equal((await alice('member/preferences','POST',syncPreference)).status,200);
@@ -125,12 +126,31 @@ test('New heartsource responses are server scored; twelve-way ties and old histo
  assert.equal((await alice('attempts','POST',input)).data.idempotent,true);
  assert.equal((await client({DB:db},'bob')('attempts/'+r.data.record.id)).status,404);
 });
-test('New private learning data needs renewed full-sync consent and stays out of admin statistics',async()=>{
+test('Older settings expose the required automatic-backup upgrade while private text stays out of statistics',async()=>{
  const {db,sql}=database(),alice=client({DB:db}),snapshot=memberSnapshot();snapshot.learning=globalThis.MindseaLearning.fresh();snapshot.learning.flow=[{id:'only-alice',at:'2026-12-04T00:00:00Z',emotion:'生氣',intensity:9,note:'Never send my note to statistics'}];
  await alice('member/preferences','POST',syncPreference);sql.prepare('UPDATE member_preferences SET notice_version=? WHERE user_id=?').run('2026-12-03-members-v1','alice');
- assert.equal((await alice('member/preferences')).data.enabled,false);assert.equal((await alice('member/state','POST',{revision:0,state:snapshot})).status,403);
+ assert.equal((await alice('member/preferences')).data.enabled,true);assert.equal((await alice('member/preferences')).data.current,false);assert.equal((await alice('member/state','POST',{revision:0,state:snapshot})).status,403);
  assert.equal((await alice('member/preferences','POST',syncPreference)).status,200);assert.equal((await alice('member/state','POST',{revision:0,state:snapshot})).status,200);
  const state=(await alice('member/state')).data.state;assert.equal(state.learning.flow[0].note,snapshot.learning.flow[0].note);
  assert.equal((await client({DB:db},'bob')('member/state')).data.state,null);
  const stats=(await client({DB:db,ADMIN_USER_IDS:'owner'},'owner')('admin/statistics')).data;assert.ok(!JSON.stringify(stats).includes('Never send'));
+});
+
+test('Default backup is a service setting, not statistical consent; pause and deletion persist',async()=>{
+ const {db,sql}=database(),alice=client({DB:db});
+ const initial=await alice('member/preferences');assert.equal(initial.data.enabled,true);assert.equal(initial.data.configured,false);
+ assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM users').get().n,0);
+ await alice('member/preferences','POST',syncPreference);
+ assert.equal((await alice('session')).data.cloud,true);assert.equal((await alice('session')).data.statistics,false);
+ assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM consents').get().n,0);
+ await alice('member/state','POST',{revision:0,state:memberSnapshot()});
+ await alice('preferences','POST',preferences());
+ await alice('member/preferences','POST',{...syncPreference,enabled:false});
+ assert.equal((await alice('session')).data.cloud,false);assert.equal((await alice('session')).data.statistics,false);
+ assert.equal((await alice('member/preferences')).data.configured,true);
+ assert.equal((await alice('member/state','POST',{revision:1,state:memberSnapshot()})).status,403);
+ await alice('account-data','DELETE',{});
+ const after=(await alice('member/preferences')).data;assert.equal(after.enabled,false);assert.equal(after.configured,true);
+ assert.equal((await alice('member/state')).data.state,null);
+ assert.equal((await alice('member/state','POST',{revision:0,state:memberSnapshot()})).status,403);
 });

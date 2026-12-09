@@ -19,10 +19,10 @@ function controller({cloud=false,failList=false}={}){
  vm.runInContext(fs.readFileSync('dist/cloud-tests.js','utf8'),context,{filename:'cloud-tests.js'});
  return {context,node,calls,state,store,app};
 }
-test('Cloud upload is opt-in; new completions send answers rather than client score snapshots',async()=>{
+test('Paused test saving stays paused until resumed; completions send answers rather than client scores',async()=>{
  const u=controller();await settle();const record={id:'attempt-one',testId:'values',questionnaireVersion:'q1-one',answers:Array(12).fill(0),startedAt:null,result:{title:'client text'}};
  u.context.MindseaCloud.onCompleted(record);await settle();assert.equal(u.calls.filter(c=>c.options.method==='POST').length,0);
- u.node('#cloud-enabled').checked=true;u.node('#cloud-statistics').checked=false;u.node('#cloud-preferences').click();await settle();
+ assert.ok(!u.app.innerHTML.includes('id="cloud-enabled"'));u.node('#cloud-resume').click();await settle();
  assert.equal(u.state.cloud,true);assert.equal(u.state.statistics,false);
  u.context.MindseaCloud.onCompleted(record);await settle();const sent=u.calls.find(c=>c.url==='/api/attempts'&&c.options.method==='POST');assert.ok(sent);
  const body=JSON.parse(sent.options.body);assert.deepEqual(body.answers,record.answers);assert.equal(body.source,'completed');assert.equal(body.result,undefined);assert.equal(sent.options.headers['X-Mindsea-Account'],'alice');
@@ -43,4 +43,16 @@ test('A failed detail navigation cannot display the previous record under a new 
  u.state.details={first:H.captureLegacy(catalog[0].definition,Array(12).fill(0),{id:'first'})};
  u.context.location.hash='#cloud-record/first';u.context.render();await settle();assert.ok(u.app.innerHTML.includes('snapshot-first'));
  u.context.location.hash='#cloud-record/missing';u.context.render();await settle();assert.ok(!u.app.innerHTML.includes('snapshot-first'));assert.ok(u.app.innerHTML.includes('找不到這份雲端紀錄'));
+});
+
+test('Account-enabled new tests save automatically while statistics stay separately off',async()=>{
+ const u=controller({cloud:true});await settle();
+ assert.ok(!u.app.innerHTML.includes('id="cloud-enabled"'));
+ u.context.MindseaCloud.onCompleted({id:'automatic-test',testId:'values',questionnaireVersion:'q1-one',answers:Array(12).fill(1),startedAt:null});await settle();
+ assert.equal(u.calls.filter(c=>c.url==='/api/attempts'&&c.options.method==='POST').length,1);
+ assert.equal(u.state.statistics,false);
+ u.node('#cloud-statistics').checked=true;u.node('#cloud-preferences').click();await settle();
+ assert.equal(u.state.cloud,true);assert.equal(u.state.statistics,true);
+ u.node('#cloud-statistics').checked=false;u.node('#cloud-preferences').click();await settle();
+ assert.equal(u.state.cloud,true);assert.equal(u.state.statistics,false);
 });
