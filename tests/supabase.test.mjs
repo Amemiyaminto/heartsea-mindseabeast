@@ -11,7 +11,7 @@ test('Fixed database operations preserve atomic batches; arbitrary SQL is reject
   const db=postgresDatabase(env.SUPABASE_URL,'server-only-example');assert.throws(()=>db.prepare('SELECT arbitrary SQL'),/Unknown server/);
   const result=await db.batch([db.prepare('SELECT cloud,statistics FROM users WHERE id=?').bind('test'),db.prepare('SELECT enabled,notice_version FROM member_preferences WHERE user_id=?').bind('test')]);
   assert.equal(calls.length,1);assert.equal(result.length,2);assert.deepEqual(JSON.parse(calls[0].options.body).operations.map(x=>x.operation),['profile','member_preferences']);
-  assert.equal(calls[0].url,env.SUPABASE_URL+'/rest/v1/rpc/heartsea_backend_v2');
+  assert.equal(calls[0].url,env.SUPABASE_URL+'/rest/v1/rpc/heartsea_backend_v3');
  }finally{globalThis.fetch=saved;}
 });
 test('Proxy fails closed for incomplete settings and unsigned data requests',async()=>{

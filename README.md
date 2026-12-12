@@ -46,7 +46,8 @@
 | 測驗說明、作答、結果 | #intro/romance、#play/romance、#result/romance 等 |
 | 分享與 PNG 下載 | #share/測驗代碼 |
 | 我的紀錄／單份結果 | #self-map/tests、#test-record/紀錄編號 |
-| 會員／雲端測驗列表 | #member、#cloud-tests |
+| 登入／帳號設定 | #member |
+| 我的測驗紀錄（統一入口） | #self-map/tests |
 | 自我覺察／練習 | #awareness、#awareness/practices |
 | 花園／品牌／隱私 | #garden、#about、#privacy |
 
@@ -76,3 +77,11 @@ Node.js 22.13 以上，依鎖定套件安裝。
 資料鍵 mindsea-v2、mindsea-test-history-v1、mindsea-garden-v3、mindsea-reflection-v1、mindsea-learning-v1 皆保持相容。
 
 [會員設定](docs/MEMBERSHIP-SETUP.md) · [Supabase 建置進度](docs/SUPABASE-MIGRATION.md) · [後端架構](docs/BACKEND.md) · [心理學研究與限制](docs/PSYCHOLOGY-IMPLEMENTATION.md)
+
+### 帳號紀錄流程（2026-12-12）
+
+登入後自動載入帳號結果；完成站內測驗即自動保存，不再區分本機與雲端列表，也沒有手動上傳或同步按鈕。「我的測驗紀錄」統一提供分類、結果詳情、分享、刪除與自選 AI 匯出。舊的 #cloud-tests、#cloud-record 路由只保留相容導向。
+
+瀏覽器暫存和待儲存佇列屬內部容錯機制。離線結果保留在該帳號佇列，連線／返回頁面後重試，僅收到伺服器確認才顯示已儲存。帳號完整備份中的舊結果自動整理為未驗證歷史，不重新計分、不參與統計。換帳號不會自動採用前一個人的內容；匿名統計保持獨立選擇。
+
+Supabase 使用新增的 record_deletions 與服務專用 v3 RPC，單筆刪除也清理完整備份，舊裝置不能把已刪結果加回來。保留已有的停止記錄與刪除設定。其他領域的真正版本衝突仍需保留兩份再確認，避免覆寫私人草稿。

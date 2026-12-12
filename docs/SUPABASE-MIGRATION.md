@@ -102,3 +102,14 @@ Auth 紀錄已顯示成功的 Google Login，但 Sites 的帶憑證 `/api/sessio
 新增舊版 Cloudflare 行為模擬的帶憑證 session 測試、上游重新導向拒絕測試及 RPC 金鑰不跟隨重新導向測試；十一個測試檔、來源檢查與雙端建置通過。完整應用會員讀取與保存仍須本人重新整理驗收。維護端 service token 同時帶 Authorization 的請求被 Sites 存取層回絕，不能當成應用端到端成功證據。
 
 參考：[Cloudflare Request redirect](https://developers.cloudflare.com/workers/runtime-apis/request/)。
+
+
+## 2026-12-12：統一帳號測驗紀錄
+
+- 新增 private heartsea.record_deletions（共十一表，均啟用 RLS），與 service_role 專用 public.heartsea_backend_v3(jsonb)。既有 v1/v2 保留，未更動登入憑證、Google/Email 設定或付費方案。
+- 對應本地 CLI 建立 migration：supabase/migrations/20261212152217_heartsea_unified_records.sql。遠端 apply_migration 確認成功；固定操作新增刪除標記、備份清理及舊路由相容查詢。server/postgres-db.mjs 改呼叫 v3。
+- 所有結果統一在「我的測驗紀錄」。自動讀取全部分頁與帳號完整備份歷史，去重後顯示；新測驗送答案由後端計分，舊快照自動整理但不計入統計。沒有一般使用者的本機／雲端切換或手動上傳步驟。
+- 單筆刪除同時清除 attempts/answers 和 member_states 中該結果，保留不含答案的最小刪除標記。v3 在同一交易使用帳號 advisory lock，避免刪除與舊裝置上傳／完整備份寫入競態。舊備份再次送出時會濾除已刪結果。
+- Edge API 已部署為 v10，ACTIVE、verify_jwt=true。實際服務角色交易測試涵蓋 marker read、410 拒絕重建、失敗整批回滾、state write 濾除及 prune；測試交易全部 ROLLBACK，未留下測試內容，且 anon/authenticated 均無 v3 執行權。
+- Security advisor 既有的 private service-only 表無 client policy 是預期的拒絕存取；密碼外洩保護提示是既有 Auth 設定，本次未更動。網站採 Google／Email link，未引入密碼登入。
+- Node 控制器與 HTTP/SQLite 測試、來源檢查及兩端建置通過；尚無真實瀏覽器登入後的跨裝置驗收。保留 owner-private Sites audience。

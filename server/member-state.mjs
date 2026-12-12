@@ -23,6 +23,8 @@ export async function memberStateRoute({request,path,db,user,now,body,json,fail,
   if(!preference?.enabled||preference.notice_version!==SYNC_NOTICE)fail(403,'自動備份已暫停或設定已更新，請回會員中心重新連線。');
   const data=await body(request,2*1024*1024),state=normalizeMemberState(data.state);
   if(!state||!Number.isSafeInteger(data.revision)||data.revision<0||data.revision>=2147483647)fail(400,'同步內容或版本不正確，原資料已保留。');
+  const deleted=new Set((await stmt(db,'SELECT client_id FROM record_deletions WHERE user_id=?',user.id).all()).results.map(r=>r.client_id));
+  state.history.records=state.history.records.filter(r=>!deleted.has(r.id));
   const payload=JSON.stringify(state);
   // Compare-and-swap is a single atomic SQL statement, including the first write.
   const result=data.revision===0

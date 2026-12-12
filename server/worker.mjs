@@ -1,3 +1,4 @@
+import {RECORD_PRUNE_SQL} from './record-sql.mjs';
 import {supabaseProxy} from './supabase-proxy.mjs';
 import {H,CATALOG,NOTICE_VERSION,MIN_SAMPLE,score} from './definitions.mjs';
 import {memberIdentity,publicAuthSettings} from './member-auth.mjs';
@@ -73,8 +74,9 @@ export async function api(request,env){
   return json({cloud:data.cloud,statistics:data.statistics});
  }
  if(path==='/api/attempts'&&request.method==='POST'){
-  const data=await body(request),preferences=await profile(db,user);if(!preferences.cloud)fail(403,'請先同意雲端保存。');
+  const data=await body(request),preferences=await profile(db,user);if(!preferences.cloud)fail(403,'帳號記錄已暫停，請至帳號設定重新開始記錄。');
   if(!validId(data.clientId)||!['completed','local-import'].includes(data.source))fail(400,'提交編號或來源不正確。');
+  if(await stmt(db,'SELECT client_id FROM record_deletions WHERE user_id=? AND client_id=?',user.id,data.clientId).first())fail(410,'這份紀錄已刪除，不會再次加入帳號。');
   let version,record;
   if(data.source==='local-import'){
    record=H.normalizeRecord(data.snapshot);if(!record)fail(400,'本機紀錄格式無效。');
@@ -98,26 +100,32 @@ export async function api(request,env){
   if(!version)operations.push(stmt(db,'INSERT INTO test_versions(id,test_id,questionnaire_version,definition_json,published_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING',versionId,record.testId,'unverified',JSON.stringify({unverified:true}),now));
   operations.push(stmt(db,'INSERT INTO attempts(id,user_id,client_id,version_id,received_at,source,fingerprint,snapshot_json) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',id,user.id,data.clientId,versionId,now,data.source,fingerprint,JSON.stringify(record)));
   record.questions.forEach((q,i)=>operations.push(stmt(db,'INSERT INTO answers(attempt_id,ordinal,question_id,value) VALUES(?,?,?,?) ON CONFLICT(attempt_id,ordinal) DO NOTHING',id,i,q.id,record.answers[i])));
-  await db.batch(operations);
+  try{await db.batch(operations);}catch(error){if(String(error.code).endsWith('_P0410'))fail(410,'這份紀錄已刪除，不會再次加入帳號。');throw error;}
   const stored=await stmt(db,'SELECT snapshot_json,fingerprint,source FROM attempts WHERE id=? AND user_id=?',id,user.id).first();if(stored.fingerprint!==fingerprint)fail(409,'相同提交編號已有不同內容，原紀錄已保留。');
   return json({record:JSON.parse(stored.snapshot_json),source:stored.source,idempotent:false},201);
  }
  if(path==='/api/attempts'&&request.method==='GET'){
   const cursor=decodeCursor(url.searchParams.get('cursor')),condition=cursor?' AND (received_at<? OR (received_at=? AND id<?))':'',args=cursor?[user.id,cursor[0],cursor[0],cursor[1]]:[user.id];
   const rows=(await stmt(db,'SELECT id,client_id,received_at,source,snapshot_json FROM attempts WHERE user_id=?'+condition+' ORDER BY received_at DESC,id DESC LIMIT 21',...args).all()).results;
-  const page=rows.slice(0,20),last=page.at(-1);return json({records:page.map(r=>{const s=JSON.parse(r.snapshot_json);return {id:r.id,clientId:r.client_id,receivedAt:r.received_at,source:r.source,testId:s.testId,testTitle:s.testTitle,title:s.result.title};}),cursor:rows.length>20?btoa(JSON.stringify([last.received_at,last.id])):null});
+  const page=rows.slice(0,20),last=page.at(-1);return json({records:page.map(r=>{const s=JSON.parse(r.snapshot_json);return {id:r.id,clientId:r.client_id,receivedAt:r.received_at,source:r.source,record:{...s,id:r.client_id},testId:s.testId,testTitle:s.testTitle,title:s.result.title};}),cursor:rows.length>20?btoa(JSON.stringify([last.received_at,last.id])):null});
+ }
+ if(path==='/api/record-deletions'&&request.method==='GET')return json({clientIds:(await stmt(db,'SELECT client_id FROM record_deletions WHERE user_id=?',user.id).all()).results.map(r=>r.client_id)});
+ const recordMatch=path.match(/^\/api\/records\/([A-Za-z0-9_-]{1,100})$/);
+ if(recordMatch&&request.method==='DELETE'){
+  await body(request);const clientId=recordMatch[1],id=await digest([user.id,clientId]);
+  await db.batch([stmt(db,'INSERT INTO users(id,created_at,cloud,statistics) VALUES(?,?,?,0) ON CONFLICT(id) DO UPDATE SET cloud=CASE WHEN excluded.cloud=1 THEN 1 ELSE users.cloud END',user.id,now,0),stmt(db,'INSERT INTO record_deletions(user_id,client_id,deleted_at) VALUES(?,?,?) ON CONFLICT(user_id,client_id) DO NOTHING',user.id,clientId,now),stmt(db,'DELETE FROM answers WHERE attempt_id=? AND EXISTS(SELECT 1 FROM attempts WHERE id=? AND user_id=?)',id,id,user.id),stmt(db,'DELETE FROM attempts WHERE id=? AND user_id=?',id,user.id),stmt(db,RECORD_PRUNE_SQL,user.id,now,user.id,user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
  }
  const match=path.match(/^\/api\/attempts\/([a-f0-9]{64})$/);
  if(match&&['GET','DELETE'].includes(request.method)){
   const row=await stmt(db,'SELECT snapshot_json,source FROM attempts WHERE id=? AND user_id=?',match[1],user.id).first();if(!row)fail(404,'找不到這份雲端紀錄。');
   if(request.method==='GET')return json({record:JSON.parse(row.snapshot_json),source:row.source});
-  await body(request);await db.batch([stmt(db,'DELETE FROM answers WHERE attempt_id=? AND EXISTS(SELECT 1 FROM attempts WHERE id=? AND user_id=?)',match[1],match[1],user.id),stmt(db,'DELETE FROM attempts WHERE id=? AND user_id=?',match[1],user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
+  await body(request);const original=await stmt(db,'SELECT client_id FROM attempts WHERE id=? AND user_id=?',match[1],user.id).first();await db.batch([stmt(db,'INSERT INTO record_deletions(user_id,client_id,deleted_at) VALUES(?,?,?) ON CONFLICT(user_id,client_id) DO NOTHING',user.id,original.client_id,now),stmt(db,RECORD_PRUNE_SQL,user.id,now,user.id,user.id),stmt(db,'DELETE FROM answers WHERE attempt_id=? AND EXISTS(SELECT 1 FROM attempts WHERE id=? AND user_id=?)',match[1],match[1],user.id),stmt(db,'DELETE FROM attempts WHERE id=? AND user_id=?',match[1],user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
  }
  if(path==='/api/test-data'&&request.method==='DELETE'){
-  await body(request);await db.batch([stmt(db,'DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)',user.id),stmt(db,'DELETE FROM attempts WHERE user_id=?',user.id),stmt(db,'DELETE FROM consents WHERE user_id=?',user.id),stmt(db,'UPDATE users SET cloud=0,statistics=0 WHERE id=?',user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
+  await body(request);await db.batch([stmt(db,'INSERT INTO record_deletions(user_id,client_id,deleted_at) SELECT user_id,client_id,? FROM attempts WHERE user_id=? ON CONFLICT(user_id,client_id) DO NOTHING',now,user.id),stmt(db,'DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)',user.id),stmt(db,'DELETE FROM attempts WHERE user_id=?',user.id),stmt(db,'DELETE FROM consents WHERE user_id=?',user.id),stmt(db,'UPDATE users SET cloud=0,statistics=0 WHERE id=?',user.id),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true});
  }
  if(path==='/api/account-data'&&request.method==='DELETE'){
-  await body(request);await db.batch([stmt(db,'DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)',user.id),stmt(db,'DELETE FROM attempts WHERE user_id=?',user.id),stmt(db,'DELETE FROM consents WHERE user_id=?',user.id),stmt(db,'DELETE FROM member_states WHERE user_id=?',user.id),stmt(db,'INSERT INTO users(id,created_at,cloud,statistics) VALUES(?,?,?,0) ON CONFLICT(id) DO UPDATE SET cloud=CASE WHEN excluded.cloud=1 THEN 1 ELSE users.cloud END',user.id,now,0),stmt(db,'UPDATE users SET cloud=0,statistics=0 WHERE id=?',user.id),stmt(db,'INSERT INTO member_preferences(user_id,enabled,notice_version,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled,notice_version=excluded.notice_version,updated_at=excluded.updated_at',user.id,0,SYNC_NOTICE,now),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true,backupPaused:true});
+  await body(request);await db.batch([stmt(db,'INSERT INTO record_deletions(user_id,client_id,deleted_at) SELECT user_id,client_id,? FROM attempts WHERE user_id=? ON CONFLICT(user_id,client_id) DO NOTHING',now,user.id),stmt(db,'DELETE FROM answers WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)',user.id),stmt(db,'DELETE FROM attempts WHERE user_id=?',user.id),stmt(db,'DELETE FROM consents WHERE user_id=?',user.id),stmt(db,'DELETE FROM member_states WHERE user_id=?',user.id),stmt(db,'INSERT INTO users(id,created_at,cloud,statistics) VALUES(?,?,?,0) ON CONFLICT(id) DO UPDATE SET cloud=CASE WHEN excluded.cloud=1 THEN 1 ELSE users.cloud END',user.id,now,0),stmt(db,'UPDATE users SET cloud=0,statistics=0 WHERE id=?',user.id),stmt(db,'INSERT INTO member_preferences(user_id,enabled,notice_version,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled,notice_version=excluded.notice_version,updated_at=excluded.updated_at',user.id,0,SYNC_NOTICE,now),stmt(db,'DELETE FROM statistics_cache')]);return json({deleted:true,backupPaused:true});
  }
  if(path==='/api/admin/statistics'&&request.method==='GET'){
   if(!isAdmin(user,env))fail(403,'這個帳號沒有統計瀏覽權限。');return json(await statistics(db,now));

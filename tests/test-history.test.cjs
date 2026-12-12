@@ -98,12 +98,12 @@ test('Production completion hooks archive all four tests, preserve retakes and s
  assert.ok(restored.output.html.includes(first.questions[0].text));assert.equal((restored.output.html.match(/<li>/g)||[]).length,12);
  restored.navigate('#self-map/tests');assert.equal(restored.read().records.length,5);
 });
-test('Legacy migration requires confirmation, keeps unknown dates and leaves garden progress untouched',()=>{
+test('The unified results page hides device imports while preserving old backup compatibility',()=>{
  const s=storage(),garden=clone(ctx.MindseaGrowth.fresh());garden.pets.kun.xp=70;garden.soul.answers=Array(12).fill(0);
  s.setItem('mindsea-garden-v3',JSON.stringify(garden));
  s.setItem('mindsea-v2',JSON.stringify(Object.fromEntries(['values','emotions','self'].map(id=>[id,{answers:Array(12).fill(0),index:11}]))));
  const before=s.getItem('mindsea-garden-v3'),u=historyUI(s);
- assert.equal(u.read().records.length,0);assert.ok(u.output.html.includes('4 份舊版結果'));
+ assert.equal(u.read().records.length,0);assert.ok(!u.output.html.includes('舊版結果'));assert.ok(!u.output.html.includes('id="import-old-results"'));
  u.node('#import-old-results').click();assert.equal(u.read().records.length,0);
  u.node('#history-confirm').onclick();assert.equal(u.read().records.length,4);
  assert.ok(u.read().records.every(r=>r.completedAt===null&&r.origin==='legacy-import'));
@@ -116,7 +116,7 @@ test('History renders escaped snapshots and warns when completion cannot be save
  s.setItem=()=>{throw Error('quota');};u.current.emotions={answers:Array(12).fill(4),index:11};
  u.c.MindseaHistoryUI.beginLegacyDraft('emotions');assert.equal(u.c.MindseaHistoryUI.completeLegacy('emotions'),false);
  u.navigate('#self-map/tests');assert.ok(u.output.html.includes('尚未成功寫入瀏覽器'));
- assert.ok(u.output.html.includes('已完成的測驗 <span>2 份'));assert.equal(u.read().records.length,1);
+ assert.ok(u.output.html.includes('我的測驗結果 <span>2 份'));assert.equal(u.read().records.length,1);
 });
 
 test('A person can opt in to server scoring after initially keeping the same heartsource result local',()=>{

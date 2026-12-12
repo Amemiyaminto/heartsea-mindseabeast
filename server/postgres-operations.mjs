@@ -1,5 +1,12 @@
+import {RECORD_PRUNE_SQL} from './record-sql.mjs';
 // Fixed server-owned operations. Never accept SQL text from an HTTP caller.
 export const OPERATIONS=[
+  {name:'state_records_prune',sql:RECORD_PRUNE_SQL,integers:[]},
+  {name:'record_deletions',sql:'SELECT client_id FROM record_deletions WHERE user_id=?',integers:[]},
+  {name:'record_deleted',sql:'SELECT client_id FROM record_deletions WHERE user_id=? AND client_id=?',integers:[]},
+  {name:'record_delete_mark',sql:'INSERT INTO record_deletions(user_id,client_id,deleted_at) VALUES(?,?,?) ON CONFLICT(user_id,client_id) DO NOTHING',integers:[]},
+  {name:'records_delete_mark_all',sql:'INSERT INTO record_deletions(user_id,client_id,deleted_at) SELECT user_id,client_id,? FROM attempts WHERE user_id=? ON CONFLICT(user_id,client_id) DO NOTHING',integers:[]},
+  {name:'attempt_client',sql:'SELECT client_id FROM attempts WHERE id=? AND user_id=?',integers:[]},
   {
     "name": "health",
     "sql": "SELECT id FROM users LIMIT 1",

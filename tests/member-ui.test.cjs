@@ -78,14 +78,14 @@ test('A clean bound device follows newer cloud progress, while simultaneous edit
 test('Unbound meaningful device data never silently replaces an existing cloud account',async()=>{
  const local=freshState(),cloud=freshState();local.reflection.draft.event='本機';cloud.reflection.draft.event='雲端';
  const u=await controller({owner:null,local,remoteState:cloud});assert.equal(u.ctx.MindseaMember.enabled,false);assert.equal(u.reloads,0);
- assert.equal(u.calls.filter(c=>c.options.method==='POST').length,0);assert.ok(u.app.innerHTML.includes('使用這台裝置的進度'));
+ assert.equal(u.calls.filter(c=>c.options.method==='POST').length,0);assert.ok(u.app.innerHTML.includes('保留這台裝置的其他進度'));
 });
 test('An explicit pause persists across reconnects and cloud deletion never recreates the backup',async()=>{
  const local=freshState();local.reflection.draft.event='保留本機';const paused=await controller({local,enabled:false});
  await paused.ctx.MindseaMember.refresh();assert.equal(paused.calls.filter(c=>c.options.method==='POST').length,0);assert.equal(paused.ctx.MindseaMember.enabled,false);
  const u=await controller({local});u.node('#member-delete').click();u.node('#member-confirm').onclick();await settle();
  assert.equal(u.server.state,null);assert.equal(u.server.enabled,false);assert.equal(u.ctx.MindseaMember.enabled,false);
- assert.equal(D.capture(u.storage).reflection.draft.event,'保留本機');assert.equal(u.calls.filter(c=>c.url==='/api/member/state'&&c.options.method==='POST').length,0);
+ assert.equal(D.capture(u.storage).reflection.draft.event,'');assert.equal(u.reloads,1);assert.equal(u.calls.filter(c=>c.url==='/api/member/state'&&c.options.method==='POST').length,0);
 });
 test('Clearing data on a bound device is a local edit and is not undone by auto-restore',async()=>{
  const cloud=freshState();cloud.reflection.draft.event='原進度';const u=await controller({local:cloud});

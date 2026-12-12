@@ -154,3 +154,19 @@ test('Default backup is a service setting, not statistical consent; pause and de
  assert.equal((await alice('member/state')).data.state,null);
  assert.equal((await alice('member/state','POST',{revision:0,state:memberSnapshot()})).status,403);
 });
+
+test('Unified records return snapshots, delete across devices, prune backups and reject stale resurrection',async()=>{
+ const {db}=database(),alice=client({DB:db}),bob=client({DB:db},'bob');
+ await alice('member/preferences','POST',syncPreference);await bob('member/preferences','POST',syncPreference);
+ const data=submission('romance','original-client'),saved=await alice('attempts','POST',data),state=memberSnapshot();
+ const local={...saved.data.record,id:data.clientId};state.history.records=[local];await alice('member/state','POST',{revision:0,state});
+ const list=await alice('attempts');assert.equal(list.data.records[0].record.id,data.clientId);assert.deepEqual(list.data.records[0].record.answers,data.answers);
+ assert.equal((await bob('records/'+data.clientId,'DELETE',{})).status,200);assert.equal((await alice('attempts')).data.records.length,1);
+ assert.equal((await alice('records/'+data.clientId,'DELETE',{})).status,200);assert.equal((await alice('attempts')).data.records.length,0);
+ assert.deepEqual((await alice('record-deletions')).data.clientIds,[data.clientId]);assert.equal((await alice('attempts','POST',data)).status,410);
+ const backup=await alice('member/state');assert.equal(backup.data.state.history.records.length,0);
+ const stale={...state};assert.equal((await alice('member/state','POST',{revision:backup.data.revision,state:stale})).status,200);
+ assert.equal((await alice('member/state')).data.state.history.records.length,0);
+ assert.equal((await alice('attempts','POST',{clientId:data.clientId,source:'local-import',snapshot:local})).status,410);
+ assert.equal((await bob('record-deletions')).data.clientIds.length,1);
+});
