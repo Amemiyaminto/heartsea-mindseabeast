@@ -7,7 +7,7 @@ function normalize(value){
  if(!garden||!reflection||!history||history.records.length>5000)return null;
  const answers={};
  for(const [id,s] of Object.entries(value.answers)){
-  if(!['values','emotions','self'].includes(id)||!s||!Array.isArray(s.answers)||s.answers.length!==12||!s.answers.every(a=>a===null||Number.isInteger(a)&&a>=0&&a<=(id==='values'?3:4))||!Number.isInteger(s.index)||s.index<0||s.index>11)return null;
+  if(!['values','emotions','self','relationships','romance','work'].includes(id)||!s||!Array.isArray(s.answers)||s.answers.length!==12||!s.answers.every(a=>a===null||Number.isInteger(a)&&a>=0&&a<=(id==='values'?3:4))||!Number.isInteger(s.index)||s.index<0||s.index>11)return null;
   answers[id]={answers:[...s.answers],index:s.index};
  }
  const learning=value.learning===undefined?undefined:root.MindseaLearning?.normalize(value.learning);if(value.learning!==undefined&&!learning)return null;

@@ -30,10 +30,10 @@ test('Consent is explicit, statistics optional and account separation enforced f
  assert.equal((await alice('session')).data.statistics,false);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,12);
  assert.equal((await alice('attempts/'+id,'DELETE',{})).status,200);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,0);
 });
-test('Four server-scored tests ignore client scores; repeat submissions are idempotent and conflicts reject',async()=>{
+test('Published server-scored tests ignore client scores; repeat submissions are idempotent and conflicts reject',async()=>{
  const {db,sql}=database(),alice=client({DB:db});await alice('preferences','POST',preferences());
  for(const testId of H.IDS.filter(id=>id!=='heartsource')){const payload={...submission(testId),result:{title:'fake',dimensions:[999]},userId:'bob'};const a=await alice('attempts','POST',payload);assert.equal(a.status,201);assert.notEqual(a.data.record.result.title,'fake');assert.ok(H.normalizeRecord(a.data.record));assert.equal(a.data.record.answers.length,12);const b=await alice('attempts','POST',payload);assert.equal(b.status,200);assert.equal(b.data.record.id,a.data.record.id);payload.answers[0]=1;assert.equal((await alice('attempts','POST',payload)).status,409);}
- assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM attempts').get().n,4);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,48);
+ assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM attempts').get().n,7);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,84);
  const stale=submission();stale.questionnaireVersion='old';assert.equal((await alice('attempts','POST',stale)).status,409);
  const broken=submission();broken.answers=[0];assert.equal((await alice('attempts','POST',broken)).status,400);
 });

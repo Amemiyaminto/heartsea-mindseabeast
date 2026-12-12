@@ -18,6 +18,6 @@ export function score(version,answers,id,now,startedAt){
   }};r=H.captureSoul(G,answers,{id,savedAt:now,startedAt});
  }else r=H.captureLegacy({...definition,...templates},answers,{id,savedAt:now,startedAt});
  if(r.result.matches.length>1)r.result.tip='從這次並列的面向中，選一個最有共鳴的地方，記下一個最近的生活片段；不用急著選定唯一的類型。';
- r.scoringVersion=version.testId==='heartsource'?'heartsource-1':version.testId==='soul'?'soul-2':'legacy-2';
+ r.scoringVersion=version.definition.mode==='preference'?'preference-1':version.testId==='heartsource'?'heartsource-1':version.testId==='soul'?'soul-2':'legacy-2';
  return r;
 }

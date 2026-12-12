@@ -39,9 +39,7 @@ function ui(hash,learning=L.fresh(),records=[],reflection=globalThis.MindseaRefl
 test('Private flow text is escaped and missing measurements never create fabricated SVG data',()=>{
  const data=L.fresh();data.flow=[{id:'x',at:now,emotion:'生氣',intensity:null,note:'<img src=x onerror=alert(1)>'}];const {app}=ui('#emotion-flow',data);assert.ok(app.innerHTML.includes('&lt;img'));assert.ok(!app.innerHTML.includes('<img src=x'));assert.ok(!app.innerHTML.includes('<circle '));
 });
-test('Incomplete heartsource completion stays in the quiz and never uploads',()=>{
- const {context,nodes,app}=ui('#heartsource-play/35');let click;nodes['#ds-complete']={addEventListener(type,cb){click=cb;}};context.render();click();assert.ok(app.innerHTML.includes('請先回到尚未回答的題目'));assert.ok(app.innerHTML.includes('第 36 題'));
-});
+
 
 test('Pausing and changing methods never erase an already tried practice',()=>{
  const data=L.fresh();assert.equal(L.mark(data,'boundary-reply','tried',now),true);assert.equal(L.mark(data,'boundary-reply','paused',now),true);assert.equal(L.normalize(data).progress['boundary-reply'].tried,true);assert.equal(data.progress['boundary-reply'].status,'paused');assert.equal(L.mark(data,'boundary-reply','prefer-another',now),true);assert.equal(data.progress['boundary-reply'].tried,true);
@@ -50,13 +48,11 @@ test('Failure writing the new learning key rolls back every previously written m
  const store=storage();D.apply(store,{...member(),learning:L.fresh()});const before=JSON.stringify(store.values),set=store.setItem;let once=true;store.setItem=(key,value)=>{if(key===L.KEY&&once){once=false;throw Error('quota');}set(key,value);};const value={...member(),learning:L.fresh()};value.garden.pets.kun.xp=120;assert.throws(()=>D.apply(store,value));assert.equal(JSON.stringify(store.values),before);
 });
 
-test('All new routes render and a result keeps every tied direction visible',()=>{
+test('Awareness, practice, research and emotion routes remain usable',()=>{
  const r=H.captureHeartsource(S,Array(36).fill(2),{id:'tied-result',savedAt:now});
- for(const route of ['#heartsource','#journey','#practice/boundary-reply/0','#practice/if-then-small-step/3','#research','#emotion-flow','#heartsource-result']){const u=ui(route,L.fresh(),[r]);assert.ok(u.app.innerHTML.length>300,route);if(route==='#heartsource-result')for(const t of S.TYPES)assert.ok(u.app.innerHTML.includes(t.name));}
+ for(const route of ['#journey','#practice/boundary-reply/0','#practice/if-then-small-step/3','#research','#emotion-flow']){const u=ui(route,L.fresh(),[r]);assert.ok(u.app.innerHTML.length>300,route);}
 });
-test('Completed heartsource follows account automatic backup without an extra opt-in control',()=>{
- for(const checked of [false,true]){const data=L.fresh();data.heartsource.answers=Array(36).fill(2);const u=ui('#heartsource-play/35',data);let click,submitted=null,destination='';u.nodes['#ds-complete']={addEventListener(type,fn){click=fn;}};if(checked)u.nodes['#ds-cloud-copy']={checked:true};u.context.MindseaHistoryUI.completeHeartsource=(answers,consent)=>{submitted={answers,consent};return true;};u.context.go=route=>{destination=route;};u.context.render();click();assert.equal(submitted.consent,true);assert.ok(!u.app.innerHTML.includes('id="ds-cloud-copy"'));assert.equal(submitted.answers.length,36);assert.equal(destination,'heartsource-result');}
-});
+
 
 test('Unified awareness includes resumable reflection and every practice without migrating private data',()=>{
  const reflection=globalThis.MindseaReflection.fresh();reflection.draft.event='原本的草稿';reflection.draft.step=2;
@@ -84,4 +80,11 @@ test('Practice filters stay within awareness and preserve both stores',()=>{
  const cards=u.context.MindseaLearningContent.cards;
  for(const c of cards)assert.equal(u.app.innerHTML.includes('href="#practice/'+c.id+'"'),c.intentTags.includes('boundaries'));
  assert.equal(JSON.stringify(u.store.values),before);
+});
+
+test('Retired heartsource routes redirect without changing old drafts or completing a test',()=>{
+ const learning=L.fresh();learning.heartsource.answers[0]=4;learning.heartsource.index=8;
+ for(const route of ['#heartsource','#heartsource-play/35','#heartsource-result']){
+  const u=ui(route,learning);assert.equal(u.context.location.hash,'#tests');assert.deepEqual(JSON.parse(u.store.getItem(L.KEY)),learning);assert.ok(!u.app.innerHTML.includes('ds-complete'));
+ }
 });
