@@ -31,10 +31,10 @@ test('Full backups preserve new private content; loading an old backup clears th
 test('Invalid learning backups leave all existing member keys unchanged',()=>{
  const store=storage();D.apply(store,{...member(),learning:L.fresh()});const before=JSON.stringify(store.values),bad={...member(),learning:L.fresh()};bad.learning.heartsource.answers.pop();assert.throws(()=>D.apply(store,bad));assert.equal(JSON.stringify(store.values),before);
 });
-function ui(hash,learning=L.fresh(),records=[]){
- const store=storage();store.setItem(L.KEY,JSON.stringify(learning));const nodes={},app={innerHTML:'',focus(){},querySelectorAll(){return [];},querySelector(){return null;}},navigation={classList:{remove(){}},appendChild(){}};
- const context={console,globalThis:null,Intl,Date,Math,Map,Set,Number,Array,String,JSON,structuredClone,setTimeout,clearTimeout,MindseaLearning:L,MindseaHeartsource:S,MindseaTestHistory:H,MindseaLearningContent:require('../docs/content/self-discovery-draft.zh-TW.json'),MindseaHistoryUI:{records:()=>records,beginHeartsource(){},completeHeartsource(){throw Error('Incomplete answers must not complete');}},localStorage:store,location:{hash},document:{body:{dataset:{}},title:'',querySelector(){return null;},querySelectorAll(){return [];},createElement(){return {dataset:{}}; }},window:{scrollTo(){}},app,canvasVersion:0,activeCanvas:null,render(){},go(){},modal(){},closeModal(){},toast(){},$:selector=>selector==='#navigation'?navigation:selector==='#menu'?{setAttribute(){}}:selector==='#modal'?{open:false}:nodes[selector]||null};
- context.globalThis=context;vm.createContext(context);vm.runInContext(fs.readFileSync('dist/discovery-ui.js','utf8'),context);return {context,store,app,nodes};
+function ui(hash,learning=L.fresh(),records=[],reflection=globalThis.MindseaReflection.fresh()){
+ const store=storage();store.setItem(L.KEY,JSON.stringify(learning));store.setItem('mindsea-reflection-v1',JSON.stringify(reflection));const nodes={},app={innerHTML:'',focus(){},querySelectorAll(selector){return nodes[selector]||[];},querySelector(){return null;}},navigation={classList:{remove(){}},links:[],appendChild(a){this.links.push(a);},insertBefore(a){this.links.push(a);},querySelector(){return null;}};
+ const context={console,globalThis:null,Intl,Date,Math,Map,Set,Number,Array,String,JSON,structuredClone,setTimeout,clearTimeout,MindseaGrowth:globalThis.MindseaGrowth,MindseaReflection:globalThis.MindseaReflection,asset:s=>'assets/'+s,icon:()=>'',MindseaLearning:L,MindseaHeartsource:S,MindseaTestHistory:H,MindseaLearningContent:require('../docs/content/self-discovery-draft.zh-TW.json'),MindseaHistoryUI:{records:()=>records,beginHeartsource(){},completeHeartsource(){throw Error('Incomplete answers must not complete');}},localStorage:store,location:{hash},document:{body:{dataset:{}},title:'',querySelector(){return null;},getElementById(id){return nodes['#'+id]||null;},querySelectorAll(){return [];},createElement(){return {dataset:{}}; }},window:{scrollTo(){}},app,canvasVersion:0,activeCanvas:null,render(){},go(){},modal(){},closeModal(){},toast(){},$:selector=>selector==='#navigation'?navigation:selector==='#menu'?{setAttribute(){}}:selector==='#modal'?{open:false}:nodes[selector]||null};
+ context.history={replaceState(_state,_title,target){context.location.hash=target;}};context.globalThis=context;vm.createContext(context);vm.runInContext(fs.readFileSync('dist/reflection-ui.js','utf8'),context);vm.runInContext(fs.readFileSync('dist/discovery-ui.js','utf8'),context);return {context,store,app,nodes,navigation};
 }
 test('Private flow text is escaped and missing measurements never create fabricated SVG data',()=>{
  const data=L.fresh();data.flow=[{id:'x',at:now,emotion:'生氣',intensity:null,note:'<img src=x onerror=alert(1)>'}];const {app}=ui('#emotion-flow',data);assert.ok(app.innerHTML.includes('&lt;img'));assert.ok(!app.innerHTML.includes('<img src=x'));assert.ok(!app.innerHTML.includes('<circle '));
@@ -56,4 +56,32 @@ test('All new routes render and a result keeps every tied direction visible',()=
 });
 test('Completed heartsource follows account automatic backup without an extra opt-in control',()=>{
  for(const checked of [false,true]){const data=L.fresh();data.heartsource.answers=Array(36).fill(2);const u=ui('#heartsource-play/35',data);let click,submitted=null,destination='';u.nodes['#ds-complete']={addEventListener(type,fn){click=fn;}};if(checked)u.nodes['#ds-cloud-copy']={checked:true};u.context.MindseaHistoryUI.completeHeartsource=(answers,consent)=>{submitted={answers,consent};return true;};u.context.go=route=>{destination=route;};u.context.render();click();assert.equal(submitted.consent,true);assert.ok(!u.app.innerHTML.includes('id="ds-cloud-copy"'));assert.equal(submitted.answers.length,36);assert.equal(destination,'heartsource-result');}
+});
+
+test('Unified awareness includes resumable reflection and every practice without migrating private data',()=>{
+ const reflection=globalThis.MindseaReflection.fresh();reflection.draft.event='原本的草稿';reflection.draft.step=2;
+ const learning=L.fresh();L.mark(learning,'boundary-reply','tried',now);
+ const u=ui('#awareness',learning,[],reflection);
+ assert.equal((u.app.innerHTML.match(/<h1>/g)||[]).length,1);assert.ok(u.app.innerHTML.includes('<h1>自我覺察</h1>'));
+ assert.ok(u.app.innerHTML.includes('href="#checkin/2"'));assert.ok(u.app.innerHTML.includes('已試過 1／14'));
+ for(const t of globalThis.MindseaReflection.TOPICS)assert.ok(u.app.innerHTML.includes('#reflect-topic/'+t.id));
+ for(const c of u.context.MindseaLearningContent.cards)assert.ok(u.app.innerHTML.includes('#practice/'+c.id));
+ assert.deepEqual(JSON.parse(u.store.getItem('mindsea-reflection-v1')),reflection);assert.deepEqual(JSON.parse(u.store.getItem(L.KEY)),learning);
+ assert.equal(u.navigation.links.filter(a=>a.textContent==='自我覺察').length,1);assert.equal(u.navigation.links.some(a=>a.textContent==='練習旅程'),false);
+});
+test('Both former entries return to the same awareness page and check-in still opens its saved draft',()=>{
+ for(const [old,target] of [['#reflect','#awareness'],['#journey','#awareness/practices']]){
+  const u=ui(old);assert.equal(u.context.location.hash,target);assert.ok(u.app.innerHTML.includes('<h1>自我覺察</h1>'));assert.ok(u.app.innerHTML.includes('把覺察帶進日常練習'));
+ }
+ const reflection=globalThis.MindseaReflection.fresh();reflection.draft.event='原有感受';
+ const u=ui('#checkin/1',L.fresh(),[],reflection);assert.ok(u.app.innerHTML.includes('原有感受'));assert.ok(u.app.innerHTML.includes('href="#awareness"'));
+});
+
+test('Practice filters stay within awareness and preserve both stores',()=>{
+ const u=ui('#awareness'),before=JSON.stringify(u.store.values);let click;
+ u.nodes['[data-intent]']=[{dataset:{intent:'boundaries'},addEventListener(type,cb){click=cb;}}];u.context.render();click();
+ assert.equal(u.context.location.hash,'#awareness/practices');assert.ok(u.app.innerHTML.includes('<h1>自我覺察</h1>'));
+ const cards=u.context.MindseaLearningContent.cards;
+ for(const c of cards)assert.equal(u.app.innerHTML.includes('href="#practice/'+c.id+'"'),c.intentTags.includes('boundaries'));
+ assert.equal(JSON.stringify(u.store.values),before);
 });

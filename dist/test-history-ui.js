@@ -80,7 +80,7 @@ render=function(){
  const [page,param]=location.hash.slice(1).split('/');
  if(page==='test-record'||page==='self-map'&&param==='tests'){
   canvasVersion++;activeCanvas=null;$('#navigation').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');if($('#modal').open)closeModal();
-  app.innerHTML=page==='test-record'?detail(param):list();document.title='我的測驗紀錄｜心海獸';document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav==='reflect'));window.scrollTo({top:0,behavior:'instant'});app.focus({preventScroll:true});bindHistory();return;
+  app.innerHTML=page==='test-record'?detail(param):list();document.title='我的測驗紀錄｜心海獸';document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav==='awareness'));window.scrollTo({top:0,behavior:'instant'});app.focus({preventScroll:true});bindHistory();return;
  }
  previousRender();
  if(page==='self-map')app.querySelector('.r-sub')?.insertAdjacentHTML('afterend',tabs('map'));

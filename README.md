@@ -14,13 +14,11 @@
 
 - [目前的私人預覽](https://heartsea-cloud-preview.blackdog14.chatgpt.site/)
 - [十二心源探索](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#heartsource)
-- [七站練習旅程](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#journey)
 - [情緒潮汐觀察](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#emotion-flow)
 - [心理學依據](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#research)
-- [自我整理](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#reflect)
+- [自我覺察（心情整理與七站練習）](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#awareness)
 - [我的測驗紀錄](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#self-map/tests)
 - [我的自我地圖](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#self-map)
-- [心海夥伴圖鑑](https://heartsea-cloud-preview.blackdog14.chatgpt.site/#characters)
 - [GitHub 儲存庫](https://github.com/Amemiyaminto/heartsea-mindseabeast)
 
 預覽站目前採私人存取，可能需要登入具有存取權的 ChatGPT 帳號。網站的存取登入與「玩家帳號同步」是不同功能；此版本登入後預設自動保存新測驗與完整進度（包含花園、日記、心情、自我整理、練習及草稿），可隨時暫停或刪除。Google／Email 介面與驗證串接已實作，Supabase 遠端資料庫與 Edge API 已建立並完成資料庫權限／交易驗證；2026-12-06 的私人測試版本接上 Supabase，以預設 Email 登入連結驗收，使用專案團隊信箱且需原瀏覽器開啟；Google 已啟用，一般訪客 Email 寄信尚未配置；2026-12-07 補上登入後代理連線相容性修正，應用保存仍待本人驗收。詳見 [實際建置進度](docs/SUPABASE-MIGRATION.md) 與 [手機設定步驟](docs/MEMBERSHIP-SETUP.md)，一般會員尚未開放註冊。
@@ -94,11 +92,11 @@
 - 未完成作答沿用原有暫存；歷史備份不還原草稿。保存失敗會提示，當頁未存內容仍可匯出。
 - **本機先保存，登入後預設自動備份**；完整進度與經後端計分的雲端測驗列表分別提供瀏覽，詳見下節。歷次趨勢比較尚未提供。
 
-### 心海夥伴與養成花園
+### 養成花園
 
 - 八家族：鯤、九尾狐、玄鳥、麒麟、應龍、白澤、白虎、玄武。
 - 共 40 張透明角色立繪：8 張神獸、16 張男女 Q 版、16 張男女人型。
-- **圖鑑固定展示最終人型，不提供型態切換**，讓使用者看見夥伴長大後的模樣；家族與男女角色仍可選擇。
+- 獨立「心海夥伴」頁面已移除；家族與男女角色選擇保留在花園，角色素材、養成及會員進度不受影響。
 - 花園依成長值解鎖：神獸 **0 點** → Q 版 **80 點** → 人型 **200 點**。
 - 八家族各自成長；男女外觀共用同一家族進度。沒有退化或缺席懲罰。
 - 每日招呼、花園日記與測驗可累積成長值，活動以台北日期每日計算。
@@ -195,24 +193,24 @@ HOST=127.0.0.1 PORT=5174 npm run dev
 
 ```text
 首頁
-├─ 自我整理
+├─ 自我覺察
 │  ├─ 辨認感受 → 事情與想法 → 照顧需要 → 帶走一小步
 │  ├─ 六個生活主題
+│  ├─ 七站十四個日常練習與情緒觀察
 │  └─ 自我地圖（生活線索／測驗紀錄）與備份
 ├─ 心理探索
 │  ├─ 價值觀／情緒／個性測驗
 │  └─ 心海靈譜
-├─ 心海夥伴圖鑑
 ├─ 我的養成花園
 └─ 品牌故事與隱私說明
 ```
 
-網站目前使用 hash 路由，不需要為每個畫面建立實體 HTML：
+網站目前使用 hash 路由，不需要為每個畫面建立實體 HTML。舊 `#characters`（含家族／外觀子路徑）會返回首頁；`#reflect` 和 `#journey` 分別返回整合後的自我覺察入口與練習區，既有資料鍵與備份格式保持相容：
 
 | 畫面 | 路由 |
 | --- | --- |
 | 首頁 | `#home` |
-| 自我整理入口 | `#reflect` |
+| 自我覺察入口／日常練習 | `#awareness`、`#awareness/practices` |
 | 心緒整理四步驟 | `#checkin/0` 至 `#checkin/3` |
 | 生活主題 | `#reflect-topic/主題代碼` |
 | 自我地圖 | `#self-map` |
@@ -221,7 +219,6 @@ HOST=127.0.0.1 PORT=5174 npm run dev
 | 測驗說明、作答、結果 | `#intro/values`、`#play/values`、`#result/values` 等；測驗代碼為 `values`、`emotions`、`self`。 |
 | 測驗分析與分享卡 | `#analysis/測驗代碼`、`#share/測驗代碼` |
 | 心海靈譜 | `#soul`、`#soul-play`、`#soul-result`、`#soul-system` |
-| 角色圖鑑 | `#characters` 或 `#characters/家族代碼` |
 | 養成花園 | `#garden` |
 | 品牌與隱私 | `#about`、`#privacy` |
 
