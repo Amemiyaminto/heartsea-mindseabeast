@@ -83,7 +83,7 @@ async function sync(){
  if(working){requested=true;return;}if(!session?.signedIn||!session.available)return;
  working=true;requested=false;const stamp=generation;message='';notify();
  try{await load();collect();await flush();if(stamp===generation){message='';retries=0;}}
- catch(e){if(!e.stale&&stamp===generation){message=e.message+' 尚未儲存的內容會保留。';if(![401,403,409].includes(e.status)&&retries<4)schedule(e.status===429?65000:[5000,15000,30000,60000][retries++]);}}
+ catch(e){if(!e.stale&&stamp===generation){message=e.message+' 尚未儲存的內容會保留。';if(![401,403,409].includes(e.status)&&retries<4){const delay=e.status===429?65000:[5000,15000,30000,60000][retries];retries++;schedule(delay);}}}
  finally{if(stamp===generation){working=false;notify();if(requested){requested=false;void sync();}}}
 }
 async function connect(){

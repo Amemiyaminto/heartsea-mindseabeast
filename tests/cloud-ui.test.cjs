@@ -18,7 +18,7 @@ function controller({signedIn=true,cloud=true,local=[],matches=true,rows=[],dele
    if(state.deleted.includes(data.clientId)){status=410;result={error:'已刪除'};}else{const r=data.snapshot||state.local.find(r=>r.id===data.clientId)||record(data.clientId);state.rows.push(r);result={record:{...r,id:'server-'+data.clientId},source:data.source};}
   }else if(url.startsWith('/api/attempts')){
    if(state.delay){const wait=state.delay;state.delay=null;await wait;}
-   if(state.failList){status=503;result={error:'連線暫停'};}else result={records:state.rows.map(r=>({id:'server-'+r.id,clientId:r.id,record:r})),cursor:null};
+   if(state.failList){status=state.failStatus||503;result={error:'連線暫停'};}else result={records:state.rows.map(r=>({id:'server-'+r.id,clientId:r.id,record:r})),cursor:null};
   }
   return {ok:status===200,status,json:async()=>result};
  }});
@@ -62,4 +62,10 @@ test('Legacy cloud routes return to the single result page and do not offer sour
 
 test('Old account backup results are visible and migrate even if this device has conflicting unrelated progress',async()=>{
  const r=record('backup-only'),u=controller({matches:false});await settle();u.state.backup=[r];await u.context.MindseaCloud.refresh();await settle();assert.equal(u.context.MindseaCloud.records()[0].id,r.id);const body=JSON.parse(u.calls.find(c=>c.options.method==='POST').options.body);assert.equal(body.source,'local-import');assert.equal(body.snapshot.id,r.id);
+});
+
+test('Persistent rate limiting uses bounded automatic retries rather than an endless loop',async()=>{
+ const u=controller({failList:true});u.state.failStatus=429;await settle();
+ for(let i=0;i<4;i++){assert.equal(u.timers.size,1);const [id,timer]=u.timers.entries().next().value;u.timers.delete(id);timer.fn();await settle();}
+ assert.equal(u.timers.size,0);assert.equal(u.context.MindseaCloud.state().loaded,false);assert.ok(u.context.MindseaCloud.state().message.includes('連線暫停'));
 });
