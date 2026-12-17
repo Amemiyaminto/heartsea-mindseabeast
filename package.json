@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
     "start": "node scripts/dev-server.mjs",
-    "test": "node --test tests/growth.test.cjs tests/reflection.test.cjs tests/test-history.test.cjs tests/backend.test.mjs tests/cloud-ui.test.cjs tests/atelier-motion.test.cjs tests/member-auth.test.mjs tests/member-data.test.cjs tests/member-ui.test.cjs tests/supabase.test.mjs tests/discovery.test.cjs tests/collection.test.cjs tests/story.test.cjs",
+    "test": "node --test tests/growth.test.cjs tests/reflection.test.cjs tests/test-history.test.cjs tests/backend.test.mjs tests/cloud-ui.test.cjs tests/atelier-motion.test.cjs tests/member-auth.test.mjs tests/member-data.test.cjs tests/member-ui.test.cjs tests/supabase.test.mjs tests/discovery.test.cjs tests/collection.test.cjs tests/story.test.cjs tests/sea-motion.test.cjs",
     "test:preview": "node --test tests/server.test.cjs",
     "check": "node scripts/check.mjs",
     "build": "node scripts/build.mjs",

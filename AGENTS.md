@@ -84,3 +84,11 @@ Commit finished source and assets to the repository. A cloud task's uncommitted 
 - story drafts use mindsea-v2.harbor with 18 answers and index 0–17, and existing immutable history IDs. Member snapshots validate this branch without changing old twelve-item records. Completed new attempts submit answers and are server scored; the result.story field freezes tagline, needs, reflection, expression example, practice, share line and version.
 - Share cards use a 1080×1440 local canvas; no account ID, Email or raw answers in cards or invitation URLs. Text defaults to invitation-only; including results is explicit. Maintain account queue isolation, retries, deletion markers, statistics opt-in, AI-export answer opt-in and current private Site audience.
 - Supabase release insertion and exact-content reads were verified, Edge v11 is ACTIVE with JWT checks enabled. No schema or auth setting change. Automated scenario, skip/revisit, resume, retake, snapshot, export/privacy and server/account checks pass; actual mobile/browser/Google sign-in and native FB/LINE sharing remain unverified.
+
+
+## Ocean motion and story question navigation
+
+- dist/sea-motion.js and sea-motion.css provide original watercolor tide/mote/light ambient effects, immediate story-choice ripples and one-time story-result meter/stroke reveals. Do not copy the reference site's source/assets. A footer control persists background pause under heartsea-ambient-motion-v1; this is a device appearance preference, outside member snapshots.
+- Keep decorative nodes aria-hidden and pointer-events:none, behind all content. Respect reduced-motion/forced-colors, stop ambient work in hidden tabs or unsupported routes, bound pointer frames to one, clean ripples and animations on navigation/pause. Never delay answer submission or hide question options until an effect finishes.
+- atelier-motion.js must detect both .question-meta and .story-question-count[data-question], plus both progress bars. A new story question resets the viewport; answer-count-only changes and same-question updates preserve reading position/focus. Keep the four choices and value mapping intact.
+- Motion has automated lifecycle/navigation/controller coverage. No browser control tool was callable in this session, so do not claim visual/device acceptance. Supabase/auth/scoring unchanged.
