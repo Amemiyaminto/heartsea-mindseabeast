@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const KEY='mindsea-test-history-v1',IDS=['values','emotions','self','soul','heartsource','relationships','romance','work'];
+const KEY='mindsea-test-history-v1',IDS=['values','emotions','self','soul','heartsource','relationships','romance','work','harbor'];
 const copy=x=>JSON.parse(JSON.stringify(x));
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const text=(x,max=2000)=>typeof x==='string'&&x.length<=max;
@@ -9,13 +9,14 @@ const identifier=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);
 function hash(value){let h=2166136261;for(const c of JSON.stringify(value))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(16);}
 const newId=()=>root.crypto?.randomUUID?.()||'attempt-'+Date.now()+'-'+Math.random().toString(36).slice(2);
 const fresh=()=>({schemaVersion:1,records:[],drafts:{}});
-function questions(test){return test.questions.map((q,i)=>({id:test.id+'-q'+(i+1)+'-'+hash(q.text),text:q.text,options:(test.mode==='choice'?q.options.map((o,value)=>({label:o.text,value,dimension:o.d})):(test.mode==='preference'?test.options:['非常不符合','比較不符合','普通／不確定','比較符合','非常符合']).map((label,value)=>({label,value,dimension:q.d}))).map(o=>({...o,id:'option-'+hash(o.label)+'-'+o.value}))}));}
+function questions(test){return test.questions.map((q,i)=>({id:test.id+'-q'+(i+1)+'-'+hash(q.text),text:test.mode==='story'&&q.note?q.text+'\n'+q.note:q.text,options:(test.mode==='story'?q.options.map(o=>({label:o.text,value:o.value,dimension:q.d})):test.mode==='choice'?q.options.map((o,value)=>({label:o.text,value,dimension:o.d})):(test.mode==='preference'?test.options:['非常不符合','比較不符合','普通／不確定','比較符合','非常符合']).map((label,value)=>({label,value,dimension:q.d}))).map(o=>({...o,id:'option-'+hash(o.label)+'-'+o.value}))}));}
 function metadata(id,title,mode,qs,answers,meta){
  if(!Array.isArray(answers)||answers.length!==qs.length||answers.some((a,i)=>!qs[i].options.some(o=>o.value===a)))throw Error('請先完成這份測驗。');
  const now=meta.savedAt||new Date().toISOString(),origin=meta.origin||'completed';
- return {id:meta.id||newId(),testId:id,testTitle:title,mode,origin,startedAt:origin==='legacy-import'?null:meta.startedAt||null,completedAt:origin==='legacy-import'?null:now,savedAt:now,questionnaireVersion:'q1-'+hash(qs),scoringVersion:mode==='preference'?'preference-1':mode==='soul'?'soul-1':'legacy-1',questions:qs,answers:[...answers]};
+ return {id:meta.id||newId(),testId:id,testTitle:title,mode,origin,startedAt:origin==='legacy-import'?null:meta.startedAt||null,completedAt:origin==='legacy-import'?null:now,savedAt:now,questionnaireVersion:'q1-'+hash(qs),scoringVersion:mode==='story'?'story-1':mode==='preference'?'preference-1':mode==='soul'?'soul-1':'legacy-1',questions:qs,answers:[...answers]};
 }
 function captureLegacy(test,answers,meta={}){
+ if(test.mode==='story')return captureStory(test,answers,meta);
  if(test.mode==='preference')return capturePreference(test,answers,meta);
  const qs=questions(test),record=metadata(test.id,test.short,test.mode,qs,answers,meta),raw=[0,0,0,0];
  answers.forEach((a,i)=>{const option=qs[i].options.find(o=>o.value===a);raw[option.dimension]+=test.mode==='choice'?1:a;});
@@ -31,6 +32,11 @@ function capturePreference(test,answers,meta={}){
  record.result={title:test.short+'｜這次的完整輪廓',summary:test.summary,tip:test.reflection+' '+test.experiment,matches:[],dimensions:test.dimensions.map((label,i)=>({id:'dimension-'+i,label,raw:raw[i],max:12,divisor:3,unit:'mean',left:'',right:''}))};
  return normalizeRecord(record)||(()=>{throw Error('無法建立偏好探索紀錄。')})();
 }
+function captureStory(test,answers,meta={}){
+ const record=metadata(test.id,test.title,'story',questions(test),answers,meta),r=root.MindseaStory.score(answers,test);
+ record.result={title:r.title,summary:r.summary,tip:r.story.practice,matches:r.matches,dimensions:test.dimensions.map((label,i)=>({id:test.keys[i],label,raw:r.raw[i],max:9,divisor:3,unit:'mean',left:'',right:''})),story:copy(r.story)};
+ return normalizeRecord(record)||(()=>{throw Error('無法建立情境測驗紀錄。')})();
+}
 function captureSoul(G,answers,meta={}){
  const qs=G.QUESTIONS.map((q,i)=>({id:'soul-q'+(i+1)+'-'+hash(q.text),text:q.text,options:[{id:'left',label:q.left,value:0,dimension:q.axis},{id:'right',label:q.right,value:1,dimension:q.axis}]}));
  const record=metadata('soul','心海靈譜','soul',qs,answers,meta),r=G.classify(answers),selected=r.matches.find(t=>t.code===meta.selectedCode)||r.matches[0];
@@ -45,16 +51,16 @@ function captureHeartsource(S,answers,meta={}){
  return normalizeRecord(record)||(()=>{throw Error('無法建立十二心源紀錄。')})();
 }
 function normalizeRecord(x){
- if(!object(x)||!identifier(x.id)||!IDS.includes(x.testId)||!text(x.testTitle,100)||!['choice','scale','soul','heartsource','preference'].includes(x.mode)||!['completed','legacy-import'].includes(x.origin)||!date(x.savedAt)||!(x.startedAt===null||date(x.startedAt))||!(x.completedAt===null||date(x.completedAt)))return null;
+ if(!object(x)||!identifier(x.id)||!IDS.includes(x.testId)||!text(x.testTitle,100)||!['choice','scale','soul','heartsource','preference','story'].includes(x.mode)||!['completed','legacy-import'].includes(x.origin)||!date(x.savedAt)||!(x.startedAt===null||date(x.startedAt))||!(x.completedAt===null||date(x.completedAt)))return null;
  if(x.origin==='legacy-import'&&x.completedAt!==null||x.origin==='completed'&&!date(x.completedAt)||!text(x.questionnaireVersion,100)||!text(x.scoringVersion,100))return null;
- if(x.mode!==(x.testId==='heartsource'?'heartsource':x.testId==='soul'?'soul':x.testId==='values'?'choice':['relationships','romance','work'].includes(x.testId)?'preference':'scale'))return null;
- const total=x.testId==='heartsource'?36:12;
+ if(x.mode!==(x.testId==='harbor'?'story':x.testId==='heartsource'?'heartsource':x.testId==='soul'?'soul':x.testId==='values'?'choice':['relationships','romance','work'].includes(x.testId)?'preference':'scale'))return null;
+ const total=x.testId==='harbor'?18:x.testId==='heartsource'?36:12;
  if(!Array.isArray(x.questions)||x.questions.length!==total||!Array.isArray(x.answers)||x.answers.length!==total||!object(x.result))return null;
- const result=x.result,dimCount=x.mode==='heartsource'?12:x.mode==='soul'?3:4;
+ const result=x.result,dimCount=x.mode==='story'?6:x.mode==='heartsource'?12:x.mode==='soul'?3:4;
  if(!text(result.title,150)||!text(result.summary)||!text(result.tip)||!Array.isArray(result.matches)||result.matches.length>(x.mode==='heartsource'?12:8)||!Array.isArray(result.dimensions)||result.dimensions.length!==dimCount)return null;
  const qs=[];
  for(let i=0;i<total;i++){
-  const q=x.questions[i],count=x.mode==='choice'?4:['scale','heartsource','preference'].includes(x.mode)?5:2;
+  const q=x.questions[i],count=['choice','story'].includes(x.mode)?4:['scale','heartsource','preference','story'].includes(x.mode)?5:2;
   if(!object(q)||!identifier(q.id)||!text(q.text,1000)||!Array.isArray(q.options)||q.options.length!==count||qs.some(p=>p.id===q.id))return null;
   const options=[];
   for(const o of q.options){if(!object(o)||!identifier(o.id)||!text(o.label,1000)||!Number.isInteger(o.value)||o.value<0||o.value>=count||!Number.isInteger(o.dimension)||o.dimension<0||o.dimension>=dimCount||options.some(p=>p.value===o.value||p.id===o.id))return null;options.push({id:o.id,label:o.label,value:o.value,dimension:o.dimension});}
@@ -65,12 +71,17 @@ function normalizeRecord(x){
  x.answers.forEach((value,i)=>{const o=qs[i].options.find(o=>o.value===value);expected[o.dimension]+=x.mode==='choice'?1:value;});
  const dimensions=[];
  for(let i=0;i<dimCount;i++){
-  const d=result.dimensions[i];if(!object(d)||!identifier(d.id)||!text(d.label,150)||!Number.isInteger(d.raw)||d.raw!==expected[i]||d.max!==(x.mode==='soul'?4:12)||d.raw<0||d.raw>d.max||!Number.isInteger(d.divisor)||d.divisor<1||d.divisor>12||d.unit!==(x.mode==='soul'?'axis':['scale','heartsource','preference'].includes(x.mode)?'mean':'count')||!text(d.left,150)||!text(d.right,150))return null;
-  if(['scale','heartsource','preference'].includes(x.mode)&&d.divisor!==qs.filter(q=>q.options.every(o=>o.dimension===i)).length)return null;
+  const d=result.dimensions[i];if(!object(d)||!identifier(d.id)||!text(d.label,150)||!Number.isInteger(d.raw)||d.raw!==expected[i]||d.max!==(x.mode==='story'?9:x.mode==='soul'?4:12)||d.raw<0||d.raw>d.max||!Number.isInteger(d.divisor)||d.divisor<1||d.divisor>12||d.unit!==(x.mode==='soul'?'axis':['scale','heartsource','preference','story'].includes(x.mode)?'mean':'count')||!text(d.left,150)||!text(d.right,150))return null;
+  if(['scale','heartsource','preference','story'].includes(x.mode)&&d.divisor!==qs.filter(q=>q.options.every(o=>o.dimension===i)).length)return null;
   dimensions.push({id:d.id,label:d.label,raw:d.raw,max:d.max,divisor:d.divisor,unit:d.unit,left:d.left,right:d.right});
  }
  const matches=[];for(const m of result.matches){if(!object(m)||!identifier(m.id)||!text(m.name,150)||!text(m.description)||matches.some(p=>p.id===m.id))return null;matches.push({id:m.id,name:m.name,description:m.description});}
- return {id:x.id,testId:x.testId,testTitle:x.testTitle,mode:x.mode,origin:x.origin,startedAt:x.startedAt,completedAt:x.completedAt,savedAt:x.savedAt,questionnaireVersion:x.questionnaireVersion,scoringVersion:x.scoringVersion,questions:qs,answers:[...x.answers],result:{title:result.title,summary:result.summary,tip:result.tip,matches,dimensions}};
+ let story;
+ if(x.mode==='story'){
+  const v=result.story;if(!object(v)||!identifier(v.id)||!text(v.version,100)||!text(v.tagline,300)||!text(v.watch)||!text(v.sentence,500)||!text(v.practice)||!text(v.share,500)||!Array.isArray(v.needs)||v.needs.length>18||!v.needs.every(n=>text(n,500)))return null;
+  story={id:v.id,tagline:v.tagline,needs:[...v.needs],watch:v.watch,sentence:v.sentence,practice:v.practice,share:v.share,version:v.version};
+ }
+ return {id:x.id,testId:x.testId,testTitle:x.testTitle,mode:x.mode,origin:x.origin,startedAt:x.startedAt,completedAt:x.completedAt,savedAt:x.savedAt,questionnaireVersion:x.questionnaireVersion,scoringVersion:x.scoringVersion,questions:qs,answers:[...x.answers],result:{title:result.title,summary:result.summary,tip:result.tip,matches,dimensions,...(story?{story}:{})}};
 }
 function normalize(x){
  if(!object(x)||x.schemaVersion!==1||!Array.isArray(x.records)||!object(x.drafts))return null;
@@ -99,6 +110,6 @@ function createRepository(storage){
   clear(){storage.removeItem(KEY);root.MindseaMember?.changed();data=fresh();dirty=false;readFailed=false;}
  };
 }
-const api={KEY,IDS,hash,newId,fresh,questions,captureLegacy,capturePreference,captureSoul,heartsourceQuestions,captureHeartsource,normalizeRecord,normalize,merge,createRepository};
+const api={KEY,IDS,hash,newId,fresh,questions,captureLegacy,capturePreference,captureStory,captureSoul,heartsourceQuestions,captureHeartsource,normalizeRecord,normalize,merge,createRepository};
 root.MindseaTestHistory=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

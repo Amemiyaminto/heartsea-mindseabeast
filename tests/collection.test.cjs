@@ -1,9 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const H=require('../dist/test-history-core.js'),P=require('../dist/preference-data.js'),C=require('../dist/collection-core.js');
+const H=require('../dist/test-history-core.js'),P=require('../dist/preference-data.js'),C=require('../dist/collection-core.js'),S=require('../dist/story-core.js');
 const now='2026-12-12T08:00:00.000Z';
-test('Every approved category has exactly one on-site test and search combines with its category',()=>{
- const context=vm.createContext({});vm.runInContext(fs.readFileSync('dist/data.js','utf8')+'\nglobalThis.tests=TESTS;',context);const tests={...context.tests,...P};
- assert.equal(C.find(tests).length,6);for(const c of C.categories.filter(c=>c.id!=='all'))assert.equal(C.find(tests,c.id).length,1);
+test('Every approved category keeps its on-site tests and story exploration is discoverable and search combines with its category',()=>{
+ const context=vm.createContext({});vm.runInContext(fs.readFileSync('dist/data.js','utf8')+'\nglobalThis.tests=TESTS;',context);const tests={...context.tests,...P,harbor:S.DEFINITION};
+ assert.equal(C.find(tests).length,7);for(const c of C.categories.filter(c=>c.id!=='all'))assert.equal(C.find(tests,c.id).length,c.id==='relationships'?2:1);
  assert.equal(C.find(tests,'romance','相處')[0].id,'romance');assert.equal(C.find(tests,'career','戀愛').length,0);assert.equal(C.find(tests,'all','不存在').length,0);assert.ok(!C.order.includes('heartsource'));
 });
 test('Preference snapshots preserve all four dimensions and reject unanswered or tampered answers',()=>{
@@ -15,7 +15,7 @@ test('Preference snapshots preserve all four dimensions and reject unanswered or
 });
 test('Original published questionnaire versions stay unchanged and preference releases append',()=>{
  const catalog=require('../server/published-catalog.json'),versions={values:'q1-95617ef3',emotions:'q1-7109f8df',self:'q1-96250691',soul:'q1-8905149a',heartsource:'q1-ba49186a'};
- assert.equal(catalog.length,8);for(const [id,version]of Object.entries(versions))assert.equal(catalog.find(v=>v.testId===id).questionnaireVersion,version);
+ assert.equal(catalog.length,9);for(const [id,version]of Object.entries(versions))assert.equal(catalog.find(v=>v.testId===id).questionnaireVersion,version);
  for(const t of Object.values(P))assert.equal(catalog.find(v=>v.testId===t.id).questionnaireVersion,H.capturePreference(t,Array(12).fill(2)).questionnaireVersion);
 });
 test('Selected AI exports omit answers by default and cannot silently include unselected records',()=>{
@@ -31,11 +31,11 @@ function ui(hash='#home',records=[]){
  function node(id){if(nodes.has(id))return nodes.get(id);const n={id,dataset:{},attributes:{},value:'',checked:false,classList:{remove(){},toggle(){},add(){}},addEventListener(type,fn){this[type]=fn;},setAttribute(k,v){this.attributes[k]=v;},getAttribute(k){return this.attributes[k];},removeAttribute(k){delete this.attributes[k];},remove(){},append(){},focus(){focusCount++;},insertAdjacentHTML(){},querySelector(){return null;},querySelectorAll(){return[];}};let html='';Object.defineProperty(n,'innerHTML',{get(){return html;},set(v){html=v;if(id==='#app'){groups.set('[data-collection-category]',[...v.matchAll(/data-collection-category="([^"]+)"/g)].map(m=>{const x=node('cat-'+m[1]);x.dataset.collectionCategory=m[1];return x;}));}if(id==='#navigation'){n.querySelectorAll=()=>[...v.matchAll(/data-nav="([^"]+)"/g)].map(m=>{const x=node('nav-'+m[1]);x.dataset.nav=m[1];return x;});}}});nodes.set(id,n);return n;}
  const app=node('#app'),store={},states={};
  const ctx={console,Date,Intl,JSON,Map,Set,Array,Number,String,Math,Blob,URL,setTimeout,clearTimeout,MindseaCollection:C,MindseaHistoryUI:{records:()=>records},MindseaTestHistory:H,app,$:node,document:{querySelector:()=>null,querySelectorAll:s=>groups.get(s)||[],createElement:()=>node('created'),body:{append(){},dataset:{}},title:''},location:{hash,origin:'https://heartsea.test',pathname:'/'},history:{replaceState(_a,_b,target){ctx.location.hash=target;}},window:{addEventListener(){},scrollTo(){}},navigator:{},canvasVersion:0,activeCanvas:null,detailIndex:0,questionIndex:0,modal(html){modalHtml=html;},closeModal(){},toast(){},copyText(){},render(){app.innerHTML='legacy page';},result(){return 'legacy result';},resultData(t,raw){return {raw,k:0,scores:raw.map(v=>v/12*100),tie:false};},detailPanel(){return '';},resultNav(){return '';},bars(t,r){return t.dimensions.map((label,i)=>label+':'+r.raw[i]).join(',');},quiz(){return '<div class="quiz-actions"></div>';},bind(){node('#next').onclick=()=>{ctx.completed=true;};},persist(){},updateQuiz(){ctx.quizRefreshed=true;},icon(){return '';},state(id){return states[id]??=( {answers:Array(12).fill(null),index:0});}};
- vm.createContext(ctx);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+fs.readFileSync('dist/preference-data.js','utf8'),ctx);vm.runInContext(fs.readFileSync('dist/collection-ui.js','utf8'),ctx);
+ vm.createContext(ctx);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+fs.readFileSync('dist/preference-data.js','utf8')+fs.readFileSync('dist/story-core.js','utf8'),ctx);vm.runInContext(fs.readFileSync('dist/collection-ui.js','utf8'),ctx);
  return {ctx,app,node,groups,states,get modalHtml(){return modalHtml;},get focusCount(){return focusCount;}};
 }
-test('Collection homepage has six internal entries, four matching nav links and no retired or external controls',()=>{
- const u=ui();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card"/g)||[]).length,6);
+test('Collection homepage has seven internal entries, four matching nav links and no retired or external controls',()=>{
+ const u=ui();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
  assert.ok(u.app.innerHTML.includes('把每一次探索'));assert.ok(!u.app.innerHTML.includes('#heartsource'));assert.ok(!u.app.innerHTML.includes('外站'));
  assert.deepEqual(u.node('#navigation').querySelectorAll().map(n=>n.dataset.nav),['home','tests','records','member']);
  for(const hash of ['#heartsource','#heartsource-play/0','#heartsource-result']){const old=ui(hash);assert.equal(old.ctx.location.hash,'#tests');assert.ok(old.app.innerHTML.includes('心理測驗收藏館'));}
@@ -43,7 +43,7 @@ test('Collection homepage has six internal entries, four matching nav links and 
 test('Category and search updates preserve the page and narrow to the romance entry',()=>{
  const u=ui(),before=u.app.innerHTML,focus=u.focusCount;u.node('cat-romance').click();assert.ok(u.node('#collection-grid').innerHTML.includes('戀愛相處偏好'));assert.ok(!u.node('#collection-grid').innerHTML.includes('工作環境偏好'));
  u.node('#collection-search').input({target:{value:'不存在'}});assert.ok(u.node('#collection-grid').innerHTML.includes('沒有符合的測驗'));assert.equal(u.app.innerHTML,before);assert.equal(u.focusCount,focus);
- u.node('#collection-clear').click();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card"/g)||[]).length,6);
+ u.node('#collection-clear').click();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
 });
 test('Preference flow skips without fabricating answers and revisits incomplete questions before completing',()=>{
  const u=ui('#play/romance'),t=u.ctx.MindseaPreferences.romance;u.ctx.questionIndex=0;u.ctx.bind({page:'play'},t);u.node('#preference-skip').click();assert.equal(u.states.romance.index,1);assert.equal(u.states.romance.answers[0],null);

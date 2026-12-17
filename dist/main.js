@@ -7,7 +7,7 @@ function asset(file){return window.MINDSEA_ASSETS?.[file]||'assets/'+file}
 const art=(form='chibi',cls='',lazy=true)=>`<img class="${cls}" src="${asset(FORMS[form].file)}" alt="心海獸鯤的${FORMS[form].name}：藍白色海洋角色插畫" ${lazy?'loading="lazy"':''}>`;
 let storeData={};try{const x=JSON.parse(localStorage.getItem('mindsea-v2'));if(x&&typeof x==='object'&&!Array.isArray(x))storeData=x}catch{}
 let currentId='values',questionIndex=0,shareForm='chibi',detailIndex=0,filter='all',search='',sharedScores=null,activeCanvas=null,canvasVersion=0,toastTimer;
-function state(id){const t=TESTS[id],s=storeData[id];const valid=s&&Array.isArray(s.answers)&&s.answers.length===12&&s.answers.every(v=>v===null||Number.isInteger(v)&&v>=0&&v<=(t.mode==='choice'?3:4));if(!valid)storeData[id]={answers:Array(12).fill(null),index:0};return storeData[id]}
+function state(id){if(id==='harbor'&&globalThis.MindseaStory){if(!MindseaStory.normalizeDraft(storeData[id]))storeData[id]=MindseaStory.fresh();return storeData[id];}const t=TESTS[id],s=storeData[id];const valid=s&&Array.isArray(s.answers)&&s.answers.length===12&&s.answers.every(v=>v===null||Number.isInteger(v)&&v>=0&&v<=(t.mode==='choice'?3:4));if(!valid)storeData[id]={answers:Array(12).fill(null),index:0};return storeData[id]}
 function persist(){try{localStorage.setItem('mindsea-v2',JSON.stringify(storeData));globalThis.MindseaMember?.changed();return true}catch{return false}}
 function completed(id){return state(id).answers.every(v=>v!==null)}
 function toast(text){clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500)}

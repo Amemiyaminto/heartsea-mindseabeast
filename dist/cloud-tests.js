@@ -2,7 +2,7 @@
 'use strict';
 const H=globalThis.MindseaTestHistory,UI=globalThis.MindseaHistoryUI;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const key='mindsea-cloud-queue-v1',titles={values:'核心價值觀探索',emotions:'情緒與壓力覺察',self:'個性與行為探索',soul:'舊版八型心海靈譜',heartsource:'十二心源（歷史紀錄）',relationships:'人際互動偏好',romance:'戀愛相處偏好',work:'工作環境偏好'};
+const key='mindsea-cloud-queue-v1',titles={values:'核心價值觀探索',emotions:'情緒與壓力覺察',self:'個性與行為探索',soul:'舊版八型心海靈譜',heartsource:'十二心源（歷史紀錄）',relationships:'人際互動偏好',romance:'戀愛相處偏好',work:'工作環境偏好',harbor:'心海靠岸方式'};
 let session=null,checking=true,loaded=false,message='',queueWarning='',generation=0,working=false,requested=false,retryTimer=0,retries=0,statistics=null,statsLoading=false;
 let queues={};try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))queues=raw;}catch{queueWarning='部分待儲存內容暫時無法讀取，請先匯出目前紀錄。';}
 const clone=v=>JSON.parse(JSON.stringify(v));

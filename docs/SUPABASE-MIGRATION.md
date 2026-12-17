@@ -113,3 +113,12 @@ Auth 紀錄已顯示成功的 Google Login，但 Sites 的帶憑證 `/api/sessio
 - Edge API 已部署為 v10，ACTIVE、verify_jwt=true。實際服務角色交易測試涵蓋 marker read、410 拒絕重建、失敗整批回滾、state write 濾除及 prune；測試交易全部 ROLLBACK，未留下測試內容，且 anon/authenticated 均無 v3 執行權。
 - Security advisor 既有的 private service-only 表無 client policy 是預期的拒絕存取；密碼外洩保護提示是既有 Auth 設定，本次未更動。網站採 Google／Email link，未引入密碼登入。
 - Node 控制器與 HTTP/SQLite 測試、來源檢查及兩端建置通過；尚無真實瀏覽器登入後的跨裝置驗收。保留 owner-private Sites audience。
+
+
+## 原創 18 題靠岸故事
+
+新增不可變題庫 harbor-2026-12-13-1（q1-af56e40）與 story-1 結果模板，透過現有服務專用 v3 RPC 寫入；回讀確認 18 題、六面向，definition／template 與來源逐字相符，後端題庫合計九份。前八份不變。沒有 schema、RLS、登入服務、方案或 API 權限變更。
+
+Edge heartsea-api v11 已確認 ACTIVE，verify_jwt=true；新增 story 模式計分與快照驗證，會員備份接受 harbor 的 18 題作答。故事結果快照包含當次文案版本與完整內容，帳號隔離、原子備份、刪除標記及最低樣本統計繼續沿用。真實瀏覽器登入仍未驗收。
+
+實際 Supabase v3 交易另驗證一份完整故事快照與 18 筆 answers 的原子寫入及本人回讀，確認故事文案欄位完整；交易全部 ROLLBACK，未留下測試紀錄。

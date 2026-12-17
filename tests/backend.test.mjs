@@ -13,7 +13,7 @@ function client(env,id='alice'){
  return async(path,method='GET',data,extra={})=>{const headers={'Content-Type':'application/json',Origin:'https://heartsea.test','X-Mindsea-Account':id,...(id?{'oai-authenticated-user-id':id}:{}),...extra};const response=await worker.fetch(new Request('https://heartsea.test/api/'+path,{method,headers,...(data===undefined?{}:{body:JSON.stringify(data)})}),env);return {status:response.status,data:await response.json()};};
 }
 const preferences=(cloud=true,statistics=false)=>({cloud,statistics,noticeVersion:NOTICE_VERSION});
-const submission=(testId='values',clientId=crypto.randomUUID())=>({clientId,source:'completed',testId,questionnaireVersion:CATALOG.find(v=>v.testId===testId).questionnaireVersion,answers:Array(12).fill(0)});
+const submission=(testId='values',clientId=crypto.randomUUID())=>({clientId,source:'completed',testId,questionnaireVersion:CATALOG.find(v=>v.testId===testId).questionnaireVersion,answers:Array(testId==='harbor'?18:12).fill(0)});
 test('Missing identity/database and cross-origin writes fail closed',async()=>{
  const {db}=database(),env={DB:db},anon=client(env,'');assert.equal((await anon('attempts')).status,401);
  assert.equal((await client({})('session')).data.available,false);
@@ -32,8 +32,8 @@ test('Consent is explicit, statistics optional and account separation enforced f
 });
 test('Published server-scored tests ignore client scores; repeat submissions are idempotent and conflicts reject',async()=>{
  const {db,sql}=database(),alice=client({DB:db});await alice('preferences','POST',preferences());
- for(const testId of H.IDS.filter(id=>id!=='heartsource')){const payload={...submission(testId),result:{title:'fake',dimensions:[999]},userId:'bob'};const a=await alice('attempts','POST',payload);assert.equal(a.status,201);assert.notEqual(a.data.record.result.title,'fake');assert.ok(H.normalizeRecord(a.data.record));assert.equal(a.data.record.answers.length,12);const b=await alice('attempts','POST',payload);assert.equal(b.status,200);assert.equal(b.data.record.id,a.data.record.id);payload.answers[0]=1;assert.equal((await alice('attempts','POST',payload)).status,409);}
- assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM attempts').get().n,7);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,84);
+ for(const testId of H.IDS.filter(id=>id!=='heartsource')){const payload={...submission(testId),result:{title:'fake',dimensions:[999]},userId:'bob'};const a=await alice('attempts','POST',payload);assert.equal(a.status,201);assert.notEqual(a.data.record.result.title,'fake');assert.ok(H.normalizeRecord(a.data.record));assert.equal(a.data.record.answers.length,testId==='harbor'?18:12);const b=await alice('attempts','POST',payload);assert.equal(b.status,200);assert.equal(b.data.record.id,a.data.record.id);payload.answers[0]=1;assert.equal((await alice('attempts','POST',payload)).status,409);}
+ assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM attempts').get().n,8);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM answers').get().n,102);
  const stale=submission();stale.questionnaireVersion='old';assert.equal((await alice('attempts','POST',stale)).status,409);
  const broken=submission();broken.answers=[0];assert.equal((await alice('attempts','POST',broken)).status,400);
 });
@@ -169,4 +169,15 @@ test('Unified records return snapshots, delete across devices, prune backups and
  assert.equal((await alice('member/state')).data.state.history.records.length,0);
  assert.equal((await alice('attempts','POST',{clientId:data.clientId,source:'local-import',snapshot:local})).status,410);
  assert.equal((await bob('record-deletions')).data.clientIds.length,1);
+});
+
+test('The original story is server scored, preserves its full narrative, and round-trips through account history',async()=>{
+ const {db}=database(),alice=client({DB:db}),bob=client({DB:db},'bob'),v=CATALOG.find(v=>v.testId==='harbor');
+ await alice('member/preferences','POST',syncPreference);await bob('member/preferences','POST',syncPreference);
+ const answers=v.definition.questions.map(q=>q.d===4?3:0),payload={...submission('harbor','story-client'),answers,result:{title:'fake',story:{id:'fake'}}};
+ const saved=await alice('attempts','POST',payload);assert.equal(saved.status,201);assert.equal(saved.data.record.mode,'story');assert.equal(saved.data.record.scoringVersion,'story-1');assert.equal(saved.data.record.result.title,'留白海島');assert.equal(saved.data.record.result.story.id,'space');assert.equal(saved.data.record.result.dimensions.length,6);assert.ok(H.normalizeRecord(saved.data.record));
+ const list=await alice('attempts');assert.equal(list.data.records[0].record.result.story.sentence,v.definition.types[4].sentence);assert.equal((await bob('attempts')).data.records.length,0);
+ const snapshot=memberSnapshot();snapshot.answers.harbor={answers:[...answers],index:17};snapshot.history.records=[{...saved.data.record,id:'story-client'}];
+ assert.equal((await alice('member/state','POST',{revision:0,state:snapshot})).status,200);const backup=await alice('member/state');assert.equal(backup.data.state.answers.harbor.answers.length,18);assert.equal(backup.data.state.history.records[0].result.story.share,v.definition.types[4].share);
+ assert.equal((await alice('attempts','POST',payload)).data.idempotent,true);assert.equal((await alice('records/story-client','DELETE',{})).status,200);assert.equal((await alice('member/state')).data.state.history.records.length,0);
 });

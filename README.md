@@ -6,7 +6,7 @@
 
 網站仍為擁有者私人預覽；一般朋友取得連結後仍需有網站存取權。Google 已啟用，Email 為專案團隊信箱的連結登入測試；不因這次改版而公開網站。
 
-## 本次版本：2026-12-12
+## 本次版本：原創靠岸故事
 
 - Logo 靠左；首頁、心理測驗、我的紀錄、登入帳號一起靠右，使用一致的金色角飾按鈕。手機有折疊選單和底部導覽。
 - 全部測驗都在站內作答，不提供外站測驗或外站結果補登。
@@ -20,7 +20,8 @@
 | --- | --- | --- |
 | 個性人格 | 個性與行為探索 | 原有 12 題，計分與歷史不變 |
 | 情緒壓力 | 情緒與壓力覺察 | 原有 12 題，計分與歷史不變 |
-| 關係互動 | 人際互動偏好 | 新增 12 題，四個重要程度面向 |
+| 關係互動 | 你會怎麼，把一個人放進心裡？ | 新增 18 道情境題，六種靠岸故事，可並列 |
+| 關係互動 | 人際互動偏好 | 12 題，四個重要程度面向 |
 | 戀愛探索 | 戀愛相處偏好 | 新增 12 題，單身也可作答，不算配對率 |
 | 價值優勢 | 核心價值觀探索 | 原有 12 題，不由價值推論能力 |
 | 工作興趣 | 工作環境偏好 | 新增 12 題，只探索環境條件，不作職業適任評估 |
@@ -44,14 +45,15 @@
 | --- | --- |
 | 首頁／分類搜尋 | #home 或 #tests |
 | 測驗說明、作答、結果 | #intro/romance、#play/romance、#result/romance 等 |
-| 分享與 PNG 下載 | #share/測驗代碼 |
+| 靠岸故事說明、作答、結果 | #story/intro、#story/play、#story/result |
+| 分享與 PNG 下載 | 舊測驗 #share/測驗代碼；靠岸故事從結果頁開啟分享卡 |
 | 我的紀錄／單份結果 | #self-map/tests、#test-record/紀錄編號 |
 | 登入／帳號設定 | #member |
 | 我的測驗紀錄（統一入口） | #self-map/tests |
 | 自我覺察／練習 | #awareness、#awareness/practices |
 | 花園／品牌／隱私 | #garden、#about、#privacy |
 
-六份主要測驗代碼：self、emotions、relationships、romance、values、work。舊八型與十二心源的歷史保留原版本，不換算。
+七份主要測驗代碼：harbor、self、emotions、relationships、romance、values、work。舊八型與十二心源的歷史保留原版本，不換算。
 
 ## 開發
 
@@ -63,15 +65,16 @@ Node.js 22.13 以上，依鎖定套件安裝。
 - npm run build：Sites Worker 與前端輸出至 outputs/deploy。
 - npm run build:supabase：Supabase Edge API 輸出。
 
-新增題庫發布用 scripts/publish-preference-catalog.mjs 追加固定版本，不修改既有發布內容。輸出、資料庫、使用者備份與密鑰不進 Git。GitHub 推送與 Sites 部署是不同步驟。
+新增題庫發布用 scripts/publish-story-catalog.mjs 或 scripts/publish-preference-catalog.mjs 追加固定版本，不修改既有發布內容。輸出、資料庫、使用者備份與密鑰不進 Git。GitHub 推送與 Sites 部署是不同步驟。
 
 ## 主要檔案與資料
 
 - dist/collection-core.js、collection-ui.js、collection.css：收藏館介面、分類搜尋、結果分享和 AI 匯出。
+- dist/story-core.js、story-ui.js、story.css：18 題原創情境故事、六種結果、PNG／原生分享、草稿接續。
 - dist/data.js：原有三份探索。dist/preference-data.js：三份新探索。
 - dist/test-history-core.js、test-history-ui.js：不可變歷史快照與備份。
 - dist/member-data.js、member-ui.js：帳號進度綁定、自動備份與衝突處理。
-- server/definitions.mjs、published-catalog.json：八份固定發布內容，含兩份保留歷史版本。
+- server/definitions.mjs、published-catalog.json：九份固定發布內容，含兩份保留歷史版本。
 - server/worker.mjs、postgres-db.mjs、supabase-edge.mjs：驗證、固定 RPC、後端計分與本人資料權限。
 
 資料鍵 mindsea-v2、mindsea-test-history-v1、mindsea-garden-v3、mindsea-reflection-v1、mindsea-learning-v1 皆保持相容。
@@ -85,3 +88,12 @@ Node.js 22.13 以上，依鎖定套件安裝。
 瀏覽器暫存和待儲存佇列屬內部容錯機制。離線結果保留在該帳號佇列，連線／返回頁面後重試，僅收到伺服器確認才顯示已儲存。帳號完整備份中的舊結果自動整理為未驗證歷史，不重新計分、不參與統計。換帳號不會自動採用前一個人的內容；匿名統計保持獨立選擇。
 
 Supabase 使用新增的 record_deletions 與服務專用 v3 RPC，單筆刪除也清理完整備份，舊裝置不能把已刪結果加回來。保留已有的停止記錄與刪除設定。其他領域的真正版本衝突仍需保留兩份再確認，避免覆寫私人草稿。
+
+
+### 原創靠岸故事
+
+參考社群分享型測驗的情境、結果與分享動線，新撰 18 題及六種故事。保留同分與完整六面向，不作人口排名、心理診斷或配對率。結果卡使用現有核准的汐羽插畫與原創海洋線稿圖案，不含帳號識別或逐題答案。
+
+已登入完成即自動保存；未登入先保留在裝置，登入後由既有所有權檢查與自動收藏處理。重測追加紀錄。後端使用不可變 harbor-2026-12-13-1／q1-af56e40／story-1，沿用現有資料表與 v3 RPC，沒有新增資料表或付費 AI。
+
+完整內容及設計理由見 docs/STORY-QUIZ-CONCEPT.md。自動化涵蓋 18 題互動、略過補答、重開接續、六類可達、同分、錯誤答案、完整快照、分享隱私與後端保存；真實手機瀏覽器及 Google 登入往返仍待驗收。
