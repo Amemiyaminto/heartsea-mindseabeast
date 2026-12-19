@@ -298,5 +298,21 @@
     "role": "入口水彩圖示，三個等寬區域：指南星、故事書、心燈",
     "prompt": "Transparent horizontal sprite sheet with three equal columns: detailed antique-gold eight-point compass star, open ivory book with floral gold page corners and periwinkle bookmark, warm glowing antique-gold lantern. Delicate watercolor texture matching the approved Xiyu website proposal; no text, no frames, no UI.",
     "source": "使用者提供並確認的汐羽網站視覺參考"
+  },
+  {
+    "asset": "dist/assets/atelier/collection-watercolors.webp",
+    "prompt": "Single edge-to-edge horizontal watercolor triptych: equal thirds of gold lantern over quiet blue sea and blossom petals; ivory crescent moon over soft lavender mist/clouds and small waves; cream envelope with pale gold wax seal beside blue hydrangea and pink-white flowers. Match approved Xiyu watercolor palette. No text, UI, people, logos or enclosing frames. Each subject centered within its own third for independent CSS card crops.",
+    "references": [
+      "dist/assets/atelier/xiyu-hero.webp"
+    ],
+    "production": "Generated with image_gen; original 2172×724 PNG format-encoded to WebP quality 88, no resizing or content changes."
+  },
+  {
+    "asset": "dist/assets/atelier/xiyu-panorama.webp",
+    "prompt": "Recompose the approved Xiyu watercolor scene as an extra-wide 2.4:1 panoramic website hero. Preserve the same silver-blue hair, white blossom ornament, ivory/lavender-blue gold-trimmed cloak and ornate glowing lantern. Full head and face visible on the left 40%, with headroom. Calm sea and distant lighthouse town across bottom 15–20%. Right half mostly pale warm ivory sky and lavender mist, safe for HTML headline. No text, UI or enclosing gold frames.",
+    "references": [
+      "dist/assets/atelier/xiyu-hero.webp"
+    ],
+    "production": "Generated with image_gen; original 1942×809 PNG format-encoded to WebP quality 88, no resizing or content changes."
   }
 ]

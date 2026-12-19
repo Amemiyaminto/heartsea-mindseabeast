@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
  <title>Heartsea rectangular gold scroll-corner primary button frame</title>
  <defs>
-  <linearGradient id="surface" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#657a9f"/><stop offset="1" stop-color="#435b86"/></linearGradient>
+  <linearGradient id="surface" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#806b88"/><stop offset="1" stop-color="#6c5877"/></linearGradient>
   <linearGradient id="gold" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#b98c29"/><stop offset=".25" stop-color="#ebc95b"/><stop offset=".52" stop-color="#d2a43a"/><stop offset=".76" stop-color="#f0d47c"/><stop offset="1" stop-color="#b98c29"/></linearGradient>
   <g id="arm" stroke="url(#gold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
    <path d="M8 40V34C8 28 18 28 18 22C18 16 8 17 8 23C8 26 12 27 13 24"/>

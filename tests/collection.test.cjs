@@ -34,16 +34,33 @@ function ui(hash='#home',records=[]){
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+fs.readFileSync('dist/preference-data.js','utf8')+fs.readFileSync('dist/story-core.js','utf8'),ctx);vm.runInContext(fs.readFileSync('dist/collection-ui.js','utf8'),ctx);
  return {ctx,app,node,groups,states,get modalHtml(){return modalHtml;},get focusCount(){return focusCount;}};
 }
-test('Collection homepage has seven internal entries, four matching nav links and no retired or external controls',()=>{
- const u=ui();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
- assert.ok(u.app.innerHTML.includes('把每一次探索'));assert.ok(!u.app.innerHTML.includes('#heartsource'));assert.ok(!u.app.innerHTML.includes('外站'));
+test('Collection homepage curates three entries while the complete catalog keeps all seven and four header destinations',()=>{
+ const u=ui();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,3);
+ assert.deepEqual([...u.node('#collection-grid').innerHTML.matchAll(/collection-art-(\w+)/g)].map(m=>m[1]),['harbor','emotions','romance']);
+ assert.ok(u.app.innerHTML.includes('每一次探索'));assert.ok(u.app.innerHTML.includes('查看全部測驗'));assert.ok(!u.app.innerHTML.includes('#heartsource'));assert.ok(!u.app.innerHTML.includes('外站'));
+ assert.equal((ui('#tests').node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
  assert.deepEqual(u.node('#navigation').querySelectorAll().map(n=>n.dataset.nav),['home','tests','records','member']);
  for(const hash of ['#heartsource','#heartsource-play/0','#heartsource-result']){const old=ui(hash);assert.equal(old.ctx.location.hash,'#tests');assert.ok(old.app.innerHTML.includes('心理測驗收藏館'));}
 });
 test('Category and search updates preserve the page and narrow to the romance entry',()=>{
  const u=ui(),before=u.app.innerHTML,focus=u.focusCount;u.node('cat-romance').click();assert.ok(u.node('#collection-grid').innerHTML.includes('戀愛相處偏好'));assert.ok(!u.node('#collection-grid').innerHTML.includes('工作環境偏好'));
  u.node('#collection-search').input({target:{value:'不存在'}});assert.ok(u.node('#collection-grid').innerHTML.includes('沒有符合的測驗'));assert.equal(u.app.innerHTML,before);assert.equal(u.focusCount,focus);
- u.node('#collection-clear').click();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
+ u.node('#collection-clear').onclick();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,3);
+ assert.equal(u.node('#collection-clear').hidden,true);
+});
+test('Homepage filters can discover tests outside the featured three and category routes retain every match',()=>{
+ const u=ui();u.node('#collection-search').input({target:{value:'工作'}});
+ assert.ok(u.node('#collection-grid').innerHTML.includes('工作環境偏好'));
+ assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,1);
+ assert.equal(u.node('#collection-clear').hidden,false);
+ const relationships=ui('#tests/relationships');assert.equal((relationships.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,2);
+ relationships.node('#collection-clear').onclick();assert.equal((relationships.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
+});
+test('Editorial story cards preserve resume and completed-result destinations',()=>{
+ const u=ui();u.ctx.MindseaStoryUI={progress:()=>({count:3,done:false})};u.ctx.render();
+ assert.ok(u.node('#collection-grid').innerHTML.includes('href="#story/play">繼續探索'));
+ u.ctx.MindseaStoryUI.progress=()=>({count:18,done:true});u.ctx.render();
+ assert.ok(u.node('#collection-grid').innerHTML.includes('href="#story/result">查看上次結果'));
 });
 test('Preference flow skips without fabricating answers and revisits incomplete questions before completing',()=>{
  const u=ui('#play/romance'),t=u.ctx.MindseaPreferences.romance;u.ctx.questionIndex=0;u.ctx.bind({page:'play'},t);u.node('#preference-skip').click();assert.equal(u.states.romance.index,1);assert.equal(u.states.romance.answers[0],null);
