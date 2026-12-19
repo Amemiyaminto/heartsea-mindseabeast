@@ -34,10 +34,10 @@ function ui(hash='#home',records=[]){
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+fs.readFileSync('dist/preference-data.js','utf8')+fs.readFileSync('dist/story-core.js','utf8'),ctx);vm.runInContext(fs.readFileSync('dist/collection-ui.js','utf8'),ctx);
  return {ctx,app,node,groups,states,get modalHtml(){return modalHtml;},get focusCount(){return focusCount;}};
 }
-test('Collection homepage curates three entries while the complete catalog keeps all seven and four header destinations',()=>{
- const u=ui();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,3);
- assert.deepEqual([...u.node('#collection-grid').innerHTML.matchAll(/collection-art-(\w+)/g)].map(m=>m[1]),['harbor','emotions','romance']);
- assert.ok(u.app.innerHTML.includes('每一次探索'));assert.ok(u.app.innerHTML.includes('查看全部測驗'));assert.ok(!u.app.innerHTML.includes('#heartsource'));assert.ok(!u.app.innerHTML.includes('外站'));
+test('Homepage and catalog show all seven internal tests with four header destinations',()=>{
+ const u=ui();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
+ assert.deepEqual([...u.node('#collection-grid').innerHTML.matchAll(/collection-art-(\w+)/g)].map(m=>m[1]),C.order);
+ assert.ok(u.app.innerHTML.includes('每一次探索'));assert.ok(u.app.innerHTML.includes('所有站內測驗'));assert.ok(!u.app.innerHTML.includes('從這三份探索開始'));assert.ok(!u.app.innerHTML.includes('#heartsource'));assert.ok(!u.app.innerHTML.includes('外站'));
  assert.equal((ui('#tests').node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
  assert.deepEqual(u.node('#navigation').querySelectorAll().map(n=>n.dataset.nav),['home','tests','records','member']);
  for(const hash of ['#heartsource','#heartsource-play/0','#heartsource-result']){const old=ui(hash);assert.equal(old.ctx.location.hash,'#tests');assert.ok(old.app.innerHTML.includes('心理測驗收藏館'));}
@@ -45,10 +45,10 @@ test('Collection homepage curates three entries while the complete catalog keeps
 test('Category and search updates preserve the page and narrow to the romance entry',()=>{
  const u=ui(),before=u.app.innerHTML,focus=u.focusCount;u.node('cat-romance').click();assert.ok(u.node('#collection-grid').innerHTML.includes('戀愛相處偏好'));assert.ok(!u.node('#collection-grid').innerHTML.includes('工作環境偏好'));
  u.node('#collection-search').input({target:{value:'不存在'}});assert.ok(u.node('#collection-grid').innerHTML.includes('沒有符合的測驗'));assert.equal(u.app.innerHTML,before);assert.equal(u.focusCount,focus);
- u.node('#collection-clear').onclick();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,3);
+ u.node('#collection-clear').onclick();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
  assert.equal(u.node('#collection-clear').hidden,true);
 });
-test('Homepage filters can discover tests outside the featured three and category routes retain every match',()=>{
+test('Homepage search and category routes retain every matching test',()=>{
  const u=ui();u.node('#collection-search').input({target:{value:'工作'}});
  assert.ok(u.node('#collection-grid').innerHTML.includes('工作環境偏好'));
  assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,1);

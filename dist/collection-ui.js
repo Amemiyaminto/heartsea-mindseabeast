@@ -15,16 +15,15 @@ function testCard(t){
  const categoryLabel=C.categories.find(c=>c.id===t.category)?.label||'關係互動';
  return `<article class="collection-test-card${story?' story-catalog-card':''}">${cardArt(t,intro)}<div class="collection-card-copy"><p class="collection-category">${esc(categoryLabel)}</p><h3><a href="${intro}"${story?' aria-label="'+esc(t.title)+'"':''}>${esc(title)}</a></h3><p class="collection-card-description">${esc(t.desc)}</p><p class="collection-meta">${story?'18 題 · 約 4–6 分鐘':'12 題 · 約 '+esc(t.duration)+' 分鐘'}</p><a class="button secondary" href="${action}">${label}</a></div></article>`;
 }
-function catalog(featured=false){return `<section class="collection-catalog" aria-labelledby="collection-title"><div class="collection-section-title"><h2 id="collection-title">今天，想了解哪一面的自己？</h2>${featured?'':'<p>從一個好奇的問題開始，慢慢收藏自己的線索。</p>'}</div>${controls()}<div class="collection-grid-heading"><h3 id="collection-grid-title">${featured?'從這三份探索開始':'所有站內測驗'}</h3>${featured?'<a class="collection-all-link" href="#tests">查看全部測驗</a>':''}</div><div class="collection-grid" id="collection-grid"></div><p class="collection-disclosure">本站題目為原創自我探索，尚未經信效度驗證，非心理診斷。工作分類探索環境偏好，不評估職業適任。</p></section>`;}
+function catalog(compact=false){return `<section class="collection-catalog" aria-labelledby="collection-title"><div class="collection-section-title"><h2 id="collection-title">今天，想了解哪一面的自己？</h2>${compact?'':'<p>從一個好奇的問題開始，慢慢收藏自己的線索。</p>'}</div>${controls()}<div class="collection-grid-heading"><h3 id="collection-grid-title">所有站內測驗</h3></div><div class="collection-grid" id="collection-grid"></div><p class="collection-disclosure">本站題目為原創自我探索，尚未經信效度驗證，非心理診斷。工作分類探索環境偏好，不評估職業適任。</p></section>`;}
 function recordPreview(){return `<section class="collection-record-preview" aria-labelledby="collection-record-heading"><h2 id="collection-record-heading">我的測驗紀錄</h2><a class="text-button" href="#self-map/tests">查看我的紀錄</a></section>`;}
 home=function(){return `<div class="collection-home"><section class="collection-hero" aria-labelledby="collection-hero-title"><picture><source media="(min-width: 1101px)" srcset="assets/atelier/xiyu-panorama.webp" width="1942" height="809"><img class="collection-hero-art" src="assets/atelier/xiyu-hero.webp" width="1536" height="1024" alt="汐羽捧著心燈，陪你在心海中探索" fetchpriority="high"></picture><div class="collection-hero-copy"><p class="eyebrow">HEARTSEA BEASTS</p><h1 id="collection-hero-title">每一次探索，<br>都更靠近自己。</h1><p>從一個好奇的問題開始，<span class="collection-copy-line">收藏不同時刻的自己。</span></p><div class="collection-actions"><a class="button" href="#tests">探索心理測驗</a></div></div></section><div class="collection-content">${catalog(true)}${recordPreview()}</div></div>`;};
 testsPage=function(){return `<div class="collection-content collection-tests-page"><header class="collection-page-heading"><p class="eyebrow">THE QUESTIONNAIRE COLLECTION</p><h1>心理測驗收藏館</h1></header>${catalog()}</div>`;};
 function update(){
- const matches=C.find(TESTS,category,query),featured=document.body.dataset.atelierPage==='home'&&category==='all'&&!query.trim();
- const list=featured?['harbor','emotions','romance'].map(id=>matches.find(t=>t.id===id)).filter(Boolean):matches,grid=$('#collection-grid');if(!grid)return;
+ const list=C.find(TESTS,category,query),grid=$('#collection-grid');if(!grid)return;
  grid.innerHTML=list.length?list.map(testCard).join(''):'<div class="collection-empty"><p>沒有符合的測驗，可以換個分類或關鍵字。</p></div>';
- $('#collection-count').textContent=featured?'':`找到 ${list.length} 份測驗`;
- $('#collection-grid-title').textContent=featured?'從這三份探索開始':category==='all'&&!query.trim()?'所有站內測驗':'符合你的探索';
+ $('#collection-count').textContent=`找到 ${list.length} 份測驗`;
+ $('#collection-grid-title').textContent=category==='all'&&!query.trim()?'所有站內測驗':'符合你的探索';
  const clear=$('#collection-clear');clear.hidden=category==='all'&&!query.trim();clear.onclick=()=>{category='all';query='';$('#collection-search').value='';update();};
  document.querySelectorAll('[data-collection-category]').forEach(n=>{const active=n.dataset.collectionCategory===category;n.classList.toggle('active',active);n.setAttribute('aria-pressed',String(active));});
 }
