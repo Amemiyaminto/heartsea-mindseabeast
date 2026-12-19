@@ -1,5 +1,7 @@
 # 測驗雲端保存
 
+現行報告請以 [README](../README.md)、[部署流程](DEPLOYMENT.md) 與 [技術答辯](DEFENSE.md) 為準：目前七份主要測驗、九份固定發布內容，Google 已啟用，紀錄統一於同一入口。本文含分階段開發與 D1 舊模式紀錄，不代表所有段落都是現行架構。
+
 2026-12-06 更新：以下 D1 說明是保留的舊模式。本次私人驗收版本使用 Supabase 全資料後端與預設 Email 登入連結，真人登入、跨裝置與 Google 仍待驗收；請先看 [真實建置進度](SUPABASE-MIGRATION.md)。Supabase 模式不使用共享統計快取，管理者改由私人 `heartsea.administrators` 允許清單控制，不能沿用 Sites 管理名單當作已完成授權。
 
 沿用原生前端與私人 Sites。舊模式 Worker 使用平台身分與 D1；目前私人驗收版本改由 Supabase 驗證身分，保存五種發布測驗。沒有 AI API、獨立密碼系統或自行維運的主機。Google／Email 會員整合使用託管 Supabase Auth；未設定前沿用私人 Sites 身分，設定後只接受向 Supabase 驗證成功的會員權杖。詳見 [手機設定步驟](MEMBERSHIP-SETUP.md)。

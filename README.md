@@ -1,106 +1,200 @@
 # 心海獸｜心理測驗收藏館
 
-以心理測驗為入口，收藏不同時間的回答與理解。登入後自動保存，使用者可自行分享結果，選擇紀錄匯出給自己的 AI。
+以原創心理測驗為入口，收藏不同時間的回答與理解。使用者可以在站內作答、主動分享結果，登入後自動保存，並選擇紀錄匯出給自己的 AI。
 
-目前預覽：https://heartsea-cloud-preview.blackdog14.chatgpt.site/
+- 網站：https://heartsea-cloud-preview.blackdog14.chatgpt.site/
+- 原始碼：https://github.com/Amemiyaminto/heartsea-mindseabeast
+- 報告入口：[五分鐘 Demo](docs/FINAL-DEMO.md) · [專案說明書](docs/report/PROJECT-REPORT.md) · [部署流程](docs/DEPLOYMENT.md) · [技術與合規答辯](docs/DEFENSE.md) · [FAQ](docs/FAQ.md) · [上傳檢查表](docs/REPORT-CHECKLIST.md)
 
-網站仍為擁有者私人預覽；一般朋友取得連結後仍需有網站存取權。Google 已啟用，Email 為專案團隊信箱的連結登入測試；不因這次改版而公開網站。
+**存取狀態：網站目前為擁有者私人預覽，GitHub 倉庫也是 private。報告前須另行完成老師的網站存取與原始碼查驗；尚不能把擁有者能開啟當成已公開。** Google 已啟用；Email 仍為團隊信箱的登入連結測試。
 
-## 本次版本：原創靠岸故事
+## 專案目標與使用者
 
-- Logo 靠左；首頁、心理測驗、我的紀錄、登入帳號一起靠右，使用一致的金色角飾按鈕。手機有折疊選單和底部導覽。
-- 全部測驗都在站內作答，不提供外站測驗或外站結果補登。
-- 十二心源的新作答入口已撤下，舊網址返回測驗館；過往紀錄、題目、分數、草稿與固定版本仍保留。
-- 原會員自動備份、版本衝突保護、暫停／刪除功能保留；統計另行選擇，新帳號預設關閉。
-- 自我覺察與花園保留於次要入口，角色提供品牌陪伴。
+面向喜歡在社群分享心理測驗、又想保留結果的使用者，解決結果散落於不同頁面、容易遺失、重測難比較的問題。第一階段只做站內原創測驗，不自動抓取外站結果、不串接付費 AI 分析。
 
-## 六個分類與測驗
+這是課程與品牌體驗原型，題庫尚未經信效度、常模或心理專業審查；結果供自我探索，不作醫療診斷、能力評選、人格定論或感情配對率。
+
+## 功能與內容
 
 | 分類 | 測驗 | 規則 |
 | --- | --- | --- |
-| 個性人格 | 個性與行為探索 | 原有 12 題，計分與歷史不變 |
-| 情緒壓力 | 情緒與壓力覺察 | 原有 12 題，計分與歷史不變 |
-| 關係互動 | 你會怎麼，把一個人放進心裡？ | 新增 18 道情境題，六種靠岸故事，可並列 |
-| 關係互動 | 人際互動偏好 | 12 題，四個重要程度面向 |
-| 戀愛探索 | 戀愛相處偏好 | 新增 12 題，單身也可作答，不算配對率 |
-| 價值優勢 | 核心價值觀探索 | 原有 12 題，不由價值推論能力 |
-| 工作興趣 | 工作環境偏好 | 新增 12 題，只探索環境條件，不作職業適任評估 |
+| 關係互動 | 你會怎麼，把一個人放進心裡？ | 18 道原創情境題、六種靠岸故事，保留同分 |
+| 個性人格 | 個性與行為探索 | 12 題，保留原有計分與歷史 |
+| 情緒壓力 | 情緒與壓力覺察 | 12 題，非臨床篩檢 |
+| 關係互動 | 人際互動偏好 | 12 題、四個偏好面向 |
+| 戀愛探索 | 戀愛相處偏好 | 12 題，單身也可回答，不計配對率 |
+| 價值優勢 | 核心價值觀探索 | 12 題，不由價值推論能力 |
+| 工作興趣 | 工作環境偏好 | 12 題，不作職業適任評估 |
 
-三份新探索各面向三題，以 0–4 重要程度取平均，呈現完整輪廓，不強迫選出類型。可略過並保留草稿，答完才產生結果。所有內容均為原創探索，尚未經信效度驗證，非心理診斷。
+七份主要測驗：harbor、self、emotions、relationships、romance、values、work。後端保留九份不可覆寫的發布內容，其中兩份為舊版歷史。十二心源的新作答入口已撤下；舊結果、草稿與版本不因改版刪除或重算。
 
-本次沒有登入台灣雲端書庫或引用書中題庫。[內容與來源](docs/TEST-COLLECTION.md)。
+- 首頁、分類／搜尋、心理測驗、我的紀錄、帳號登入；手機有折疊選單與底部導覽。
+- 作答可返回或略過，缺答不當零分；完成後保存題目、答案、結果及題庫／計分／文案版本。重測新增一筆。
+- 登入後自動載入本人結果並保存新作答，所有結果使用同一個「我的測驗紀錄」入口。
+- 分享入口預設不附私人結果；結果圖／文字由本人操作，分享不包含 Email、帳號或逐題答案。
+- 選取紀錄下載 AI 可閱讀的 Markdown／JSON；預設不附每題答案，不自動傳給外部 AI。
+- 自我覺察與花園保留於次要入口，角色提供品牌陪伴；不影響測驗計分。
 
-## 紀錄、分享與 AI 匯出
+## 系統拓撲圖
 
-- 完成測驗即保存凍結題目、答案、結果、完成日期及題庫／計分版本；重測新增紀錄，不覆寫舊結果。
-- 資料先保存於瀏覽器，會員預設自動備份。頁面開啟且有網路時才能上傳；換裝置可載入同帳號進度，雙邊修改時先保留再選擇。
-- 分享入口預設沒有私人結果；在分享頁或歷史紀錄中自行勾選，才加入所選結果文字或分數。分享不包含帳號 Email 或每題原始答案。
-- 在我的紀錄選擇數份紀錄，下載 AI 可閱讀的 Markdown 或 JSON。預設不包含題目／每題答案，需另外勾選。網站不串接付費 AI，也不會自動把資料送給 AI。
-- AI 匯出不包含花園日記、心情整理或登入資料；完整備份與可合併匯入的歷史 JSON 仍保留原功能。匯出資料可能包含私人資訊，請自行保管。
-- 管理者只讀另行選擇參與統計的彙整結果；至少十個帳號且隱藏小格，不提供逐人答案或題目編輯。
+```mermaid
+flowchart TD
+  U[手機／電腦瀏覽器：原生前端]
+  L[裝置暫存與 PNG／Markdown／JSON 輸出]
+  W[Sites／Cloudflare Worker：靜態檔與同來源代理]
+  A[Supabase Auth：會員驗證與權杖]
+  G[Google OAuth／Email Magic Link]
+  E[Supabase Edge Function：權限與後端計分]
+  R[固定操作 RPC v3：原子交易與版本保護]
+  P[(Supabase PostgreSQL：heartsea 私有資料表與 RLS)]
+  U <-->|暫存與主動匯出| L
+  U -->|HTTPS API 與會員權杖| W
+  U <-->|登入| A
+  A <-->|外部驗證／寄信| G
+  W -->|固定目的地代理| E
+  E -->|驗證身分| A
+  E -->|伺服器專用憑證| R
+  R --> P
+```
 
-## 路由
+[下載拓撲圖 PNG](docs/report/architecture.png) · [Mermaid 原始檔](docs/report/architecture.mmd)
+
+目前主要資料庫是 Supabase PostgreSQL。manifest 內的 D1 綁定僅保留作回復用途，不在上述正式會員資料請求路徑。
+
+## 技術選擇
+
+| 層級 | 使用技術 | 用途 |
+| --- | --- | --- |
+| 前端 | HTML、CSS、原生 JavaScript | 單頁路由、互動與響應式 |
+| 視覺 | SVG、Canvas、WebP | 海洋裝飾、插畫與分享圖 |
+| 原生動態 | CSS keyframes、Web Animations API、requestAnimationFrame | 潮汐／微光、換題、選項波紋、結果展開 |
+| 網站託管 | Sites 管理的 Cloudflare Worker | 靜態檔與同來源 API 代理 |
+| 會員 | Supabase Auth、Google OAuth、Email link | 託管驗證，不自行保存密碼 |
+| 後端／資料 | Supabase Edge Function、PostgreSQL、固定 RPC | 後端計分、本人資料與交易 |
+| 開發／驗證 | Node.js、esbuild、Node test、SQLite 測試資料庫 | 封裝與自動化驗證 |
+
+沒有使用 React／Vue 或付費 AI API。esbuild 是建置工具，不是前端 UI 框架。
+
+## 響應式與原生動態
+
+以桌面 1440px、手機 390px 作報告展示基準；CSS 依實際視窗調整導覽、卡片、題目與按鈕。汐羽主圖保持正常文件流，避免頁首覆蓋角色。
+
+背景使用原創緩慢潮汐、漂浮微光與窗邊光線；選項即時波紋，結果圖依序展開。裝飾不攔截點選、不延遲提交。頁尾可暫停背景動態，系統減少動態效果、強制色彩與背景分頁會減少或停止裝飾工作。換題回到新題目，同題保存保留捲動與焦點。
+
+目前有程式／服務端驗證；真實手機畫面、Google 登入往返及原生分享仍待實機驗收，不宣稱已取得完整無障礙認證。
+
+## 資料保存與權限
+
+- 新作答送答案、題庫版本與提交 ID，由後端重算，拒絕採信前端提供的分數或角色名稱。
+- Supabase 的 heartsea schema 有十一個受 RLS 保護的資料表，含題庫、結果模板、作答、逐題答案、偏好、完整備份、管理員與刪除標記。
+- 後端仍以驗證後的會員 ID 限制查詢。伺服器專用角色能繞過 RLS，所以不能只依賴前端或單靠 RLS 宣稱絕對安全。
+- 同一提交重送不重複新增；完整備份採 revision 比對；刪除結果同時清理舊備份並留下最小標記，防止舊裝置重建。
+- 佇列依帳號隔離，連線失敗保留內容並有限次重試；收到伺服器確認才顯示成功。匿名使用的結果暫存於裝置。
+- 登入前說明自動保存範圍，可停止新記錄或刪除應用資料。統計獨立選擇，新帳號預設關閉。
+- 應用管理者只看至少十個不同帳號、另行選擇參與且經小樣本抑制的彙整統計。維運者的技術權限不同，非端對端加密。
+- Supabase service-role key 僅在 Edge 平台；不放瀏覽器、Git、報告或簡報。
+
+## 本機啟動與檢查
+
+需要 Node.js 22.13 以上，建議使用已驗證的 Node 24.x。
+
+```bash
+git clone https://github.com/Amemiyaminto/heartsea-mindseabeast.git
+cd heartsea-mindseabeast
+npm ci
+npm test
+npm run check
+npm run dev
+```
+
+開啟 http://localhost:5173。npm run dev 是靜態前端預覽，沒有正式會員 API；登入與跨裝置功能需在已設定的正式服務驗收。後端測試使用暫時 SQLite 與測試身分，不寫正式會員資料。
+
+## 建置與部署流程
+
+```bash
+npm run build:supabase
+npm run build
+git push origin main
+git rev-parse HEAD
+tar -czf outputs/heartsea-site.tar.gz -C outputs/deploy .
+```
+
+命令用途：前兩項產生後端／網站產物，git push 同步已提交的原始碼，tar 封裝網站；它們不會自行完成網站發布。
+
+實際平台發布依序為：
+
+1. 需要更新後端時，以 Supabase 部署工具發布 outputs/supabase/heartsea-api.mjs，維持 verify_jwt=true。
+2. 以已授權 Sites 來源工具同步相同 commit；既有 project_id 與存取範圍保留。
+3. 平台儲存相同 commit 與封裝檔，執行符合目前存取範圍的部署流程，直到回傳 succeeded。
+4. 核對部署版本與程式來源，在不帶維運憑證的瀏覽器檢查正式網址；另做教師存取與會員驗收。
+
+完整設定、實際工具參數、首次資料庫遷移注意事項及下線方式見 [DEPLOYMENT.md](docs/DEPLOYMENT.md)。現行會員設定與限制見 [MEMBERSHIP-SETUP.md](docs/MEMBERSHIP-SETUP.md)；不要把建置成功、GitHub 推送成功或擁有者可存取當成已公開部署完成。
+
+## 專案結構
+
+```text
+dist/                       前端、樣式、插畫、分享圖程式
+  story-core.js             18 題原創情境與計分規則
+  story-ui.js / story.css    靠岸故事互動與結果
+  collection-*.js            測驗館、分類與選擇性匯出
+  test-history-*.js          不可變結果快照
+  member-*.js                驗證、完整備份與帳號綁定
+  sea-motion.*               原生海洋動效與資源清理
+server/                     驗證、API、後端計分、固定 RPC adapter
+supabase/                   Edge Function 入口與追加遷移
+drizzle/                    D1 回復模式的結構／遷移
+scripts/                    建置、檢查與固定題庫發布工具
+tests/                      前端控制器、計分、HTTP 與資料保護測試
+docs/                       部署、來源、報告與排錯文件
+```
+
+輸出、密鑰、.env、私人備份與會員資料不進 Git。新增題庫要追加發布版本，不覆寫舊題庫或凍結結果。裝置資料鍵維持相容。
+
+## 報告時的操作路由
 
 | 畫面 | 路由 |
 | --- | --- |
-| 首頁／分類搜尋 | #home 或 #tests |
-| 測驗說明、作答、結果 | #intro/romance、#play/romance、#result/romance 等 |
+| 首頁、測驗館 | #home、#tests |
 | 靠岸故事說明、作答、結果 | #story/intro、#story/play、#story/result |
-| 分享與 PNG 下載 | 舊測驗 #share/測驗代碼；靠岸故事從結果頁開啟分享卡 |
-| 我的紀錄／單份結果 | #self-map/tests、#test-record/紀錄編號 |
-| 登入／帳號設定 | #member |
-| 我的測驗紀錄（統一入口） | #self-map/tests |
-| 自我覺察／練習 | #awareness、#awareness/practices |
-| 花園／品牌／隱私 | #garden、#about、#privacy |
+| 舊測驗說明、作答、結果 | #intro/romance、#play/romance、#result/romance 等 |
+| 我的紀錄、單份快照 | #self-map/tests、#test-record/紀錄編號 |
+| 帳號、隱私說明 | #member、#privacy |
+| 自我覺察、花園 | #awareness、#garden |
 
-七份主要測驗代碼：harbor、self、emotions、relationships、romance、values、work。舊八型與十二心源的歷史保留原版本，不換算。
+四分鐘不用答完 18 題。現場演示兩題、響應式與動效，再明確切到報告前完成的示範結果，避免把兩題說成完整計分；詳見 [五分鐘排練稿](docs/FINAL-DEMO.md)。
 
-## 開發
+## 常見排錯 FAQ
 
-Node.js 22.13 以上，依鎖定套件安裝。
+| 問題 | 先檢查 |
+| --- | --- |
+| 老師打不開網站 | Sites 是否仍為私人；未登入 ChatGPT 的無痕視窗能否開啟 |
+| 老師看不到 README | GitHub private 狀態與教師讀取權 |
+| git push 後沒更新 | 是否完成 Sites 來源同步、相同 commit 的建置與正式部署 |
+| 本機會員 API 失敗 | npm run dev 僅為靜態前端預覽 |
+| Google callback 錯誤 | OAuth URI、Supabase Site URL、允許返回網址與測試帳號 |
+| Email 沒收到驗證碼 | 現站採登入連結，預設寄信仍限團隊測試 |
+| 換題後選項不在眼前 | 新版題目識別與捲動邏輯；重新整理但不清除私人資料 |
+| 背景沒有動 | 頁尾暫停、系統減少動態效果或分頁不可見 |
+| 儲存失敗 | 網路、帳號、provider 設定、服務狀態與版本衝突；先保留佇列 |
+| 手機分享失敗 | 改用 PNG 下載或長按預覽；正式報告前實機測試 |
 
-- npm test：計分、歷史、會員、雲端、集合搜尋、選擇性匯出與互動測試。
-- npm run check：前端編譯、引用檔案與角色素材檢查。
-- npm run dev：本機／Cloud 開發服務。
-- npm run build：Sites Worker 與前端輸出至 outputs/deploy。
-- npm run build:supabase：Supabase Edge API 輸出。
+完整原因與處理方式見 [FAQ.md](docs/FAQ.md)。
 
-新增題庫發布用 scripts/publish-story-catalog.mjs 或 scripts/publish-preference-catalog.mjs 追加固定版本，不修改既有發布內容。輸出、資料庫、使用者備份與密鑰不進 Git。GitHub 推送與 Sites 部署是不同步驟。
+## 來源、AI 協作與使用限制
 
-## 主要檔案與資料
+- 題目、故事和計分展示為 Codex 輔助撰寫的原創探索。參考社群測驗的體驗形式，不複製 Gravity Check 的題庫、角色名稱、素材或原型公式。
+- Logo／角色設定由專案提供，插畫有 AI 延伸紀錄；不因列出來源就代表已完成全部授權確認。公開前需確認素材使用權及課程的 AI 揭露規定。
+- 本次沒有登入台灣雲端書庫或引用其書籍題庫，不把未讀過的書列成來源。
+- 參考與創作紀錄：[測驗內容與來源](docs/TEST-COLLECTION.md)、[原創故事](docs/STORY-QUIZ-CONCEPT.md)、[品牌素材](docs/brand/README.md)、[插畫提示紀錄](docs/ILLUSTRATION-PROMPTS.json)。
+- 尚未指定本專案的開源授權。可查閱原始碼不代表可以任意重製品牌素材或商業使用；依個別素材與套件授權處理。
+- 沒有正式信效度／常模、完整心理專業審查、法遵或資安認證，不宣稱百分之百安全、臨床有效或永久零費用。
 
-- dist/collection-core.js、collection-ui.js、collection.css：收藏館介面、分類搜尋、結果分享和 AI 匯出。
-- dist/story-core.js、story-ui.js、story.css：18 題原創情境故事、六種結果、PNG／原生分享、草稿接續。
-- dist/data.js：原有三份探索。dist/preference-data.js：三份新探索。
-- dist/test-history-core.js、test-history-ui.js：不可變歷史快照與備份。
-- dist/member-data.js、member-ui.js：帳號進度綁定、自動備份與衝突處理。
-- server/definitions.mjs、published-catalog.json：九份固定發布內容，含兩份保留歷史版本。
-- server/worker.mjs、postgres-db.mjs、supabase-edge.mjs：驗證、固定 RPC、後端計分與本人資料權限。
+## 驗證狀態與下一步
 
-資料鍵 mindsea-v2、mindsea-test-history-v1、mindsea-garden-v3、mindsea-reflection-v1、mindsea-learning-v1 皆保持相容。
+程式自動化、來源檢查、兩端建置與服務端題庫／交易檢查曾通過；它們不等於真人瀏覽器、公開存取或跨裝置驗收。上傳資料包會附本次命令與版本驗證紀錄。
 
-[會員設定](docs/MEMBERSHIP-SETUP.md) · [Supabase 建置進度](docs/SUPABASE-MIGRATION.md) · [後端架構](docs/BACKEND.md) · [心理學研究與限制](docs/PSYCHOLOGY-IMPLEMENTATION.md)
+報告前尚須親自完成：網站公開入口、GitHub 教師讀取權、1440px／390px 和手機實測、Google 登入與回看、示範截圖／短錄影、素材與 AI 揭露。未完成項目不可填成通過。
 
-### 帳號紀錄流程（2026-12-12）
+## 評分後維護
 
-登入後自動載入帳號結果；完成站內測驗即自動保存，不再區分本機與雲端列表，也沒有手動上傳或同步按鈕。「我的測驗紀錄」統一提供分類、結果詳情、分享、刪除與自選 AI 匯出。舊的 #cloud-tests、#cloud-record 路由只保留相容導向。
-
-瀏覽器暫存和待儲存佇列屬內部容錯機制。離線結果保留在該帳號佇列，連線／返回頁面後重試，僅收到伺服器確認才顯示已儲存。帳號完整備份中的舊結果自動整理為未驗證歷史，不重新計分、不參與統計。換帳號不會自動採用前一個人的內容；匿名統計保持獨立選擇。
-
-Supabase 使用新增的 record_deletions 與服務專用 v3 RPC，單筆刪除也清理完整備份，舊裝置不能把已刪結果加回來。保留已有的停止記錄與刪除設定。其他領域的真正版本衝突仍需保留兩份再確認，避免覆寫私人草稿。
-
-
-### 原創靠岸故事
-
-參考社群分享型測驗的情境、結果與分享動線，新撰 18 題及六種故事。保留同分與完整六面向，不作人口排名、心理診斷或配對率。結果卡使用現有核准的汐羽插畫與原創海洋線稿圖案，不含帳號識別或逐題答案。
-
-已登入完成即自動保存；未登入先保留在裝置，登入後由既有所有權檢查與自動收藏處理。重測追加紀錄。後端使用不可變 harbor-2026-12-13-1／q1-af56e40／story-1，沿用現有資料表與 v3 RPC，沒有新增資料表或付費 AI。
-
-完整內容及設計理由見 docs/STORY-QUIZ-CONCEPT.md。自動化涵蓋 18 題互動、略過補答、重開接續、六類可達、同分、錯誤答案、完整快照、分享隱私與後端保存；真實手機瀏覽器及 Google 登入往返仍待驗收。
-
-
-### 海洋動效
-
-首頁、測驗館和測驗頁加入原創緩慢潮汐、漂浮微光與窗邊光線；故事選項有即時波紋，結果分布與線稿在進入時揭曉。頁尾可暫停背景動態，設定保留在此裝置；離開可見分頁或啟用系統減少動態效果時停止裝飾工作。dist/sea-motion.js、sea-motion.css 管理裝飾與資源清理，atelier-motion.js 同時辨識舊題庫與 18 題故事的題目／進度，換題回到頂部，同題保存維持捲動與焦點。
-
-本次只調整前端動效與換題捲動，不更動題庫、計分、帳號或資料庫。自動化涵蓋換題／同題更新、暫停、分頁可見性、減少動態效果與事件清理；未進行真實瀏覽器畫面驗收。
+確認老師不再需要查驗後，可改回私人或取消網站發布，保留報告與指定 commit。不要把網站下線誤當成資料庫與所有已下載資料已刪除；是否刪除會員資料另行處理。

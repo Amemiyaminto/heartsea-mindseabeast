@@ -1,0 +1,17 @@
+flowchart TD
+  U["手機／電腦瀏覽器<br/>原生 HTML・CSS・JavaScript"]
+  L["裝置暫存與分享輸出<br/>草稿／待儲存佇列／PNG・Markdown・JSON"]
+  W["Sites 託管於 Cloudflare Worker<br/>靜態檔與同來源 /api 代理"]
+  A["Supabase Auth<br/>登入、會員身分與存取權杖"]
+  G["Google OAuth／Email Magic Link<br/>Email 目前限團隊測試"]
+  E["Supabase Edge Function<br/>驗證身分、檢查權限、後端計分"]
+  R["固定操作 RPC v3<br/>交易、版本比對、刪除保護"]
+  P[("Supabase PostgreSQL<br/>heartsea 私有資料表・RLS")]
+  U <-->|"暫存與明確分享"| L
+  U -->|"HTTPS /api + 使用者權杖"| W
+  U <-->|"登入／取回權杖"| A
+  A <-->|"第三方驗證／寄信"| G
+  W -->|"固定目的地代理"| E
+  E -->|"驗證使用者身分"| A
+  E -->|"伺服器專用憑證"| R
+  R -->|"參數化固定操作"| P
