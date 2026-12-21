@@ -314,5 +314,14 @@
       "dist/assets/atelier/xiyu-hero.webp"
     ],
     "production": "Generated with image_gen; original 1942×809 PNG format-encoded to WebP quality 88, no resizing or content changes."
+  },
+  {
+    "asset": "dist/assets/atelier/friendship-cover.webp",
+    "prompt": "Single landscape watercolor editorial cover for original 心海默契 friend-preference guessing game. Two matching glowing golden lanterns on a seaside windowsill, cream letter with blue floral seal, small moon and sun choice cards, hydrangea and blossom petals, calm lavender-blue sea and distant white lighthouse. Airy warm ivory negative space on right, dark plum Traditional Chinese typography: 心海默契／你有多懂我的心海？／把日常的小偏好，變成給朋友的邀請。 Preserve the original round brand logo. Refined thin gold corner leaves, no repeated heavy frames. No scores, rankings, clinical claims or reference-site cats/logo.",
+    "references": [
+      "dist/assets/atelier/collection-watercolors.webp",
+      "dist/assets/brand/heartsea-logo-800.webp"
+    ],
+    "production": "Generated for the user-approved cover concept; 1734×907 PNG encoded as WebP quality 88 without resizing."
   }
 ]

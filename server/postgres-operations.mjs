@@ -1,6 +1,10 @@
 import {RECORD_PRUNE_SQL} from './record-sql.mjs';
+import {FRIEND_INVITE_GET,FRIEND_INVITE_INSERT,FRIEND_GUESS_INSERT} from './friend-sql.mjs';
 // Fixed server-owned operations. Never accept SQL text from an HTTP caller.
 export const OPERATIONS=[
+  {name:'friend_invite_get',sql:FRIEND_INVITE_GET,integers:[]},
+  {name:'friend_invite_insert',sql:FRIEND_INVITE_INSERT,integers:[]},
+  {name:'friend_guess_insert',sql:FRIEND_GUESS_INSERT,integers:[]},
   {name:'state_records_prune',sql:RECORD_PRUNE_SQL,integers:[]},
   {name:'record_deletions',sql:'SELECT client_id FROM record_deletions WHERE user_id=?',integers:[]},
   {name:'record_deleted',sql:'SELECT client_id FROM record_deletions WHERE user_id=? AND client_id=?',integers:[]},

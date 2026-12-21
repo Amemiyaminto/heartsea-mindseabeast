@@ -1,5 +1,6 @@
 import published from './published-catalog.json' with {type:'json'};
 import '../dist/story-core.js';
+import '../dist/friend-core.js';
 import '../dist/test-history-core.js';
 import '../dist/heartsource-core.js';
 export const H=globalThis.MindseaTestHistory;

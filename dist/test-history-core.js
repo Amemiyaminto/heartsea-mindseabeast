@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const KEY='mindsea-test-history-v1',IDS=['values','emotions','self','soul','heartsource','relationships','romance','work','harbor'];
+const KEY='mindsea-test-history-v1',IDS=['values','emotions','self','soul','heartsource','relationships','romance','work','harbor','friendship'];
 const copy=x=>JSON.parse(JSON.stringify(x));
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const text=(x,max=2000)=>typeof x==='string'&&x.length<=max;
@@ -51,6 +51,7 @@ function captureHeartsource(S,answers,meta={}){
  return normalizeRecord(record)||(()=>{throw Error('無法建立十二心源紀錄。')})();
 }
 function normalizeRecord(x){
+ if(x?.testId==='friendship')return root.MindseaFriend?.normalizeRecord(x)||null;
  if(!object(x)||!identifier(x.id)||!IDS.includes(x.testId)||!text(x.testTitle,100)||!['choice','scale','soul','heartsource','preference','story'].includes(x.mode)||!['completed','legacy-import'].includes(x.origin)||!date(x.savedAt)||!(x.startedAt===null||date(x.startedAt))||!(x.completedAt===null||date(x.completedAt)))return null;
  if(x.origin==='legacy-import'&&x.completedAt!==null||x.origin==='completed'&&!date(x.completedAt)||!text(x.questionnaireVersion,100)||!text(x.scoringVersion,100))return null;
  if(x.mode!==(x.testId==='harbor'?'story':x.testId==='heartsource'?'heartsource':x.testId==='soul'?'soul':x.testId==='values'?'choice':['relationships','romance','work'].includes(x.testId)?'preference':'scale'))return null;

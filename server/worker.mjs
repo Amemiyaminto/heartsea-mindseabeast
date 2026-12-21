@@ -3,6 +3,7 @@ import {supabaseProxy} from './supabase-proxy.mjs';
 import {H,CATALOG,NOTICE_VERSION,MIN_SAMPLE,score} from './definitions.mjs';
 import {memberIdentity,publicAuthSettings} from './member-auth.mjs';
 import {memberStateRoute,SYNC_NOTICE} from './member-state.mjs';
+import {friendRoute} from './friend-api.mjs';
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, private','Vary':'Cookie','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'}});
 class ApiError extends Error{constructor(status,message){super(message);this.status=status;}}
 const fail=(status,message)=>{throw new ApiError(status,message);};
@@ -42,7 +43,7 @@ async function statistics(db,now){
  SELECT a.snapshot_json,a.version_id,ROW_NUMBER() OVER(PARTITION BY a.user_id,a.version_id ORDER BY a.received_at DESC,a.id DESC) AS rank
  FROM attempts a JOIN users u ON u.id=a.user_id WHERE a.source='completed' AND u.statistics=1
  ) WHERE rank=1`).all()).results;
- const groups=CATALOG.map(v=>{
+ const groups=CATALOG.filter(v=>v.testId!=='friendship').map(v=>{
   const records=rows.filter(r=>r.version_id===v.id).map(r=>JSON.parse(r.snapshot_json));
   if(records.length<MIN_SAMPLE)return {testId:v.testId,versionId:v.id,suppressed:true};
   const results={},labels={},questionCounts=records[0].questions.map(q=>Object.fromEntries(q.options.map(o=>[o.value,0])));
@@ -66,6 +67,7 @@ export async function api(request,env){
  if(['POST','DELETE'].includes(request.method)&&request.headers.get('X-Mindsea-Account')!==user.id)fail(409,'登入帳號已改變，請重新整理後再操作。');
  if(!await ready(db))fail(503,'雲端保存目前尚未就緒，請保留本機紀錄。');
  const memberResponse=await memberStateRoute({request,path,db,user,now,body,json,fail,stmt});if(memberResponse)return memberResponse;
+ const friendResponse=await friendRoute({request,path,db,user,now,body,json,fail,stmt,profile,published,digest,validId});if(friendResponse)return friendResponse;
  if(path==='/api/preferences'&&request.method==='POST'){
   const data=await body(request);if(typeof data.cloud!=='boolean'||typeof data.statistics!=='boolean'||data.noticeVersion!==NOTICE_VERSION||data.statistics&&!data.cloud)fail(400,'請重新確認保存與統計說明。');
   await db.batch([
@@ -84,6 +86,7 @@ export async function api(request,env){
    const known=CATALOG.find(v=>v.testId===record.testId&&v.questionnaireVersion===record.questionnaireVersion);
    version=known?await published(db,known.testId):null;
   }else{
+   if(data.testId==='friendship')fail(400,'請從心海默契邀請頁完成作答。');
    version=await published(db,data.testId);if(data.questionnaireVersion!==version.questionnaireVersion)fail(409,'題庫已更新，請重新開始測驗；原答案仍留在本機。');
    try{record=score(version,data.answers,'temporary',now,validDate(data.startedAt)&&Date.parse(data.startedAt)<=Date.now()?data.startedAt:null);}catch{fail(400,'答案不完整或不符合這個題庫。');}
   }

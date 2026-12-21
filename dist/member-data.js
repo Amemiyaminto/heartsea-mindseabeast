@@ -7,6 +7,7 @@ function normalize(value){
  if(!garden||!reflection||!history||history.records.length>5000)return null;
  const answers={};
  for(const [id,s] of Object.entries(value.answers)){
+  if(id==='friendship'){const friend=root.MindseaFriend?.normalizeDrafts(s);if(!friend)return null;answers[id]=friend;continue;}
   if(id==='harbor'){if(!s||!Array.isArray(s.answers)||s.answers.length!==18||!s.answers.every(a=>a===null||Number.isInteger(a)&&a>=0&&a<=3)||!Number.isInteger(s.index)||s.index<0||s.index>17)return null;answers[id]={answers:[...s.answers],index:s.index};continue;}
   if(!['values','emotions','self','relationships','romance','work'].includes(id)||!s||!Array.isArray(s.answers)||s.answers.length!==12||!s.answers.every(a=>a===null||Number.isInteger(a)&&a>=0&&a<=(id==='values'?3:4))||!Number.isInteger(s.index)||s.index<0||s.index>11)return null;
   answers[id]={answers:[...s.answers],index:s.index};
@@ -25,7 +26,7 @@ function isEmpty(value){
  const x=normalize(value);if(!x)return false;
  const g=x.garden;if(g.selected!=='kun'||g.gender!=='female'||g.view!=='auto'||g.soul.index||g.soul.answers.some(a=>a!==null))return false;
  if(Object.values(g.pets).some(p=>p.xp||p.journals.length||Object.keys(p.awards).length))return false;
- if(Object.values(x.answers).some(a=>a.index||a.answers.some(v=>v!==null)))return false;
+ if(Object.entries(x.answers).some(([id,a])=>id==='friendship'?root.MindseaFriend.hasProgress(a):a.index||a.answers.some(v=>v!==null)))return false;
  if(x.history.records.length||Object.values(x.history.drafts).some(d=>d.status==='completed'))return false;
  const r=x.reflection;r.draft.id='';
  if(r.entries.length||Object.keys(r.topics).length||Object.values(r.topicDrafts).some(d=>d.answers.some(Boolean)||d.clue||d.action))return false;

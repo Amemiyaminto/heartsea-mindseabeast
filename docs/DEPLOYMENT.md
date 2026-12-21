@@ -39,7 +39,7 @@ npm run build
 
 ## 3. 會員與資料庫設定
 
-現行 Supabase 專案已完成 schema 與固定 RPC；勿為報告重複初始化或刪表重建。新專案才需要依 supabase/migrations 的初始、v2、v3 順序套用遷移，並以平台查驗確認。
+現行 Supabase 專案已完成 schema 與固定 RPC；勿為報告重複初始化或刪表重建。新專案才需要依 supabase/migrations 的初始、v2、v3、v4 順序套用遷移，並以平台查驗確認。
 
 | 設定 | 用途與放置位置 |
 | --- | --- |
@@ -68,7 +68,7 @@ Google OAuth 的授權重新導向 URI 使用 Supabase 提供的 callback；Supa
 }
 ```
 
-工具：supabase.deploy_edge_function。上例的 content 是檔案內容欄位，不是把那句中文字當成程式發布。確認平台回傳 ACTIVE 與 verify_jwt=true。現行已確認的版本為 v11。沒有更動後端程式時，不需為每次 CSS 修改重複發布此函式。
+工具：supabase.deploy_edge_function。上例的 content 是檔案內容欄位，不是把那句中文字當成程式發布。確認平台回傳 ACTIVE 與 verify_jwt=true。現行已確認的版本為 v12（加入心海默契；維持 JWT 檢查）。沒有更動後端程式時，不需為每次 CSS 修改重複發布此函式。
 
 ## 5. 同步原始碼並封裝 Sites 產物
 

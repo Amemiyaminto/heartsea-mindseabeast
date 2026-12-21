@@ -2,8 +2,8 @@
 'use strict';
 const H=globalThis.MindseaTestHistory,UI=globalThis.MindseaHistoryUI;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const key='mindsea-cloud-queue-v1',titles={values:'核心價值觀探索',emotions:'情緒與壓力覺察',self:'個性與行為探索',soul:'舊版八型心海靈譜',heartsource:'十二心源（歷史紀錄）',relationships:'人際互動偏好',romance:'戀愛相處偏好',work:'工作環境偏好',harbor:'心海靠岸方式'};
-let session=null,checking=true,loaded=false,message='',queueWarning='',generation=0,working=false,requested=false,retryTimer=0,retries=0,statistics=null,statsLoading=false;
+const key='mindsea-cloud-queue-v1',titles={values:'核心價值觀探索',emotions:'情緒與壓力覺察',self:'個性與行為探索',soul:'舊版八型心海靈譜',heartsource:'十二心源（歷史紀錄）',relationships:'人際互動偏好',romance:'戀愛相處偏好',work:'工作環境偏好',harbor:'心海靠岸方式',friendship:'心海默契'};
+let session=null,checking=true,loaded=false,message='',queueWarning='',generation=0,working=false,requested=false,retryTimer=0,retries=0,statistics=null,statsLoading=false,acceptedVersion=0;
 let queues={};try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))queues=raw;}catch{queueWarning='部分待儲存內容暫時無法讀取，請先匯出目前紀錄。';}
 const clone=v=>JSON.parse(JSON.stringify(v));
 function own(){
@@ -30,7 +30,7 @@ function state(){
  const q=own(),pending=Object.keys(q?.pending||{}).length+Object.keys(q?.deleting||{}).length;
  let text=message;
  if(!text)text=checking?'正在載入我的測驗紀錄…':!session?.signedIn?'登入後會自動保存測驗結果，換裝置也能回看。':!session.available?'暫時無法連線，尚未儲存的結果會保留。':!session.cloud?'帳號記錄目前已暫停，可至帳號設定重新開始。':pending?'正在儲存測驗紀錄…':loaded?'測驗結果已儲存至帳號。':'正在載入我的測驗紀錄…';
- return {signedIn:!!session?.signedIn,checking,loaded,pending,message:text,warning:queueWarning};
+ return {signedIn:!!session?.signedIn,userId:session?.userId||null,recording:!!session?.cloud,checking,loaded,pending,message:text,warning:queueWarning};
 }
 function notify(){
  const page=location.hash;
@@ -41,7 +41,7 @@ function notify(){
 function status(){return `<p class="th-status" role="status">${esc(message)}</p>`;}
 function schedule(delay){clearTimeout(retryTimer);retryTimer=setTimeout(()=>{retryTimer=0;void sync();},delay);}
 async function load(){
- const q=own(),all={},stored=new Set();let cursor=null;const seen=new Set();
+ const version=acceptedVersion,q=own(),all={},stored=new Set();let cursor=null;const seen=new Set();
  do{
   const page=await call('attempts'+(cursor?'?cursor='+encodeURIComponent(cursor):''));
   for(const row of page.records){const r=H.normalizeRecord(row.record);if(!r)throw Error('部分紀錄暫時無法讀取，已保留先前內容。');all[row.clientId]={...r,id:row.clientId};stored.add(row.clientId);q.uploaded[row.clientId]=row.id;}
@@ -50,6 +50,7 @@ async function load(){
  const [deleted,backup]=await Promise.all([call('record-deletions'),call('member/state')]);
  const legacy=backup.state?.history?.records||[];if(!Array.isArray(legacy))throw Error('舊紀錄暫時無法讀取，原內容已保留。');
  for(const value of legacy){const r=H.normalizeRecord(value);if(!r)throw Error('舊紀錄暫時無法讀取，原內容已保留。');if(!stored.has(r.id)){all[r.id]=r;if(session.cloud&&!q.pending[r.id]&&!q.deleted[r.id]&&!q.deleting[r.id]){q.pending[r.id]=clone(r);q.sources[r.id]='local-import';}}}
+ if(version!==acceptedVersion){requested=true;return;}
  q.records=all;
  for(const id of deleted.clientIds){q.deleted[id]=true;delete q.pending[id];delete q.sources[id];delete q.records[id];delete q.deleting[id];}
  for(const id of stored){delete q.pending[id];delete q.sources[id];}
@@ -94,6 +95,12 @@ async function connect(){
  }catch(e){if(!e.stale&&stamp===generation){checking=false;message='目前無法讀取帳號紀錄，恢復連線後會再次確認。';notify();}}
 }
 globalThis.MindseaCloud={records,state,refresh:connect,
+ accept(record,serverId,account){
+  if(account!==session?.userId||!session?.signedIn)throw Error('登入帳號已改變，請重新載入紀錄。');
+  const r=H.normalizeRecord(record);if(!r||!serverId)throw Error('保存回應無法確認，請重新載入紀錄。');
+  const q=own();if(q.deleted[r.id]||q.deleting[r.id])return;
+  acceptedVersion++;q.records[r.id]=r;q.uploaded[r.id]=serverId;delete q.pending[r.id];delete q.sources[r.id];saveQueue();notify();
+ },
  async remove(id){
   if(!session?.signedIn)throw Error('請先登入後再刪除帳號紀錄。');
   const q=own();q.deleting[id]=true;delete q.pending[id];delete q.sources[id];saveQueue();

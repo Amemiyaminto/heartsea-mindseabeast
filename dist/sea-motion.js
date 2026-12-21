@@ -4,7 +4,7 @@ const media=window.matchMedia('(prefers-reduced-motion: reduce)'),fine=window.ma
 const KEY='heartsea-ambient-motion-v1',easing='cubic-bezier(.22,1,.36,1)';
 let paused=false,lastRoute='',pointerFrame=0,pointerTarget=null,animations=[],rippleTimers=new Map();
 try{paused=localStorage.getItem(KEY)==='paused';}catch{}
-const supported=()=>/^#(?:home(?:\/|$)|tests(?:\/|$)|story(?:\/|$)|intro(?:\/|$)|play(?:\/|$)|result(?:\/|$)|analysis(?:\/|$)|share(?:\/|$))/.test(location.hash||'#home');
+const supported=()=>/^#(?:home(?:\/|$)|tests(?:\/|$)|story(?:\/|$)|friend(?:\/|$)|intro(?:\/|$)|play(?:\/|$)|result(?:\/|$)|analysis(?:\/|$)|share(?:\/|$))/.test(location.hash||'#home');
 const moving=()=>supported()&&!paused&&!media.matches&&document.visibilityState!=='hidden';
 const atmosphere=document.createElement('div');atmosphere.id='sea-atmosphere';atmosphere.className='sea-atmosphere';atmosphere.setAttribute('aria-hidden','true');
 const wave='M0 180C120 120 240 120 360 180S600 240 720 180S960 120 1080 180S1320 240 1440 180S1680 120 1800 180S2040 240 2160 180S2400 120 2520 180S2760 240 2880 180V340H0Z';
@@ -42,10 +42,10 @@ render=function(){
  stop();previous();decorate();mode();const route=location.hash||'#home';if(route!==lastRoute&&route==='#story/result')reveal();lastRoute=route;
 };
 document.addEventListener('change',event=>{
- if(event.target?.name!=='story-answer'||event.target.disabled||!moving())return;
- const choice=event.target.closest('.story-choice');animate(choice,[{transform:'scale(.987)'},{transform:'scale(1)'}],{duration:220});
+ if(!['story-answer','friend-answer'].includes(event.target?.name)||event.target.disabled||!moving())return;
+ const choice=event.target.closest(event.target.name==='friend-answer'?'.friend-options .answer':'.story-choice');animate(choice,[{transform:'scale(.987)'},{transform:'scale(1)'}],{duration:220});
  if(choice){const ripple=document.createElement('i');ripple.className='sea-choice-ripple';ripple.setAttribute('aria-hidden','true');choice.append(ripple);const clear=()=>{clearTimeout(rippleTimers.get(ripple));rippleTimers.delete(ripple);ripple.remove();};ripple.addEventListener('animationend',clear,{once:true});rippleTimers.set(ripple,setTimeout(clear,900));}
- const bar=app.querySelector('.story-progress>span');animate(bar,[{filter:'brightness(1.3)'},{filter:'brightness(1)'}],{duration:500});
+ const bar=app.querySelector('.story-progress>span')||app.querySelector('.friend-quiz-panel .progress-fill');animate(bar,[{filter:'brightness(1.3)'},{filter:'brightness(1)'}],{duration:500});
 });
 document.addEventListener('pointermove',event=>{
  if(!moving()||!fine.matches||event.pointerType==='touch')return;

@@ -17,8 +17,9 @@ function controller({signedIn=true,cloud=true,local=[],matches=true,rows=[],dele
   else if(url==='/api/attempts'&&options.method==='POST'){
    if(state.deleted.includes(data.clientId)){status=410;result={error:'已刪除'};}else{const r=data.snapshot||state.local.find(r=>r.id===data.clientId)||record(data.clientId);state.rows.push(r);result={record:{...r,id:'server-'+data.clientId},source:data.source};}
   }else if(url.startsWith('/api/attempts')){
+   const snapshotRows=state.rows.slice();
    if(state.delay){const wait=state.delay;state.delay=null;await wait;}
-   if(state.failList){status=state.failStatus||503;result={error:'連線暫停'};}else result={records:state.rows.map(r=>({id:'server-'+r.id,clientId:r.id,record:r})),cursor:null};
+   if(state.failList){status=state.failStatus||503;result={error:'連線暫停'};}else result={records:snapshotRows.map(r=>({id:'server-'+r.id,clientId:r.id,record:r})),cursor:null};
   }
   return {ok:status===200,status,json:async()=>result};
  }});
@@ -68,4 +69,12 @@ test('Persistent rate limiting uses bounded automatic retries rather than an end
  const u=controller({failList:true});u.state.failStatus=429;await settle();
  for(let i=0;i<4;i++){assert.equal(u.timers.size,1);const [id,timer]=u.timers.entries().next().value;u.timers.delete(id);timer.fn();await settle();}
  assert.equal(u.timers.size,0);assert.equal(u.context.MindseaCloud.state().loaded,false);assert.ok(u.context.MindseaCloud.state().message.includes('連線暫停'));
+});
+
+
+test('An acknowledged direct result cannot be erased by a list response started before the save',async()=>{
+ const u=controller();await settle();let finish;u.state.delay=new Promise(resolve=>finish=resolve);const refresh=u.context.MindseaCloud.refresh();await settle();
+ const r=record('direct-ack');u.context.MindseaCloud.accept(r,'server-direct-ack','alice');u.state.rows=[r];finish();await refresh;await settle();
+ assert.deepEqual(Array.from(u.context.MindseaCloud.records(),r=>r.id),['direct-ack']);assert.equal(u.context.MindseaCloud.state().loaded,true);assert.equal(u.calls.filter(c=>c.options.method==='POST').length,0);
+ assert.throws(()=>u.context.MindseaCloud.accept(record('foreign'),'server-foreign','bob'));
 });

@@ -2024,5 +2024,250 @@
     "resultTemplates": {
       "version": "story-1"
     }
+  },
+  {
+    "id": "friendship-1",
+    "testId": "friendship",
+    "questionnaireVersion": "friendship-q1",
+    "publishedAt": "2026-12-21T06:32:09.794Z",
+    "definition": {
+      "id": "friendship",
+      "short": "心海默契",
+      "title": "心海默契｜你有多懂我的心海？",
+      "desc": "把日常的小偏好變成邀請，讓朋友猜猜你會怎麼選。",
+      "category": "relationships",
+      "mode": "friend",
+      "duration": "3–5",
+      "dimensions": [
+        "日常節奏",
+        "相處空間",
+        "表達方式",
+        "休息充電",
+        "探索習慣",
+        "心意接收"
+      ],
+      "questions": [
+        {
+          "id": "friend-q1",
+          "text": "一個沒有安排的週末，我更想怎麼開始？",
+          "options": [
+            {
+              "id": "left",
+              "label": "先留白，醒來再決定",
+              "value": 0,
+              "dimension": 0
+            },
+            {
+              "id": "right",
+              "label": "先選好一件期待的小事",
+              "value": 1,
+              "dimension": 0
+            }
+          ]
+        },
+        {
+          "id": "friend-q2",
+          "text": "臨時多出一小時，我比較常選？",
+          "options": [
+            {
+              "id": "left",
+              "label": "找一個安靜角落慢慢待著",
+              "value": 0,
+              "dimension": 0
+            },
+            {
+              "id": "right",
+              "label": "出去走走，換個場景",
+              "value": 1,
+              "dimension": 0
+            }
+          ]
+        },
+        {
+          "id": "friend-q3",
+          "text": "和朋友一起出門時，我比較舒服的節奏是？",
+          "options": [
+            {
+              "id": "left",
+              "label": "一路邊聊邊分享看到的事",
+              "value": 0,
+              "dimension": 1
+            },
+            {
+              "id": "right",
+              "label": "不用一直聊天，也很自在",
+              "value": 1,
+              "dimension": 1
+            }
+          ]
+        },
+        {
+          "id": "friend-q4",
+          "text": "想和朋友約見面，我更喜歡？",
+          "options": [
+            {
+              "id": "left",
+              "label": "提早幾天約好，安心期待",
+              "value": 0,
+              "dimension": 1
+            },
+            {
+              "id": "right",
+              "label": "當天有空，再來個小邀約",
+              "value": 1,
+              "dimension": 1
+            }
+          ]
+        },
+        {
+          "id": "friend-q5",
+          "text": "收到一件有趣的小事，我通常先？",
+          "options": [
+            {
+              "id": "left",
+              "label": "寫訊息把細節慢慢說完",
+              "value": 0,
+              "dimension": 2
+            },
+            {
+              "id": "right",
+              "label": "直接語音或見面說給你聽",
+              "value": 1,
+              "dimension": 2
+            }
+          ]
+        },
+        {
+          "id": "friend-q6",
+          "text": "需要朋友陪一下時，我更希望？",
+          "options": [
+            {
+              "id": "left",
+              "label": "先聽我說，不急著找答案",
+              "value": 0,
+              "dimension": 2
+            },
+            {
+              "id": "right",
+              "label": "陪我一起想下一個小步驟",
+              "value": 1,
+              "dimension": 2
+            }
+          ]
+        },
+        {
+          "id": "friend-q7",
+          "text": "忙了一整天之後，我更想？",
+          "options": [
+            {
+              "id": "left",
+              "label": "先有一段不必回應任何人的時間",
+              "value": 0,
+              "dimension": 3
+            },
+            {
+              "id": "right",
+              "label": "找熟悉的人，分享今天的一小段",
+              "value": 1,
+              "dimension": 3
+            }
+          ]
+        },
+        {
+          "id": "friend-q8",
+          "text": "想讓自己放鬆一下，我會比較偏向？",
+          "options": [
+            {
+              "id": "left",
+              "label": "回到熟悉的音樂、食物或地方",
+              "value": 0,
+              "dimension": 3
+            },
+            {
+              "id": "right",
+              "label": "試一點小小的新鮮感",
+              "value": 1,
+              "dimension": 3
+            }
+          ]
+        },
+        {
+          "id": "friend-q9",
+          "text": "走進一間沒去過的小店，我更可能？",
+          "options": [
+            {
+              "id": "left",
+              "label": "先慢慢看看，找到最想試的",
+              "value": 0,
+              "dimension": 4
+            },
+            {
+              "id": "right",
+              "label": "直接選一樣沒碰過的東西",
+              "value": 1,
+              "dimension": 4
+            }
+          ]
+        },
+        {
+          "id": "friend-q10",
+          "text": "和朋友一起做一件事，我更享受？",
+          "options": [
+            {
+              "id": "left",
+              "label": "把原先想好的小計畫完成",
+              "value": 0,
+              "dimension": 4
+            },
+            {
+              "id": "right",
+              "label": "在途中發現意料外的支線",
+              "value": 1,
+              "dimension": 4
+            }
+          ]
+        },
+        {
+          "id": "friend-q11",
+          "text": "朋友想表達關心時，哪一種更容易被我接住？",
+          "options": [
+            {
+              "id": "left",
+              "label": "記得我提過的小細節",
+              "value": 0,
+              "dimension": 5
+            },
+            {
+              "id": "right",
+              "label": "特地空出時間陪我",
+              "value": 1,
+              "dimension": 5
+            }
+          ]
+        },
+        {
+          "id": "friend-q12",
+          "text": "收到一份心意，我更會留意？",
+          "options": [
+            {
+              "id": "left",
+              "label": "對方寫下的話與背後的想法",
+              "value": 0,
+              "dimension": 5
+            },
+            {
+              "id": "right",
+              "label": "一起經歷那一刻的感覺",
+              "value": 1,
+              "dimension": 5
+            }
+          ]
+        }
+      ]
+    },
+    "resultTemplates": {
+      "version": "friendship-1",
+      "scope": "朋友猜中日常偏好的比例；非心理量表、不納入匿名統計"
+    }
   }
 ]

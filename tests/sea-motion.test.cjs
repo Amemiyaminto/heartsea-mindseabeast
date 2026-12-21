@@ -35,3 +35,9 @@ test('Pointer parallax schedules at most one frame and cancels it when visibilit
  u.document.visibilityState='hidden';u.events.get('visibilitychange')();assert.equal(u.frames.size,0);
  u.document.visibilityState='visible';u.events.get('visibilitychange')();u.events.get('pointermove')(event);u.fine.matches=false;u.fine.change();assert.equal(u.frames.size,0);
 });
+
+
+test('Friendship choices use the shared ripple without delaying form input and stop when paused',()=>{
+ const u=setup({route:'#friend/create'}),target={name:'friend-answer',closest:()=>u.choice};u.events.get('change')({target});assert.equal(u.renders,0);assert.equal(u.body.dataset.seaMotion,'active');assert.equal(u.choice.children.length,1);
+ u.document.visibilityState='hidden';u.events.get('visibilitychange')();assert.equal(u.timers.size,0);assert.ok(u.choice.children[0].removed);
+});
