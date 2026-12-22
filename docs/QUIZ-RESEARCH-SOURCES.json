@@ -1,0 +1,141 @@
+{
+  "retrievedOn": "2026-12-22",
+  "scope": "Public source and interface content review, not a systematic review, clinical endorsement or validation of this app. No third-party items or creative assets copied.",
+  "sources": [
+    {
+      "id": "ipip",
+      "requestedUrl": "https://ipip.ori.org/",
+      "resolvedUrl": "https://ipip.ori.org/",
+      "status": "read",
+      "bodyCharacters": 2612,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "ipip-permission",
+      "requestedUrl": "https://ipip.ori.org/newPermission.htm",
+      "resolvedUrl": "https://ipip.ori.org/newPermission.htm",
+      "status": "read",
+      "bodyCharacters": 508,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "sdt",
+      "requestedUrl": "https://selfdeterminationtheory.org/theory/",
+      "resolvedUrl": "https://selfdeterminationtheory.org/theory/",
+      "status": "read",
+      "bodyCharacters": 13393,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "needs",
+      "requestedUrl": "https://selfdeterminationtheory.org/basic-psychological-needs/",
+      "resolvedUrl": "https://selfdeterminationtheory.org/basic-psychological-needs/",
+      "status": "read",
+      "bodyCharacters": 4450,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "assertiveness",
+      "requestedUrl": "https://www.cci.health.wa.gov.au/Resources/Looking-After-Yourself/Assertiveness",
+      "resolvedUrl": "https://www.cci.health.wa.gov.au/Resources/Looking-After-Yourself/Assertiveness",
+      "status": "read",
+      "bodyCharacters": 7119,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "values",
+      "requestedUrl": "https://scholarworks.gvsu.edu/orpc/vol2/iss1/11/",
+      "resolvedUrl": "https://scholarworks.gvsu.edu/orpc/vol2/iss1/11/",
+      "status": "read",
+      "bodyCharacters": 3492,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "onet",
+      "requestedUrl": "https://www.onetcenter.org/IP.html",
+      "resolvedUrl": "https://www.onetcenter.org/IP.html",
+      "status": "read",
+      "bodyCharacters": 8368,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "emotion",
+      "requestedUrl": "https://spl.stanford.edu/resources",
+      "resolvedUrl": "https://spl.stanford.edu/resources",
+      "status": "read",
+      "bodyCharacters": 4440,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "sixteen",
+      "requestedUrl": "https://www.16personalities.com/free-personality-test",
+      "resolvedUrl": "https://www.16personalities.com/free-personality-test",
+      "status": "read",
+      "bodyCharacters": 625,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": "Dynamic page shell only; complete quiz not inspected."
+    },
+    {
+      "id": "truity",
+      "requestedUrl": "https://www.truity.com/test/big-five-personality-test",
+      "resolvedUrl": "https://www.truity.com/test/big-five-personality-test",
+      "status": "read",
+      "bodyCharacters": 13882,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "typeform",
+      "requestedUrl": "https://www.typeform.com/templates/personality-quiz-template/",
+      "resolvedUrl": "https://www.typeform.com/templates/personality-quiz-template",
+      "status": "read",
+      "bodyCharacters": 9396,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "gravity",
+      "requestedUrl": "https://gravitycheck.tw/",
+      "resolvedUrl": "https://gravitycheck.tw/",
+      "status": "read",
+      "bodyCharacters": 7352,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "rikaido",
+      "requestedUrl": "https://rikaido.me/tw/",
+      "resolvedUrl": "https://rikaido.me/tw/",
+      "status": "read",
+      "bodyCharacters": 2584,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "wcag",
+      "requestedUrl": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+      "resolvedUrl": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+      "status": "read",
+      "bodyCharacters": 7286,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    },
+    {
+      "id": "progress",
+      "requestedUrl": "https://www.nngroup.com/articles/progress-indicators/",
+      "resolvedUrl": "https://www.nngroup.com/articles/progress-indicators/",
+      "status": "read",
+      "bodyCharacters": 19646,
+      "inspection": "Public HTML text only; no interactive browser or animation observation.",
+      "limitation": null
+    }
+  ]
+}
