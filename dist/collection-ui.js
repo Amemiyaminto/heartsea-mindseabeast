@@ -45,9 +45,10 @@ bind=function(rt,t){originalBind(rt,t);if(rt.page!=='play'||t?.mode!=='preferenc
  $('#preference-skip')?.addEventListener('click',()=>{if(questionIndex<11){questionIndex++;state(t.id).index=questionIndex;persist();updateQuiz(t);}else revisit();});
  if(next&&original)next.onclick=()=>{if(questionIndex===11&&state(t.id).answers.some(v=>v===null)){revisit();return;}original();};
 };
-const navigation=$('#navigation');navigation.innerHTML=[['home','首頁','home'],['tests','心理測驗','tests'],['self-map/tests','我的紀錄','records'],['member','登入帳號','member']].map(([href,label,nav])=>`<a class="collection-nav-link" href="#${href}" data-nav="${nav}">${label}</a>`).join('');
-function updateAccountLabel(){const label=globalThis.MindseaCloud?.state?.().signedIn?'我的帳號':'登入帳號';navigation.querySelectorAll('[data-nav]').forEach(n=>{if(n.dataset.nav==='member'&&n.textContent!==label)n.textContent=label;});}
-// The same link serves desktop and mobile; update only its text to preserve focus and menu state.
+const navigation=$('#navigation');navigation.innerHTML=[['home','首頁','home'],['tests','心理測驗','tests'],['self-map/tests','我的紀錄','records'],['member','登入帳號','member']].map(([href,label,nav])=>{const link=`<a class="collection-nav-link" href="#${href}" data-nav="${nav}">${label}</a>`;return nav==='member'?`<div class="collection-account-nav">${link}<button class="text-button collection-signout" id="navigation-signout" type="button" hidden>登出帳號</button></div>`:link;}).join('');
+function updateAccountLabel(){const signedIn=!!globalThis.MindseaCloud?.state?.().signedIn,label=signedIn?'我的帳號':'登入帳號';navigation.querySelectorAll('[data-nav]').forEach(n=>{if(n.dataset.nav==='member'&&n.textContent!==label)n.textContent=label;});$('#navigation-signout').hidden=!signedIn;}
+// One account group for desktop and mobile. Keep the link and button nodes stable during updates.
+$('#navigation-signout').addEventListener('click',()=>globalThis.MindseaMember?.signout());
 window.addEventListener('mindsea-records-change',updateAccountLabel);
 updateAccountLabel();
 document.querySelector('.a-header-actions>.button')?.remove();

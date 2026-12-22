@@ -27,12 +27,12 @@ test('Selected AI exports omit answers by default and cannot silently include un
  const bad=structuredClone(records[0]);bad.answers.pop();assert.throws(()=>C.aiBundle([bad]));
 });
 function ui(hash='#home',records=[]){
- const nodes=new Map(),groups=new Map();let modalHtml='',focusCount=0;
+ const nodes=new Map(),groups=new Map(),events={};let modalHtml='',focusCount=0;
  function node(id){if(nodes.has(id))return nodes.get(id);const n={id,dataset:{},attributes:{},value:'',checked:false,classList:{remove(){},toggle(){},add(){}},addEventListener(type,fn){this[type]=fn;},setAttribute(k,v){this.attributes[k]=v;},getAttribute(k){return this.attributes[k];},removeAttribute(k){delete this.attributes[k];},remove(){},append(){},focus(){focusCount++;},insertAdjacentHTML(){},querySelector(){return null;},querySelectorAll(){return[];}};let html='';Object.defineProperty(n,'innerHTML',{get(){return html;},set(v){html=v;if(id==='#app'){groups.set('[data-collection-category]',[...v.matchAll(/data-collection-category="([^"]+)"/g)].map(m=>{const x=node('cat-'+m[1]);x.dataset.collectionCategory=m[1];return x;}));}if(id==='#navigation'){n.querySelectorAll=()=>[...v.matchAll(/data-nav="([^"]+)"/g)].map(m=>{const x=node('nav-'+m[1]);x.dataset.nav=m[1];return x;});}}});nodes.set(id,n);return n;}
  const app=node('#app'),store={},states={};
- const ctx={console,Date,Intl,JSON,Map,Set,Array,Number,String,Math,Blob,URL,setTimeout,clearTimeout,MindseaCollection:C,MindseaHistoryUI:{records:()=>records},MindseaTestHistory:H,app,$:node,document:{querySelector:()=>null,querySelectorAll:s=>groups.get(s)||[],createElement:()=>node('created'),body:{append(){},dataset:{}},title:''},location:{hash,origin:'https://heartsea.test',pathname:'/'},history:{replaceState(_a,_b,target){ctx.location.hash=target;}},window:{addEventListener(){},scrollTo(){}},navigator:{},canvasVersion:0,activeCanvas:null,detailIndex:0,questionIndex:0,modal(html){modalHtml=html;},closeModal(){},toast(){},copyText(){},render(){app.innerHTML='legacy page';},result(){return 'legacy result';},resultData(t,raw){return {raw,k:0,scores:raw.map(v=>v/12*100),tie:false};},detailPanel(){return '';},resultNav(){return '';},bars(t,r){return t.dimensions.map((label,i)=>label+':'+r.raw[i]).join(',');},quiz(){return '<div class="quiz-actions"></div>';},bind(){node('#next').onclick=()=>{ctx.completed=true;};},persist(){},updateQuiz(){ctx.quizRefreshed=true;},icon(){return '';},state(id){return states[id]??=( {answers:Array(12).fill(null),index:0});}};
+ const ctx={console,Date,Intl,JSON,Map,Set,Array,Number,String,Math,Blob,URL,setTimeout,clearTimeout,MindseaCollection:C,MindseaHistoryUI:{records:()=>records},MindseaTestHistory:H,app,$:node,document:{querySelector:()=>null,querySelectorAll:s=>groups.get(s)||[],createElement:()=>node('created'),body:{append(){},dataset:{}},title:''},location:{hash,origin:'https://heartsea.test',pathname:'/'},history:{replaceState(_a,_b,target){ctx.location.hash=target;}},window:{addEventListener(name,fn){events[name]=fn;},scrollTo(){}},navigator:{},canvasVersion:0,activeCanvas:null,detailIndex:0,questionIndex:0,modal(html){modalHtml=html;},closeModal(){},toast(){},copyText(){},render(){app.innerHTML='legacy page';},result(){return 'legacy result';},resultData(t,raw){return {raw,k:0,scores:raw.map(v=>v/12*100),tie:false};},detailPanel(){return '';},resultNav(){return '';},bars(t,r){return t.dimensions.map((label,i)=>label+':'+r.raw[i]).join(',');},quiz(){return '<div class="quiz-actions"></div>';},bind(){node('#next').onclick=()=>{ctx.completed=true;};},persist(){},updateQuiz(){ctx.quizRefreshed=true;},icon(){return '';},state(id){return states[id]??=( {answers:Array(12).fill(null),index:0});}};
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+fs.readFileSync('dist/preference-data.js','utf8')+fs.readFileSync('dist/story-core.js','utf8'),ctx);vm.runInContext(fs.readFileSync('dist/collection-ui.js','utf8'),ctx);
- return {ctx,app,node,groups,states,get modalHtml(){return modalHtml;},get focusCount(){return focusCount;}};
+ return {ctx,app,node,groups,states,events,get modalHtml(){return modalHtml;},get focusCount(){return focusCount;}};
 }
 test('Homepage and catalog show all seven active internal tests with four header destinations',()=>{
  const u=ui();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
@@ -77,3 +77,12 @@ test('History export dialog makes answer inclusion an explicit unchecked choice'
 test('Temporarily hidden friendship has no catalog or search entry while its history format remains available',()=>{
  assert.equal(C.friendshipVisible,false);assert.ok(!C.order.includes('friendship'));assert.equal(C.find({},'relationships','心海默契').length,0);assert.equal(H.IDS.includes('friendship'),true);
 });
+
+ test('Account menu puts signout below the account link, follows session state and invokes the shared action',()=>{
+ const u=ui();let signedIn=false,calls=0;u.ctx.MindseaCloud={state:()=>({signedIn})};u.ctx.MindseaMember={signout(){calls++;}};
+ assert.ok(/data-nav="member">登入帳號<\/a><button[^>]+id="navigation-signout"/.test(u.node('#navigation').innerHTML));
+ assert.equal(u.node('#navigation-signout').hidden,true);signedIn=true;u.events['mindsea-records-change']();
+ assert.equal(u.node('nav-member').textContent,'我的帳號');assert.equal(u.node('#navigation-signout').hidden,false);
+ u.node('#navigation-signout').click();assert.equal(calls,1);signedIn=false;u.events['mindsea-records-change']();
+ assert.equal(u.node('nav-member').textContent,'登入帳號');assert.equal(u.node('#navigation-signout').hidden,true);
+ });

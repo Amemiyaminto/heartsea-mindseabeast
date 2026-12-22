@@ -27,6 +27,23 @@ async function controller({owner='alice',offline=false,signedIn=true,authConfig=
  vm.runInContext(fs.readFileSync('dist/member-ui.js','utf8'),ctx);await settle();
  return {ctx,values,storage,server,timers,calls,app,events,node,get reloads(){return reloads;},get modalHtml(){return modalHtml;},async change(){const data=D.capture(storage);data.reflection.draft.event='今天想慢慢整理';D.apply(storage,data);ctx.MindseaMember.changed();const entry=timers.entries().next().value;if(entry){timers.delete(entry[0]);entry[1]();}await settle();}};
 }
+test('Navigation signout confirms before clearing device data and preserves the remote account snapshot',async()=>{
+ const u=await controller();let signouts=0,resets=0;
+ u.ctx.MindseaAuth.signout=async()=>{signouts++;};u.ctx.MindseaCloud={resetAccount(id){assert.equal(id,'alice');resets++;}};
+ const local=JSON.stringify(u.values),remote=JSON.stringify(u.server.state);
+ u.ctx.MindseaMember.signout();assert.ok(u.modalHtml.includes('雲端內容仍保留'));assert.equal(signouts,0);
+ u.node('#member-cancel').onclick();assert.equal(JSON.stringify(u.values),local);
+ u.ctx.MindseaMember.signout();u.node('#member-confirm').onclick();await settle();
+ assert.equal(signouts,1);assert.equal(resets,1);assert.equal(u.reloads,1);
+ for(const key of Object.values(D.KEYS))assert.equal(u.storage.getItem(key),null);
+ assert.equal(JSON.stringify(u.server.state),remote);assert.ok(!u.app.innerHTML.includes('id="member-signout"'));
+});
+test('Navigation signout failure preserves device contents and reports the failure outside the account page',async()=>{
+ const u=await controller();let notice='';u.ctx.location.hash='#home';u.ctx.toast=text=>notice=text;
+ u.ctx.MindseaAuth.signout=async()=>{throw Error('登出暫時失敗');};const before=D.capture(u.storage);
+ u.ctx.MindseaMember.signout();u.node('#member-confirm').onclick();await settle();
+ assert.deepEqual(D.capture(u.storage),before);assert.equal(u.reloads,0);assert.equal(notice,'登出暫時失敗');
+});
 test('A bound device uploads changed private data with its expected revision and records success',async()=>{
  const u=await controller();await u.change();const writes=u.calls.filter(c=>c.options.method==='POST');assert.equal(writes.length,1);assert.equal(writes[0].data.revision,2);assert.equal(u.server.state.reflection.draft.event,'今天想慢慢整理');assert.equal(JSON.parse(u.values['mindsea-member-device-v1']).revision,3);
 });
