@@ -130,3 +130,10 @@ Commit finished source and assets to the repository. A cloud task's uncommitted 
 - quiz-art.js is the single editorial artwork registry for the seven visible tests (harbor, self, emotions, values, relationships, romance, work). Load it before main.js. Each has original 640px and 1280px watercolor WebP files under assets/quizzes/, documented in ILLUSTRATION-PROMPTS.json.
 - Catalog cards and corresponding introduction pages share the same subject. Main intro uses illustrated-intro with its entire 3:2 image above the live title/actions; story intro uses quiz-story-art. Keep imagery separate from readable copy, preserve natural aspect ratio on phones and desktop, and retain all start/resume/reset handlers.
 - Preserve the original Xiyu homepage, result/share portraits, Logo, all answers/scoring, account data, and friendshipVisible=false. New art does not classify a user or change results.
+
+
+## Account result collection — latest user request
+
+- Signed-in #member is now a collection of completed account attempts. account-records.js renders a responsive illustration card per immutable attempt with 查看結果, 匯出結果 (one Markdown result, no raw responses), and 分享連結 (test invitation only, no result/account ID). Repeat attempts remain separate; never rescore or overwrite them. Hidden friendship records remain viewable/exportable without invitation sharing.
+- Load account-records.js after collection-core.js. member-ui.js retains login, snapshot reconciliation and signout; #member/settings contains pause/delete/statistics and genuine conflict recovery, reachable from the collection footer. Do not restore the old explanatory account landing card.
+- Render account cards only when the account service identity matches the member page owner. records-change updates cards without a full route refresh, preserving focus and not disturbing dialogs. Every export/share action rechecks ownership and the live record; retain current account queues and all data. Current Site remains owner-private, so test links still require website access.

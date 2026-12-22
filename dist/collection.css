@@ -168,6 +168,30 @@ body.atelier-mode .site-footer .footer-top>div{display:flex;justify-content:cent
 body.atelier-mode .site-footer .footer-top>div a{min-height:44px;display:inline-flex;align-items:center}
 body.atelier-mode .site-footer .footer-bottom{font-size:.875rem;line-height:1.8;border-color:#e3d8c8;gap:12px;margin-top:20px;padding-top:18px}
 .collection-mobile-nav{display:none}
+.account-library{max-width:1180px;padding-inline:clamp(20px,4vw,40px)}
+.account-library-heading{text-align:center;margin-bottom:36px}
+.account-library-heading .eyebrow{font-size:.875rem;color:#7c697a;letter-spacing:.12em}
+.account-library-email{font-size:.875rem;color:#716576;overflow-wrap:anywhere;margin:12px 0 0}
+.account-results-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.account-results-heading h2{font:500 clamp(1.375rem,3vw,1.75rem)/1.6 var(--serif);margin:0;color:#493b50}
+.account-results-heading>span,.account-export-note{font-size:.875rem;color:#716576;line-height:1.8}
+.account-export-note{margin:0 0 24px}
+.account-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.account-result-card{display:flex;flex-direction:column;min-width:0;border:1px solid #e0d5c8;border-radius:8px;overflow:hidden;background:#fffdf9}
+.account-result-art{aspect-ratio:3/2;overflow:hidden;background:#eee7f1}
+.account-result-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.account-result-copy{display:flex;flex-direction:column;flex:1;min-width:0;padding:22px;text-align:center}
+.account-result-test{font-size:.875rem;line-height:1.8;color:#716576;margin:0 0 8px}
+.account-result-copy h3{font:500 1.5rem/1.6 var(--serif);color:#493b50;margin:0 0 12px;overflow-wrap:anywhere}
+.account-result-date{font-size:.875rem;line-height:1.8;color:#716576;margin:0 0 22px}
+.account-result-actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:auto}
+.atelier-mode .account-result-actions>.button{width:100%;max-width:290px;margin:0 auto;min-height:48px;font-size:1rem}
+.account-results-empty{text-align:center;border:1px solid #e0d5c8;border-radius:8px;padding:40px 24px;background:#fffdf9;font-size:1rem;line-height:1.9}
+.account-results-empty .button{margin:24px auto 0}
+.account-library-footer{text-align:center;border-top:1px solid #e3d8c8;margin-top:36px;padding-top:20px}
+.account-library-footer a,.account-settings-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:.875rem;color:#716576;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1050px){.account-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.account-result-grid{grid-template-columns:minmax(0,1fr);gap:20px}.account-result-copy{padding:22px 20px}.account-library-heading{margin-bottom:28px}}
 @media(max-width:1100px){
  .collection-hero-art{aspect-ratio:3/2;object-fit:contain;height:auto}
  .collection-hero-copy{position:relative;inset:auto;transform:none;width:100%;padding:32px 24px 40px;background:#faf7f1}

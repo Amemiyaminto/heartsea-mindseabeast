@@ -47,6 +47,11 @@ test('Navigation signout failure preserves device contents and reports the failu
 test('A bound device uploads changed private data with its expected revision and records success',async()=>{
  const u=await controller();await u.change();const writes=u.calls.filter(c=>c.options.method==='POST');assert.equal(writes.length,1);assert.equal(writes[0].data.revision,2);assert.equal(u.server.state.reflection.draft.event,'今天想慢慢整理');assert.equal(JSON.parse(u.values['mindsea-member-device-v1']).revision,3);
 });
+test('Signed-in account opens the result collection and keeps privacy controls on the settings route',async()=>{
+ const u=await controller();u.ctx.MindseaAccountRecords={view:id=>`<section id="member-results">${id}的測驗收藏</section>`,bind(){}};u.ctx.render();
+ assert.ok(u.app.innerHTML.includes('alice的測驗收藏'));assert.ok(!u.app.innerHTML.includes('測驗完成，紀錄就會留下'));assert.ok(!u.app.innerHTML.includes('id="member-statistics"'));assert.ok(u.app.innerHTML.includes('href="#member/settings"'));
+ u.ctx.location.hash='#member/settings';u.ctx.render();assert.ok(u.app.innerHTML.includes('帳號設定'));assert.ok(u.app.innerHTML.includes('id="member-delete"'));assert.ok(u.app.innerHTML.includes('id="member-pause"'));assert.ok(u.app.innerHTML.includes('id="member-statistics"'));
+});
 test('A different account cannot silently upload the previous owner\'s local content',async()=>{
  const local=freshState();local.reflection.draft.event='前一個人的文字';const u=await controller({owner:'bob',local});await u.change();assert.equal(u.calls.filter(c=>c.options.method==='POST').length,0);assert.equal(u.ctx.MindseaMember.enabled,false);assert.ok(u.app.innerHTML.includes('另一個帳號'));
 });
@@ -95,7 +100,7 @@ test('A clean bound device follows newer cloud progress, while simultaneous edit
 test('Unbound meaningful device data never silently replaces an existing cloud account',async()=>{
  const local=freshState(),cloud=freshState();local.reflection.draft.event='本機';cloud.reflection.draft.event='雲端';
  const u=await controller({owner:null,local,remoteState:cloud});assert.equal(u.ctx.MindseaMember.enabled,false);assert.equal(u.reloads,0);
- assert.equal(u.calls.filter(c=>c.options.method==='POST').length,0);assert.ok(u.app.innerHTML.includes('保留這台裝置的其他進度'));
+ assert.equal(u.calls.filter(c=>c.options.method==='POST').length,0);assert.ok(u.app.innerHTML.includes('#member/settings'));u.ctx.location.hash='#member/settings';u.ctx.render();assert.ok(u.app.innerHTML.includes('保留這台裝置的其他進度'));
 });
 test('An explicit pause persists across reconnects and cloud deletion never recreates the backup',async()=>{
  const local=freshState();local.reflection.draft.event='保留本機';const paused=await controller({local,enabled:false});
