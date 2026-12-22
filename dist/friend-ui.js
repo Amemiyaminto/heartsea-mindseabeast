@@ -6,6 +6,7 @@ const time=v=>new Intl.DateTimeFormat('zh-TW',{dateStyle:'medium',timeZone:'Asia
 const DISCLAIMER='命中比例只代表這次猜中多少題，不衡量友情、感情契合度、人格或心理健康。';
 const RETURN_KEY='heartsea-friend-return-v1';
 let epoch=0,invitation=null,invitationAccount='',loading='',error='',busy=false,lastView='';
+const available=()=>globalThis.MindseaCollection?.friendshipVisible===true;
 const account=()=>C.state();
 const path=()=>location.hash.slice(1);
 const ready=()=>account().signedIn&&globalThis.MindseaMember?.localAccountMatches&&!globalThis.MindseaMember?.foreignData;
@@ -60,8 +61,8 @@ async function loadInvite(token,force=false){
  finally{if(stamp===epoch){loading='';render();}}
 }
 function historyDetail(r){
- const host=r.friend.role==='host',comp=host?null:F.compare(r.questions,r.friend.referenceAnswers,r.answers);
- return shell(`<a class="text-button" href="#self-map/tests">回測驗紀錄</a><p class="friend-note">${time(r.completedAt)}</p><section class="friend-result"><p class="eyebrow">HEARTSEA FRIENDSHIP</p><h1>${esc(r.result.title)}</h1><p>${esc(r.result.summary)}</p>${host?`<p>邀請有效至 ${time(r.friend.expiresAt)}；連結失效後，這份紀錄仍可回看。</p><div class="friend-actions"><button class="button" id="friend-share-invite">分享這封邀請</button></div>`:`<p class="friend-hit"><strong>${comp.correct}<span>／${comp.total} 題</span></strong><span>這次命中 ${comp.percent}%</span></p><p class="friend-note">${DISCLAIMER}</p>`}</section>${host?'':`<section class="friend-comparison"><h2>從這些小差異開始聊聊</h2><ol>${r.questions.map((q,i)=>`<li><span class="friend-match ${r.answers[i]===r.friend.referenceAnswers[i]?'is-match':''}">${r.answers[i]===r.friend.referenceAnswers[i]?'猜中了':'新的發現'}</span><h3>${esc(q.text)}</h3><p><strong>我的猜測</strong>　${esc(q.options.find(o=>o.value===r.answers[i]).label)}</p><p><strong>朋友的選擇</strong>　${esc(q.options.find(o=>o.value===r.friend.referenceAnswers[i]).label)}</p></li>`).join('')}</ol><p>${esc(r.result.tip)}</p></section>`}<details class="friend-details"><summary>${host?'我分享的題目與選擇':'保存與版本資訊'}</summary>${host?`<ol>${r.questions.map((q,i)=>`<li><h3>${esc(q.text)}</h3><p>${esc(q.options.find(o=>o.value===r.answers[i]).label)}</p></li>`).join('')}</ol>`:''}<p>題庫版本：${esc(r.questionnaireVersion)} · 計分版本：${esc(r.scoringVersion)}</p></details><div class="th-detail-actions friend-actions"><button class="button secondary" id="export-one-record" data-id="${esc(r.id)}">匯出這份紀錄</button><a class="button secondary" href="#friend/create">建立${host?'另一封':'自己的'}邀請</a><button class="text-button" id="delete-test-record" data-id="${esc(r.id)}">${host?'刪除紀錄並撤銷邀請':'刪除這份結果'}</button></div><p class="friend-note">${host?'撤銷後不能再開啟連結；朋友已保存的結果仍由對方管理。':'這份結果只屬於目前帳號，沒有公開排行榜。'}完整匯出包含分享答案與邀請代碼，請自行保管；交給 AI 時可選擇只匯出結果。</p>`);
+ const enabled=available(),host=r.friend.role==='host',comp=host?null:F.compare(r.questions,r.friend.referenceAnswers,r.answers);
+ return shell(`<a class="text-button" href="#self-map/tests">回測驗紀錄</a><p class="friend-note">${time(r.completedAt)}</p><section class="friend-result"><p class="eyebrow">HEARTSEA FRIENDSHIP</p><h1>${esc(r.result.title)}</h1><p>${esc(r.result.summary)}</p>${host?`<p>邀請有效至 ${time(r.friend.expiresAt)}；連結失效後，這份紀錄仍可回看。</p>${enabled?'<div class="friend-actions"><button class="button" id="friend-share-invite">分享這封邀請</button></div>':''}`:`<p class="friend-hit"><strong>${comp.correct}<span>／${comp.total} 題</span></strong><span>這次命中 ${comp.percent}%</span></p><p class="friend-note">${DISCLAIMER}</p>`}</section>${host?'':`<section class="friend-comparison"><h2>從這些小差異開始聊聊</h2><ol>${r.questions.map((q,i)=>`<li><span class="friend-match ${r.answers[i]===r.friend.referenceAnswers[i]?'is-match':''}">${r.answers[i]===r.friend.referenceAnswers[i]?'猜中了':'新的發現'}</span><h3>${esc(q.text)}</h3><p><strong>我的猜測</strong>　${esc(q.options.find(o=>o.value===r.answers[i]).label)}</p><p><strong>朋友的選擇</strong>　${esc(q.options.find(o=>o.value===r.friend.referenceAnswers[i]).label)}</p></li>`).join('')}</ol><p>${esc(r.result.tip)}</p></section>`}<details class="friend-details"><summary>${host?'我分享的題目與選擇':'保存與版本資訊'}</summary>${host?`<ol>${r.questions.map((q,i)=>`<li><h3>${esc(q.text)}</h3><p>${esc(q.options.find(o=>o.value===r.answers[i]).label)}</p></li>`).join('')}</ol>`:''}<p>題庫版本：${esc(r.questionnaireVersion)} · 計分版本：${esc(r.scoringVersion)}</p></details><div class="th-detail-actions friend-actions"><button class="button secondary" id="export-one-record" data-id="${esc(r.id)}">匯出這份紀錄</button>${enabled?`<a class="button secondary" href="#friend/create">建立${host?'另一封':'自己的'}邀請</a>`:''}<button class="text-button" id="delete-test-record" data-id="${esc(r.id)}">${host?'刪除紀錄並撤銷邀請':'刪除這份結果'}</button></div><p class="friend-note">${host?'撤銷後不能再開啟連結；朋友已保存的結果仍由對方管理。':'這份結果只屬於目前帳號，沒有公開排行榜。'}完整匯出包含分享答案與邀請代碼，請自行保管；交給 AI 時可選擇只匯出結果。</p>`);
 }
 function bindQuiz(role,token){
  const host=role==='host',questions=host?F.QUESTIONS:invitation.questions,d=host?hostDraft():guessDraft(token),i=Math.min(d.index,questions.length-1),sourceIndex=F.QUESTIONS.findIndex(q=>q.id===questions[i].id);
@@ -85,6 +86,7 @@ function bind(){
  if(page==='friend'&&(action==='create'||action==='play')&&ready()&&account().recording&&(!token||invitation?.token===token&&!invitation.isOwner&&!invitation.previous))bindQuiz(action==='create'?'host':'guest',token);
 }
 async function share(r){
+ if(!available()){toast('心海默契目前暫時隱藏，既有紀錄仍可回看。');return;}
  if(!F.normalizeRecord(r))return;
  try{await call('invites/'+r.friend.token);}catch(e){toast(e.message);return;}
  modal(`<div class="collection-export"><h2>${r.friend.role==='host'?'分享這封心海邀請':'分享這次的小發現'}</h2><p>連結有效至 ${time(r.friend.expiresAt)}。朋友需有網站存取權並登入，答完後才會看到分享的答案。</p>${r.friend.role==='guest'?'<label class="collection-export-row"><input type="checkbox" id="friend-include-result"><span>在分享文字中附上這次猜中的題數（不附逐題答案）</span></label>':''}<div class="friend-actions"><button class="button" id="friend-share-send">分享或複製邀請</button><button class="button secondary" id="friend-download">下載邀請封面</button></div><p class="friend-note">分享網址不含帳號 Email 或逐題答案。持有連結的人可登入挑戰，請只分享給願意讓他了解偏好的人。</p></div>`);
@@ -95,6 +97,7 @@ globalThis.MindseaFriendUI={historyDetail,share};
 const previous=render;
 render=function(){
  const [page,action,token]=path().split('/');
+ if(page==='friend'&&!available()){lastView='';history.replaceState(null,'','#tests');previous();return;}
  if(page!=='friend'){
   lastView='';previous();
   if(page==='test-record'){$('#friend-share-invite')?.addEventListener('click',()=>{const r=globalThis.MindseaHistoryUI.records().find(v=>v.id===action);if(r)void share(r);});}
@@ -117,6 +120,7 @@ render=function(){
 };
 function resume(){
  let route;try{route=sessionStorage.getItem(RETURN_KEY);}catch{}
+ if(!available()){if(route)try{sessionStorage.removeItem(RETURN_KEY);}catch{}if(path().startsWith('friend/'))render();return;}
  if(ready()&&path()==='member'&&route&&/^friend\/(intro|create|review|(?:invite|play)\/[a-f0-9-]{36})$/.test(route)){try{sessionStorage.removeItem(RETURN_KEY);}catch{}go(route);return;}
  if(path().startsWith('friend/'))render();
 }

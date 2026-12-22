@@ -3,7 +3,7 @@ const F=require('../dist/friend-core.js'),H=require('../dist/test-history-core.j
 const now='2026-12-12T08:00:00.000Z';
 test('Every approved category keeps its on-site tests and story exploration is discoverable and search combines with its category',()=>{
  const context=vm.createContext({});vm.runInContext(fs.readFileSync('dist/data.js','utf8')+'\nglobalThis.tests=TESTS;',context);const tests={...context.tests,...P,harbor:S.DEFINITION};
- assert.equal(C.find(tests).length,8);for(const c of C.categories.filter(c=>c.id!=='all'))assert.equal(C.find(tests,c.id).length,c.id==='relationships'?3:1);
+ assert.equal(C.find(tests).length,7);for(const c of C.categories.filter(c=>c.id!=='all'))assert.equal(C.find(tests,c.id).length,c.id==='relationships'?2:1);
  assert.equal(C.find(tests,'romance','相處')[0].id,'romance');assert.equal(C.find(tests,'career','戀愛').length,0);assert.equal(C.find(tests,'all','不存在').length,0);assert.ok(!C.order.includes('heartsource'));
 });
 test('Preference snapshots preserve all four dimensions and reject unanswered or tampered answers',()=>{
@@ -34,18 +34,18 @@ function ui(hash='#home',records=[]){
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+fs.readFileSync('dist/preference-data.js','utf8')+fs.readFileSync('dist/story-core.js','utf8'),ctx);vm.runInContext(fs.readFileSync('dist/collection-ui.js','utf8'),ctx);
  return {ctx,app,node,groups,states,get modalHtml(){return modalHtml;},get focusCount(){return focusCount;}};
 }
-test('Homepage and catalog show all eight internal tests with four header destinations',()=>{
- const u=ui();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,8);
+test('Homepage and catalog show all seven active internal tests with four header destinations',()=>{
+ const u=ui();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
  assert.deepEqual([...u.node('#collection-grid').innerHTML.matchAll(/collection-art-(\w+)/g)].map(m=>m[1]),C.order);
  assert.ok(u.app.innerHTML.includes('每一次探索'));assert.ok(u.app.innerHTML.includes('所有站內測驗'));assert.ok(!u.app.innerHTML.includes('從這三份探索開始'));assert.ok(!u.app.innerHTML.includes('#heartsource'));assert.ok(!u.app.innerHTML.includes('外站'));
- assert.equal((ui('#tests').node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,8);
+ assert.equal((ui('#tests').node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
  assert.deepEqual(u.node('#navigation').querySelectorAll().map(n=>n.dataset.nav),['home','tests','records','member']);
  for(const hash of ['#heartsource','#heartsource-play/0','#heartsource-result']){const old=ui(hash);assert.equal(old.ctx.location.hash,'#tests');assert.ok(old.app.innerHTML.includes('心理測驗收藏館'));}
 });
 test('Category and search updates preserve the page and narrow to the romance entry',()=>{
  const u=ui(),before=u.app.innerHTML,focus=u.focusCount;u.node('cat-romance').click();assert.ok(u.node('#collection-grid').innerHTML.includes('戀愛相處偏好'));assert.ok(!u.node('#collection-grid').innerHTML.includes('工作環境偏好'));
  u.node('#collection-search').input({target:{value:'不存在'}});assert.ok(u.node('#collection-grid').innerHTML.includes('沒有符合的測驗'));assert.equal(u.app.innerHTML,before);assert.equal(u.focusCount,focus);
- u.node('#collection-clear').onclick();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,8);
+ u.node('#collection-clear').onclick();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
  assert.equal(u.node('#collection-clear').hidden,true);
 });
 test('Homepage search and category routes retain every matching test',()=>{
@@ -53,8 +53,8 @@ test('Homepage search and category routes retain every matching test',()=>{
  assert.ok(u.node('#collection-grid').innerHTML.includes('工作環境偏好'));
  assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,1);
  assert.equal(u.node('#collection-clear').hidden,false);
- const relationships=ui('#tests/relationships');assert.equal((relationships.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,3);
- relationships.node('#collection-clear').onclick();assert.equal((relationships.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,8);
+ const relationships=ui('#tests/relationships');assert.equal((relationships.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,2);
+ relationships.node('#collection-clear').onclick();assert.equal((relationships.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
 });
 test('Editorial story cards preserve resume and completed-result destinations',()=>{
  const u=ui();u.ctx.MindseaStoryUI={progress:()=>({count:3,done:false})};u.ctx.render();
@@ -71,4 +71,9 @@ test('History export dialog makes answer inclusion an explicit unchecked choice'
  const r=H.capturePreference(P.romance,Array(12).fill(3),{id:'one',savedAt:now}),u=ui('#self-map/tests',[r]);
  // The history button is inserted into an existing page; bind uses the same action group.
  u.groups.set('[data-ai-export]',[u.node('export-action')]);u.ctx.location.hash='#self-map/tests';u.ctx.render();u.node('export-action').click();assert.ok(u.modalHtml.includes('value="one" checked'));assert.ok(u.modalHtml.includes('id="ai-answers"'));assert.ok(!u.modalHtml.includes('id="ai-answers" checked'));
+});
+
+
+test('Temporarily hidden friendship has no catalog or search entry while its history format remains available',()=>{
+ assert.equal(C.friendshipVisible,false);assert.ok(!C.order.includes('friendship'));assert.equal(C.find({},'relationships','心海默契').length,0);assert.equal(H.IDS.includes('friendship'),true);
 });

@@ -116,3 +116,10 @@ Commit finished source and assets to the repository. A cloud task's uncommitted 
 - Confirmed additive remote migration 20261221064419_heartsea_friend_invites, service-only invoker RPC v4 delegating v3/v2/v1, and immutable friendship-1 release. Edge heartsea-api v12 is ACTIVE with JWT checks kept true. Ten stored catalogs, eight visible entries, twelve private RLS tables. The friend game is excluded from aggregate psychology statistics.
 - Cloud.accept validates the current account and server acknowledgement. A monotonically increasing acceptance version prevents a stale concurrent list response erasing a freshly accepted result. Preserve account generation guards and existing retry/deletion handling.
 - Source/controller/API tests and rollback-only synthetic service-role database checks passed; no real Google login, browser/device visual or native FB/LINE sharing acceptance claim. Preserve the owner-private Site audience until the user explicitly requests a change. See docs/FRIENDSHIP.md.
+
+
+## Temporarily hide friendship — latest user request
+
+- User asked to hide 心海默契 while connection flow remains unresolved. collection-core.js sets friendshipVisible=false; homepage, catalog, category and search show only the original SEVEN tests. Keep the current gold category ornaments and layout. Do not re-enable without the user's request.
+- friend-ui.js redirects every #friend route to #tests without loading invites or creating drafts. Hide creation and sharing controls in historical friend records, but preserve private viewing, export and deletion. Clear only obsolete login-return navigation, never user answers, drafts or results.
+- Keep all friendship source, artwork, immutable catalogs, database rows, RPC v4, Edge v12, account backup and validation compatibility. This is a reversible frontend hide, not deletion, global invite revocation, an auth change or a claim that the connection issue has been fixed.

@@ -1,7 +1,8 @@
 (function(root){
 'use strict';
 const categories=[{id:'all',label:'全部'},{id:'self',label:'個性人格'},{id:'emotions',label:'情緒壓力'},{id:'relationships',label:'關係互動'},{id:'romance',label:'戀愛探索'},{id:'values',label:'價值優勢'},{id:'career',label:'工作興趣'}];
-const order=['friendship','harbor','self','emotions','relationships','romance','values','work'];
+const friendshipVisible=false;
+const order=[...(friendshipVisible?['friendship']:[]),'harbor','self','emotions','relationships','romance','values','work'];
 function find(tests,category='all',query=''){
  const term=String(query).normalize('NFKC').trim().toLocaleLowerCase();
  return order.map(id=>id==='friendship'?root.MindseaFriend?.DEFINITION:tests[id]).filter(Boolean).filter(t=>(category==='all'||t.category===category)&&[t.short,t.title,t.desc,categories.find(c=>c.id===t.category)?.label||''].join(' ').normalize('NFKC').toLocaleLowerCase().includes(term));
@@ -15,5 +16,5 @@ function aiBundle(records,{ids=records.map(r=>r.id),includeAnswers=false,now=new
 function markdown(bundle){
  return ['# 我的心理測驗紀錄','',bundle.instructions,'','匯出時間：'+bundle.exportedAt,'包含每題答案：'+(bundle.includesAnswers?'是':'否'),'',...bundle.records.flatMap(r=>['## '+r.testTitle,'','來源：'+r.source,'完成時間：'+(r.completedAt||'未知（舊版匯入）'),'題庫版本：'+r.questionnaireVersion,'計分版本：'+r.scoringVersion,'結果：'+r.result.title,'',r.result.summary,'',...r.result.dimensions.map(d=>'- '+d.label+'：'+(d.unit==='mean'?(d.raw/d.divisor).toFixed(2)+' / '+d.max/d.divisor:d.raw+' / '+d.max)), '',...(r.result.story?['故事短句：'+r.result.story.tagline,...r.result.story.needs.map(n=>'- '+n),'可以確認：'+r.result.story.watch,'可以說出口：'+r.result.story.sentence,'結果文案版本：'+r.result.story.version,'']:[]),'小練習：'+r.result.tip,'',...(r.responses?r.responses.flatMap((a,i)=>[(i+1)+'. '+a.question,'我的選擇：'+a.answer,'']):[])])].join('\n');
 }
-const api={categories,order,find,aiBundle,markdown};root.MindseaCollection=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const api={categories,order,friendshipVisible,find,aiBundle,markdown};root.MindseaCollection=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);
