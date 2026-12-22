@@ -323,5 +323,47 @@
       "dist/assets/brand/heartsea-logo-800.webp"
     ],
     "production": "Generated for the user-approved cover concept; 1734×907 PNG encoded as WebP quality 88 without resizing."
+  },
+  {
+    "asset": "dist/assets/quizzes/harbor-{640,1280}.webp",
+    "prompt": "One landscape 3:2 Heartsea Beasts illustration. Refined fantasy storybook watercolor and delicate gouache on ivory paper; lavender, periwinkle, blush, brass-gold details. Full-bleed single scene, no people, no text, no logo, no UI or borders. A tiny ivory sailing boat approaching a welcoming curved stone harbor at dusk, ornate brass lantern on the foreground quay glowing warm honey, distant slender lighthouse, wisteria and white blossoms framing only the lower edge, lavender-blue sea with gold reflections. Tender metaphor of closeness and room to breathe.",
+    "references": [],
+    "production": "AI-generated original editorial art. Source PNG preserved outside checkout; responsive 640px and 1280px WebP encodings, quality 84. No compositing or content retouching. Shared by catalog thumbnail and intro cover; full illustration shown without text overlay."
+  },
+  {
+    "asset": "dist/assets/quizzes/self-{640,1280}.webp",
+    "prompt": "One landscape 3:2 Heartsea Beasts illustration. Refined fantasy storybook watercolor and delicate gouache on ivory paper; lavender, periwinkle, blush, brass-gold details. Full-bleed single scene, no people, no text, no logo, no UI or borders. An exquisite antique oval standing mirror on a pale seaside dressing table, the mirror reflects a luminous blue ocean and open sky instead of a person; a single iridescent seashell and delicate wildflowers nearby, pastel prism reflections and floating soft petals. A poetic metaphor of discovering many facets of oneself.",
+    "references": [],
+    "production": "AI-generated original editorial art. Source PNG preserved outside checkout; responsive 640px and 1280px WebP encodings, quality 84. No compositing or content retouching. Shared by catalog thumbnail and intro cover; full illustration shown without text overlay."
+  },
+  {
+    "asset": "dist/assets/quizzes/emotions-{640,1280}.webp",
+    "prompt": "One landscape 3:2 Heartsea Beasts illustration. Refined fantasy storybook watercolor and delicate gouache on ivory paper; lavender, periwinkle, blush, brass-gold details. Full-bleed single scene, no people, no text, no logo, no UI or borders. A graceful crescent moon above flowing lavender and dusty blue ocean tides, soft peach raincloud giving way to luminous morning clouds, tiny glass vessel holding a glowing droplet on a foreground stone, subtle stardust. Calm, fluid and reassuring, a metaphor of noticing changing feelings.",
+    "references": [],
+    "production": "AI-generated original editorial art. Source PNG preserved outside checkout; responsive 640px and 1280px WebP encodings, quality 84. No compositing or content retouching. Shared by catalog thumbnail and intro cover; full illustration shown without text overlay."
+  },
+  {
+    "asset": "dist/assets/quizzes/values-{640,1280}.webp",
+    "prompt": "One landscape 3:2 Heartsea Beasts illustration. Refined fantasy storybook watercolor and delicate gouache on ivory paper; lavender, periwinkle, blush, brass-gold details. Full-bleed single scene, no people, no text, no logo, no UI or borders. A beautiful antique brass compass with a star-shaped needle resting on an open blank ivory journal, small sea glass and white blossoms nearby, distant branching coastal paths toward a glowing horizon. The compass and journal are the central focus. A gentle metaphor for personal values and choosing one’s direction.",
+    "references": [],
+    "production": "AI-generated original editorial art. Source PNG preserved outside checkout; responsive 640px and 1280px WebP encodings, quality 84. No compositing or content retouching. Shared by catalog thumbnail and intro cover; full illustration shown without text overlay."
+  },
+  {
+    "asset": "dist/assets/quizzes/relationships-{640,1280}.webp",
+    "prompt": "One landscape 3:2 Heartsea Beasts illustration. Refined fantasy storybook watercolor and delicate gouache on ivory paper; lavender, periwinkle, blush, brass-gold details. Full-bleed single scene, no people, no text, no logo, no UI or borders. Two different elegant ceramic teacups on a small round ivory table on an airy seaside terrace, two empty comfortable wicker chairs with generous space between them, one blue ribbon loosely connects two wildflower stems, pastel clouds and distant coast. Warm and inviting friendship, reciprocity with boundaries.",
+    "references": [],
+    "production": "AI-generated original editorial art. Source PNG preserved outside checkout; responsive 640px and 1280px WebP encodings, quality 84. No compositing or content retouching. Shared by catalog thumbnail and intro cover; full illustration shown without text overlay."
+  },
+  {
+    "asset": "dist/assets/quizzes/romance-{640,1280}.webp",
+    "prompt": "One landscape 3:2 Heartsea Beasts illustration. Refined fantasy storybook watercolor and delicate gouache on ivory paper; lavender, periwinkle, blush, brass-gold details. Full-bleed single scene, no people, no text, no logo, no UI or borders. Two cream envelopes without writing, tied loosely with a flowing dusty pink silk ribbon, a delicate glass vase of small white and blush blossoms on a seaside windowsill, two tiny warm lights reflected in the twilight ocean, crescent moon. Intimate but spacious, tender romantic communication, sophisticated and quiet.",
+    "references": [],
+    "production": "AI-generated original editorial art. Source PNG preserved outside checkout; responsive 640px and 1280px WebP encodings, quality 84. No compositing or content retouching. Shared by catalog thumbnail and intro cover; full illustration shown without text overlay."
+  },
+  {
+    "asset": "dist/assets/quizzes/work-{640,1280}.webp",
+    "prompt": "One landscape 3:2 Heartsea Beasts illustration. Refined fantasy storybook watercolor and delicate gouache on ivory paper; lavender, periwinkle, blush, brass-gold details. Full-bleed single scene, no people, no text, no logo, no UI or borders. An inviting sunlit seaside studio desk with a blank open notebook, elegant brass task lamp, small green plant and a ceramic cup, open window to blue sea and soft morning clouds, a comfortable empty chair. Thoughtful details, breathing space, calm curiosity, metaphor for finding a nourishing work environment.",
+    "references": [],
+    "production": "AI-generated original editorial art. Source PNG preserved outside checkout; responsive 640px and 1280px WebP encodings, quality 84. No compositing or content retouching. Shared by catalog thumbnail and intro cover; full illustration shown without text overlay."
   }
 ]

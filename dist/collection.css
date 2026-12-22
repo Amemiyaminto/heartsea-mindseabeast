@@ -116,6 +116,19 @@ body.atelier-mode .site-header #menu{display:none}
 .collection-art-self,.collection-art-values{background:linear-gradient(140deg,#f4eadf,#e8e6f1)}
 .collection-art-relationships,.collection-art-work{background:linear-gradient(140deg,#e5eef0,#e9e6f1)}
 .collection-card-art .a-painted-sign{width:120px;height:120px;max-width:75%;margin:0}
+.collection-card-art:has(.quiz-theme-image){height:auto;aspect-ratio:3/2}
+.collection-card-art .quiz-theme-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+
+/* A whole illustration above the introduction, without text or controls over it. */
+.atelier-mode .intro-layout.illustrated-intro{display:flex;flex-direction:column;align-items:center;gap:0;max-width:900px;margin:0 auto;padding:0 0 clamp(2rem,4vw,3rem);text-align:center}
+.quiz-intro-illustration{width:100%;min-width:0;margin:0 0 clamp(1.5rem,4vw,3rem);overflow:hidden;border:1px solid #e0d5c8;border-radius:8px;background:#eee7f1}
+.quiz-intro-illustration .quiz-theme-image,.story-cover-art.quiz-story-art .quiz-theme-image{display:block;width:100%;height:auto;max-height:none;aspect-ratio:1280/853;object-fit:contain;object-position:center;transform:none}
+.illustrated-intro>div{width:100%;max-width:720px;min-width:0}
+.illustrated-intro .intro-facts{justify-content:center;flex-wrap:wrap}
+.illustrated-intro h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.6;overflow-wrap:anywhere}
+.illustrated-intro p{font-size:1rem;line-height:1.9}
+.illustrated-intro .caption{font-size:.875rem}
+.story-cover-art.quiz-story-art{height:auto;aspect-ratio:auto}
 .collection-card-copy{display:flex;flex-direction:column;align-items:stretch;flex:1;padding:20px 22px 22px;gap:0}
 .collection-category{align-self:flex-start;width:fit-content;max-width:100%;border-radius:5px;background:#eee6f0;color:#62516c;padding:3px 9px;font-size:.875rem;line-height:1.5;margin:0 0 10px}
 .collection-card-copy h3{font:500 clamp(1.25rem,1.9vw,1.5rem)/1.6 var(--serif);color:#493b50;letter-spacing:.025em;margin:0 0 10px}

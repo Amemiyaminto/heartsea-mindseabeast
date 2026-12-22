@@ -123,3 +123,10 @@ Commit finished source and assets to the repository. A cloud task's uncommitted 
 - User asked to hide 心海默契 while connection flow remains unresolved. collection-core.js sets friendshipVisible=false; homepage, catalog, category and search show only the original SEVEN tests. Keep the current gold category ornaments and layout. Do not re-enable without the user's request.
 - friend-ui.js redirects every #friend route to #tests without loading invites or creating drafts. Hide creation and sharing controls in historical friend records, but preserve private viewing, export and deletion. Clear only obsolete login-return navigation, never user answers, drafts or results.
 - Keep all friendship source, artwork, immutable catalogs, database rows, RPC v4, Edge v12, account backup and validation compatibility. This is a reversible frontend hide, not deletion, global invite revocation, an auth change or a claim that the connection issue has been fixed.
+
+
+## Individual quiz illustrations
+
+- quiz-art.js is the single editorial artwork registry for the seven visible tests (harbor, self, emotions, values, relationships, romance, work). Load it before main.js. Each has original 640px and 1280px watercolor WebP files under assets/quizzes/, documented in ILLUSTRATION-PROMPTS.json.
+- Catalog cards and corresponding introduction pages share the same subject. Main intro uses illustrated-intro with its entire 3:2 image above the live title/actions; story intro uses quiz-story-art. Keep imagery separate from readable copy, preserve natural aspect ratio on phones and desktop, and retain all start/resume/reset handlers.
+- Preserve the original Xiyu homepage, result/share portraits, Logo, all answers/scoring, account data, and friendshipVisible=false. New art does not classify a user or change results.
