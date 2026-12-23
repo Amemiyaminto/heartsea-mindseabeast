@@ -146,3 +146,9 @@ Commit finished source and assets to the repository. A cloud task's uncommitted 
 - quiz-depth.css owns only these additions. Prefer native details and short CSS state transitions; keep readable content immediately available, reduced-motion and forced-color support, no extra animation loops or blocking fake analysis screens.
 - AI exports optionally receive a separately labelled readingGuide/contentVersion from the current guide; do not write it back into history or imply it was frozen at completion. Raw answers stay opt-in; account card exports remain result-only.
 - #test-methods and docs/QUIZ-CONTENT-REVIEW.md explain actual inspected public research/UX sources and limitations. External site animation behavior and real-device acceptance were NOT observed; maintain that distinction. Existing statistical opt-in is not research consent. 心海默契 remains hidden and the Site audience stays owner-private.
+
+
+## Main-menu awareness entry — latest user request
+
+- Main header and mobile hamburger navigation now have FIVE destinations: 首頁, 心理測驗, 自我覺察 (#awareness), 我的紀錄, and the existing state-aware account group. Self-awareness follows psychological tests and uses the same text-link styling.
+- Keep the awareness item current on its hub, practices, check-in, reflection topics and emotion-flow routes. Existing account label/signout, mobile three-item bottom navigation, footer links, handlers and all private data remain intact.

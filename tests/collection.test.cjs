@@ -34,12 +34,13 @@ function ui(hash='#home',records=[]){
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+fs.readFileSync('dist/preference-data.js','utf8')+fs.readFileSync('dist/story-core.js','utf8'),ctx);vm.runInContext(fs.readFileSync('dist/collection-ui.js','utf8'),ctx);
  return {ctx,app,node,groups,states,events,get modalHtml(){return modalHtml;},get focusCount(){return focusCount;}};
 }
-test('Homepage and catalog show all seven active internal tests with four header destinations',()=>{
+test('Homepage and catalog show all seven active internal tests with five header destinations',()=>{
  const u=ui();assert.equal((u.node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
  assert.deepEqual([...u.node('#collection-grid').innerHTML.matchAll(/collection-art-(\w+)/g)].map(m=>m[1]),C.order);
  assert.ok(u.app.innerHTML.includes('每一次探索'));assert.ok(u.app.innerHTML.includes('所有站內測驗'));assert.ok(!u.app.innerHTML.includes('從這三份探索開始'));assert.ok(!u.app.innerHTML.includes('#heartsource'));assert.ok(!u.app.innerHTML.includes('外站'));
  assert.equal((ui('#tests').node('#collection-grid').innerHTML.match(/class="collection-test-card(?:\s|")/g)||[]).length,7);
- assert.deepEqual(u.node('#navigation').querySelectorAll().map(n=>n.dataset.nav),['home','tests','records','member']);
+ assert.deepEqual(u.node('#navigation').querySelectorAll().map(n=>n.dataset.nav),['home','tests','awareness','records','member']);
+ for(const hash of ['#awareness','#awareness/practices','#practice/name-feelings','#checkin','#reflect-topic/energy','#emotion-flow'])assert.equal(ui(hash).node('nav-awareness').attributes['aria-current'],'page');
  for(const hash of ['#heartsource','#heartsource-play/0','#heartsource-result']){const old=ui(hash);assert.equal(old.ctx.location.hash,'#tests');assert.ok(old.app.innerHTML.includes('心理測驗收藏館'));}
 });
 test('Category and search updates preserve the page and narrow to the romance entry',()=>{
