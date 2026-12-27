@@ -102,8 +102,10 @@ def parse(md):
 def footer(canvas,doc):
  canvas.saveState();canvas.setFont('NotoTC-regular',8);canvas.setFillColor(colors.HexColor('#82738a'));canvas.drawString(45,25,'心海獸｜期末專案資料');canvas.drawRightString(A4[0]-45,25,str(doc.page));canvas.restoreState()
 def make_pdf(source,target):
- blocks=parse(source.read_text());story=[]
+ blocks=parse(source.read_text());story=[];faq_sections=[]
  for kind,value in blocks:
+  if source.name=='FAQ.md' and kind in ['h1','h2','h3']:
+   faq_sections.append((len(story),kind=='h3' and bool(re.match(r'^\d+｜',value))))
   if kind=='break':story.append(PageBreak())
   elif kind=='image':
    p=source.parent/value[1];img=Image.open(p);width=495;story.append(PDFImage(str(p),width=width,height=width*img.height/img.width));story.append(Spacer(1,8))
@@ -121,6 +123,16 @@ def make_pdf(source,target):
    sty=styles.get({'h1':'H1TC','h2':'H2TC','h3':'H3TC'}.get(kind,'BodyTC'));text=inline(value)
    if kind=='bullet':text='• '+text
    story.append(Paragraph(text,sty))
+ if faq_sections:
+  grouped=story[:faq_sections[0][0]];prefix=[]
+  for i,(start,question) in enumerate(faq_sections):
+   end=faq_sections[i+1][0] if i+1<len(faq_sections) else len(story)
+   section=story[start:end]
+   if not question and i+1<len(faq_sections) and faq_sections[i+1][1]:
+    prefix=section;continue
+   section=prefix+section;prefix=[]
+   grouped.extend([KeepTogether(section)] if question or i==len(faq_sections)-1 else section)
+  story=grouped
  doc=SimpleDocTemplate(str(target),pagesize=A4,rightMargin=45,leftMargin=45,topMargin=40,bottomMargin=42,title=source.stem,author='心海獸專案',pageCompression=1)
  doc.build(story,onFirstPage=footer,onLaterPages=footer)
  return blocks
@@ -158,6 +170,8 @@ for src,name in files:
  (out/(name+'.md')).write_text(source.read_text().replace('](architecture.png)','](系統拓撲圖.png)').replace('](report/architecture.png)','](系統拓撲圖.png)'))
 make_docx(root/'docs/report/PROJECT-REPORT.md',out/'心海獸_專案說明書_可編輯.docx')
 make_docx(root/'docs/DEPLOYMENT.md',out/'心海獸_部署流程_可編輯.docx')
+shutil.copy2(out/'心海獸_常見排錯FAQ.pdf',out.parent/'Heartsea_FAQ.pdf')
+(out.parent/'Heartsea_FAQ.txt').write_text((root/'docs/FAQ.md').read_text(),encoding='utf-8')
 shutil.copy2(root/'docs/report/VERIFICATION.md',out/'驗證範圍與待辦.md');shutil.copy2(root/'docs/report/public-deployment-check.json',out/'公開部署HTTP查驗.json');(out/'README.md').write_text(re.sub(r'\]\(([^)]+)\)',lambda m:']('+m[1]+')' if m[1].startswith(('http:','https:','#','mailto:')) else '](https://github.com/Amemiyaminto/heartsea-mindseabeast/blob/main/'+m[1]+')',(root/'README.md').read_text()));shutil.copy2(root/'docs/FAQ.md',out/'FAQ.md');shutil.copy2(fontroot/'OFL.txt',out/'PDF字型授權_OFL.txt')
 (out/'使用說明.txt').write_text('先開啟專案說明書 PDF 閱讀；用 Word 填妥姓名／學號／課程後自行匯出最終繳交 PDF。\n網站已公開，GitHub 仍私人；依部署流程完成教師原始碼讀取與真人瀏覽器驗收，再勾上傳檢查表。\n此資料包沒有真實會員資料、私密金鑰或示範截圖；實機截圖與短錄影由你實際驗收後補上。\nPDF 已嵌入繁體中文字型，Word 使用常見繁體中文字型並可自行調整。\n')
 print(json.dumps({'files':[p.name for p in out.iterdir()],'output':str(out)},ensure_ascii=False))
