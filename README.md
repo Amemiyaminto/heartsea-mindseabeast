@@ -126,17 +126,23 @@ npm run dev
 
 ## 建置與部署流程
 
-可直接複製的 Bash 與平台參數範本見 [部署指令速查](docs/DEPLOYMENT-COMMANDS.md)。Sites 發布是平台工具流程，不是不存在的 npm run deploy。
+目前流程為「Cloud 修改 → 檢查測試 → GitHub 提交 → 同一 commit 建置封裝 → 必要時更新 Supabase → Sites 儲存版本並發布 → 驗收」。完整逐步說明見 [目前部署流程](docs/DEPLOYMENT.md)，可直接複製的 Bash 與平台參數見 [部署指令速查](docs/DEPLOYMENT-COMMANDS.md)。Sites 發布是平台工具流程，不是 npm run deploy。
+
+先確認修改已提交；以下只做測試與封裝，後端有變更才另執行 npm run build:supabase：
 
 ```bash
-npm run build:supabase
-npm run build
+set -e
+test -z "$(git status --porcelain)"
+npm run check
+npm test
 git push origin main
-git rev-parse HEAD
+npm run build
+test -z "$(git status --porcelain)"
 tar -czf outputs/heartsea-site.tar.gz -C outputs/deploy .
+git rev-parse HEAD
 ```
 
-命令用途：前兩項產生後端／網站產物，git push 同步已提交的原始碼，tar 封裝網站；它們不會自行完成網站發布。
+命令用途：檢查測試後同步已提交的來源，建置並封裝網站，最後顯示來源 SHA；它們不會自行完成網站發布。文件更新不必重發網站或後端。
 
 實際平台發布依序為：
 

@@ -1,0 +1,39 @@
+{
+  "recorded_at_utc": "2026-12-27 16:40:13 UTC",
+  "scope": "Read-only Sites metadata/status and anonymous HTTPS GET; no deployment, auth mutation or member-data write.",
+  "site": {
+    "project_id": "appgprj_6ae429f1e6408191a5782ec60242d899",
+    "url": "https://heartsea-cloud-preview.blackdog14.chatgpt.site",
+    "status": "active",
+    "access_mode": "public",
+    "version_number": 43,
+    "version_id": "appgprj_6ae429f1e6408191a5782ec60242d899~appgver_7bf188d6c6c48191ad5d26f5e0f1ac2a",
+    "deployment_id": "appgdep_6b2b478ef8bc81919d2ecaa66527021f",
+    "deployment_status": "succeeded",
+    "functional_source_commit": "bfbaa46920e5f28cd49f51a09550dd70b167f180"
+  },
+  "documentation_base_commit": "36228e44c45407906b2b0cb7eb8484e8f803f296",
+  "anonymous_checks": [
+    {
+      "path": "/",
+      "http_status": 200,
+      "heartsea_html": true
+    },
+    {
+      "path": "/api/session",
+      "http_status": 200,
+      "signedIn": false
+    },
+    {
+      "path": "/api/attempts",
+      "http_status": 401
+    }
+  ],
+  "not_verified_this_turn": [
+    "Real Google login",
+    "Member writes and cross-device viewing",
+    "Real-device responsive UI",
+    "Load testing, independent backups and disaster recovery",
+    "Current remote Supabase function/schema version"
+  ]
+}

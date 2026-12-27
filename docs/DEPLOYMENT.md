@@ -1,6 +1,6 @@
-# 心海獸網站：從規劃到公開部署的完整流程
+# 心海獸目前的部署流程
 
-更新與查核：2026-12-27。依 JoinX〈網頁開發實戰手冊：從前端技術到網站部署的完整流程〉的開發生命週期與上線檢查項目，重新整理為心海獸的實際流程。本文為專案對照與原創說明，未複製文章正文，也不代表原作者替本專案審查或背書。
+更新與查核：2026-12-27。本文件先說明目前實際採用的發布順序，再保留環境、資料庫、驗收與維護的完整說明。參考 JoinX〈網頁開發實戰手冊：從前端技術到網站部署的完整流程〉的開發生命週期，以心海獸實際設定重寫；未複製文章正文，也不代表原作者替本專案審查或背書。
 
 參考文章：https://joinx.co/article/web-development-in-practice/
 
@@ -8,9 +8,79 @@
 
 原始碼：https://github.com/Amemiyaminto/heartsea-mindseabeast
 
-**目前網站已公開，GitHub 倉庫仍為私人。** 平台發布版本為 43，網站功能來源 `bfbaa46920e5f28cd49f51a09550dd70b167f180`。後續報告文件有更新，並不等於重新發布了網站程式。本次只重整文件與執行唯讀查驗，沒有重建資料庫、重部署後端或修改公開範圍。
+**目前網站已公開，GitHub 倉庫仍為私人。** 本次 Sites 原生查詢確認狀態 active、access_mode=public，第 43 版部署 succeeded；該版本來源為 `bfbaa46920e5f28cd49f51a09550dd70b167f180`。後續報告文件有更新，並不等於重新發布了網站程式。本次只產生文件與執行唯讀查驗，沒有重建資料庫、重部署後端或修改公開範圍。
 
 需要可複製的命令與參數時，請另看 [部署指令速查](DEPLOYMENT-COMMANDS.md)。
+
+## 目前流程總覽：由修改到公開上線
+
+```text
+Codex Cloud 修改程式
+  → 檢查與測試
+  → Git 提交並推送 GitHub
+  → 用同一個 commit 建置網站／封裝
+  → 必要時更新 Supabase 後端或追加遷移
+  → 同步同一份來源到 Sites
+  → Sites 儲存版本並部署到既有 Public 網站
+  → 確認部署成功、公開存取與會員功能
+  → 保存版本紀錄，準備課堂展示
+```
+
+上線後的服務路徑是「使用者瀏覽器 → Sites／Cloudflare Worker → Supabase Auth／Edge Function → RPC／PostgreSQL」。自己的電腦和 Codex Cloud 開發伺服器都不需要持續開著充當正式主機。
+
+### 步驟 1：取得來源並確認本次修改範圍
+
+在 Codex Cloud 的 /workspace/heartsea-mindseabeast 工作。首次取得專案才 clone、npm ci；已有工作區先檢查 git status，保留未提交內容。既有 Supabase 專案繼續沿用，不為每次發布重新建表。
+
+### 步驟 2：執行檢查與測試
+
+執行 npm run check、npm test，先修正失敗項目。前端版面可用 npm run dev 預覽；這個靜態預覽沒有正式會員 API。真人 Google 登入、手機與跨裝置回看仍要在完整服務環境驗收。
+
+### 步驟 3：提交程式並推送 GitHub
+
+檢查差異，只加入本次要發布的來源檔，提交後推送 main。保留完整 commit SHA；GitHub 是原始碼倉庫，push 不會自動更新 Sites，現階段也沒有 GitHub Actions 自動部署。
+
+### 步驟 4：從已提交來源建置並封裝
+
+確認工作目錄乾淨後執行 npm run build，再將 outputs/deploy 封裝成 outputs/heartsea-site.tar.gz。建置後再次確認已追蹤來源未改動，讓 commit、產物與待發布版本一致。確切命令見第十節。
+
+### 步驟 5：依變更決定是否更新 Supabase
+
+| 本次改動 | 需要的發布動作 | 注意事項 |
+| --- | --- | --- |
+| README、PDF、報告文件 | 更新 GitHub／交付檔案即可 | 不必為文件改動重發正式網站 |
+| 前端文字、圖片、CSS、互動或 Sites Worker | 建置封裝，更新 Sites | 沿用現有 Auth 與資料庫 |
+| Supabase Edge API 邏輯 | 額外 build:supabase，再部署 heartsea-api | verify_jwt=true；確認 ACTIVE |
+| 資料結構、固定題庫或 RPC | 評估相容性後追加遷移／發布新版本 | 保留舊資料與結果，不覆寫已發布題庫 |
+
+互相依賴的後端與前端應先規劃相容性，通常先部署相容的新增後端，再發布使用它的前端；不能假設一次 Sites 發布就會同步更新資料庫。
+
+### 步驟 6：同步 Sites 來源並儲存版本
+
+使用已授權的 Sites 來源工具同步第四步同一個 commit；再以 sites.save_site_version 傳入原 project_id、完整 commit_sha 與 archive 絕對路徑，取得 version_id。平台工具參數不是 Bash 指令，短期憑證不寫入程式或報告。
+
+### 步驟 7：正式發布並確認 succeeded
+
+以 sites.deploy_site_version 發布剛取得的 version_id，沿用 Public。若仍為 pending／building／publishing，就查詢同一個 deployment_id；只有 succeeded 才記為發布成功。失敗時保留版本與錯誤續查，不盲目另發多版。
+
+### 步驟 8：驗收公開網站與會員紀錄
+
+先做匿名首頁、session、私人 API 保護檢查，再以測試帳號完成 Google 登入、整份作答、回看、匯出與分享；確認儲存後換裝置回看。用 1440px／390px 及實體手機確認響應式、按鈕、選單與原生動態。HTTP 成功不等於這些操作都已驗收。
+
+### 步驟 9：記錄發布與課堂交付
+
+保存公開網址、來源 commit、Sites 版本、部署結果與實測證據。老師查 GitHub README 時需要私人倉庫讀取權。若評分後要下線，再另決定取消發布或改私人；目前未排定自動下線，網站下線也不會自動刪除 Supabase 資料。
+
+### 本次查核摘要
+
+| 項目 | 查核結果 | 能證明的範圍 |
+| --- | --- | --- |
+| Sites 平台 | active、Public，第 43 版 succeeded | 既有站台部署與存取設定 |
+| 匿名首頁 | HTTP 200，包含心海獸文字 | 可取得公開 HTML |
+| 匿名 /api/session | HTTP 200、signedIn=false | 訪客未被當作會員 |
+| 匿名 /api/attempts | HTTP 401 | 會員紀錄未對匿名開放 |
+
+本次不重做會員寫入、真人 OAuth、裝置效能或災難還原測試；下方完整說明中的其他既有查驗，仍以其原始紀錄為準。精簡狀態證據見 [目前部署查核](report/current-deployment-status.json)，常見問題見 [FAQ](FAQ.md)。
 
 ## 一、文章的流程如何對應心海獸
 
@@ -173,6 +243,8 @@ Supabase 專案網址是 https://awikcjgkfmfqrywaceic.supabase.co 。Google OAut
 
 ## 十、同步來源、封裝並發布 Sites
 
+若更換公開網域，除了 Auth 返回網址與分享網址，還須更新 server/supabase-edge.mjs 的固定 SITE_ORIGIN 並重新部署相容後端。網域綁定方式以平台當時實際支援能力為準。
+
 以下是 Bash 命令範例。git add -u 只加入已追蹤檔案的修改；新增檔案須檢查後個別加入。若沒有變更，不必為了報告硬做一次空提交。
 
 ```bash
@@ -183,9 +255,18 @@ git add -u
 git diff --cached --stat
 git commit -m "Prepare Heartsea release"
 git push origin main
-git rev-parse HEAD
+```
+
+已提交修改後再建置封裝。下面檢查只會停止流程，不會刪除尚未提交的內容；若建置改動了已追蹤來源，先確認並提交，再重新建置。
+
+```bash
+set -e
+test -z "$(git status --porcelain)"
 npm run build
+test -z "$(git status --porcelain)"
 tar -czf outputs/heartsea-site.tar.gz -C outputs/deploy .
+git rev-parse HEAD
+realpath outputs/heartsea-site.tar.gz
 ```
 
 然後在 Codex 已授權的 Sites 工具中完成發布：

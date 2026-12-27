@@ -170,15 +170,19 @@ for src,name in files:
  (out/(name+'.md')).write_text(source.read_text().replace('](architecture.png)','](系統拓撲圖.png)').replace('](report/architecture.png)','](系統拓撲圖.png)'))
 make_docx(root/'docs/report/PROJECT-REPORT.md',out/'心海獸_專案說明書_可編輯.docx')
 make_docx(root/'docs/DEPLOYMENT.md',out/'心海獸_部署流程_可編輯.docx')
+shutil.copy2(out/'心海獸_部署流程.pdf',out.parent/'Heartsea_Current_Deployment_Flow.pdf')
+shutil.copy2(out/'心海獸_部署流程_可編輯.docx',out.parent/'Heartsea_Current_Deployment_Flow.docx')
+(out.parent/'Heartsea_Current_Deployment_Flow.txt').write_text((root/'docs/DEPLOYMENT.md').read_text(),encoding='utf-8')
 shutil.copy2(out/'心海獸_常見排錯FAQ.pdf',out.parent/'Heartsea_FAQ.pdf')
 (out.parent/'Heartsea_FAQ.txt').write_text((root/'docs/FAQ.md').read_text(),encoding='utf-8')
+shutil.copy2(root/'docs/report/current-deployment-status.json',out/'目前部署查核.json')
 shutil.copy2(root/'docs/report/VERIFICATION.md',out/'驗證範圍與待辦.md');shutil.copy2(root/'docs/report/public-deployment-check.json',out/'公開部署HTTP查驗.json');(out/'README.md').write_text(re.sub(r'\]\(([^)]+)\)',lambda m:']('+m[1]+')' if m[1].startswith(('http:','https:','#','mailto:')) else '](https://github.com/Amemiyaminto/heartsea-mindseabeast/blob/main/'+m[1]+')',(root/'README.md').read_text()));shutil.copy2(root/'docs/FAQ.md',out/'FAQ.md');shutil.copy2(fontroot/'OFL.txt',out/'PDF字型授權_OFL.txt')
 (out/'使用說明.txt').write_text('先開啟專案說明書 PDF 閱讀；用 Word 填妥姓名／學號／課程後自行匯出最終繳交 PDF。\n網站已公開，GitHub 仍私人；依部署流程完成教師原始碼讀取與真人瀏覽器驗收，再勾上傳檢查表。\n此資料包沒有真實會員資料、私密金鑰或示範截圖；實機截圖與短錄影由你實際驗收後補上。\nPDF 已嵌入繁體中文字型，Word 使用常見繁體中文字型並可自行調整。\n')
 print(json.dumps({'files':[p.name for p in out.iterdir()],'output':str(out)},ensure_ascii=False))
 
 # Include only the explicit deliverables, never environment files, source credentials or user data.
 allow=[out/(name+suffix) for _,name in files for suffix in ['.pdf','.md']]
-allow += [out/name for name in ['心海獸_專案說明書_可編輯.docx','心海獸_部署流程_可編輯.docx','系統拓撲圖.png','系統拓撲圖.mmd','README.md','FAQ.md','驗證範圍與待辦.md','公開部署HTTP查驗.json','PDF字型授權_OFL.txt','使用說明.txt']]
+allow += [out/name for name in ['心海獸_專案說明書_可編輯.docx','心海獸_部署流程_可編輯.docx','系統拓撲圖.png','系統拓撲圖.mmd','README.md','FAQ.md','驗證範圍與待辦.md','公開部署HTTP查驗.json','目前部署查核.json','PDF字型授權_OFL.txt','使用說明.txt']]
 archive=out.parent/'Heartsea_Final_Report.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
  for path in allow:z.write(path,path.name)
