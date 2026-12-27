@@ -152,3 +152,10 @@ Commit finished source and assets to the repository. A cloud task's uncommitted 
 
 - Main header and mobile hamburger navigation now have FIVE destinations: 首頁, 心理測驗, 自我覺察 (#awareness), 我的紀錄, and the existing state-aware account group. Self-awareness follows psychological tests and uses the same text-link styling.
 - Keep the awareness item current on its hub, practices, check-in, reflection topics and emotion-flow routes. Existing account label/signout, mobile three-item bottom navigation, footer links, handlers and all private data remain intact.
+
+
+## Public Site — explicit owner authorization on 2026-12-27
+
+- The owner explicitly requested the existing Site be made Public; Sites now returns access_mode=public. Preserve this audience on all future releases; use save_site_version and deploy_site_version, not the owner-private publication path. GitHub remains private. This supersedes earlier owner-private notes.
+- docs/DEPLOYMENT.md maps the linked JoinX article to the actual hosted architecture. It distinguishes code/HTTP evidence from pending browser, performance, load, backup, monitoring and SEO work; no server, domain purchase, data migration or scheduler was installed just to match an article.
+- Public anonymous checks: homepage and Logo 200; session signedIn=false; attempts and health 401; missing HTTP path 404. Preserve auth protections; health is not a public 200 endpoint in the Supabase proxy mode. noindex,nofollow remains intentional pending a separate indexing decision.

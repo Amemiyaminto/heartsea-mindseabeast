@@ -6,7 +6,7 @@
 - 原始碼：https://github.com/Amemiyaminto/heartsea-mindseabeast
 - 報告入口：[完成指南](docs/FINAL-SUBMISSION-GUIDE.md) · [五分鐘 Demo](docs/FINAL-DEMO.md) · [專案說明書](docs/report/PROJECT-REPORT.md) · [部署流程](docs/DEPLOYMENT.md) · [技術與合規答辯](docs/DEFENSE.md) · [FAQ](docs/FAQ.md) · [上傳檢查表](docs/REPORT-CHECKLIST.md)
 
-**存取狀態：網站目前為擁有者私人預覽，GitHub 倉庫也是 private。報告前須另行完成老師的網站存取與原始碼查驗；尚不能把擁有者能開啟當成已公開。** Google 已啟用；Email 仍為團隊信箱的登入連結測試。
+**存取狀態：網站已依擁有者要求設為 Public；匿名 HTTPS 首頁與素材回傳 200，匿名讀取測驗紀錄回傳 401。GitHub 倉庫仍為 private，老師的原始碼讀取權須另行處理。** Google 已啟用；Email 仍為團隊信箱的登入連結測試。
 
 ## 專案目標與使用者
 
@@ -200,7 +200,7 @@ docs/                       部署、來源、報告與排錯文件
 
 程式自動化、來源檢查、兩端建置與服務端題庫／交易檢查曾通過；它們不等於真人瀏覽器、公開存取或跨裝置驗收。上傳資料包會附本次命令與版本驗證紀錄。
 
-報告前尚須親自完成：網站公開入口、GitHub 教師讀取權、1440px／390px 和手機實測、Google 登入與回看、示範截圖／短錄影、素材與 AI 揭露。未完成項目不可填成通過。
+報告前尚須親自完成：公開網站的真人瀏覽器驗收、GitHub 教師讀取權、1440px／390px 和手機實測、Google 登入與回看、示範截圖／短錄影、素材與 AI 揭露。未完成項目不可填成通過。
 
 ## 評分後維護
 
@@ -214,3 +214,10 @@ docs/                       部署、來源、報告與排錯文件
 - [內容審查、來源、介面參考與後續驗證規劃](docs/QUIZ-CONTENT-REVIEW.md)
 - [本輪公開頁面查核紀錄](docs/QUIZ-RESEARCH-SOURCES.json)
 - 網站入口：`#test-methods`。心理學概念參考不代表本測驗已通過信效度驗證。
+
+
+## 依 JoinX 文章整理的完整部署流程
+
+[完整流程](docs/DEPLOYMENT.md)涵蓋五個開發階段與實際上線、網域／HTTPS、資料遷移、公開發版、驗收、效能、備份監控、回復與 SEO。現有 Sites 平台已提供網域／憑證，不需為本專案自行架設 VPS／Nginx。公開站更新採 save_site_version → deploy_site_version，保留目前 Public 範圍。
+
+目前保留 noindex,nofollow，未配置自動備份／外部監控／GitHub Actions 自動部署，尚未做負載及真人效能測試；這些是後續計畫，不能列為已完成。[匿名查驗紀錄](docs/report/public-deployment-check.json)只涵蓋唯讀 HTTP，不等於完整會員與實機驗收。

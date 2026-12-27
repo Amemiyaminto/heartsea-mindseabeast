@@ -1,0 +1,71 @@
+{
+  "checkedAt": "2026-12-27T15:18:39Z",
+  "siteAccess": "public",
+  "publishedVersion": 43,
+  "sourceCommit": "bfbaa46920e5f28cd49f51a09550dd70b167f180",
+  "method": "Anonymous read-only HTTPS GET without account cookies, Authorization or maintenance bypass. No member writes or load test.",
+  "checks": [
+    {
+      "path": "/",
+      "authenticated": false,
+      "status": 200,
+      "final_url": "https://heartsea-cloud-preview.blackdog14.chatgpt.site/",
+      "content_type": "text/html",
+      "heartsea_html": true,
+      "robots_noindex": true
+    },
+    {
+      "path": "/assets/brand/heartsea-logo-192.webp",
+      "authenticated": false,
+      "status": 200,
+      "final_url": "https://heartsea-cloud-preview.blackdog14.chatgpt.site/assets/brand/heartsea-logo-192.webp",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/api/health",
+      "authenticated": false,
+      "status": 401,
+      "final_url": "https://heartsea-cloud-preview.blackdog14.chatgpt.site/api/health"
+    },
+    {
+      "path": "/api/session",
+      "authenticated": false,
+      "status": 200,
+      "final_url": "https://heartsea-cloud-preview.blackdog14.chatgpt.site/api/session",
+      "content_type": "application/json; charset=utf-8",
+      "signedIn": false
+    },
+    {
+      "path": "/api/attempts",
+      "authenticated": false,
+      "status": 401,
+      "final_url": "https://heartsea-cloud-preview.blackdog14.chatgpt.site/api/attempts"
+    },
+    {
+      "path": "/api/auth/config",
+      "authenticated": false,
+      "status": 200,
+      "final_url": "https://heartsea-cloud-preview.blackdog14.chatgpt.site/api/auth/config",
+      "content_type": "application/json; charset=utf-8",
+      "config": {
+        "provider": "supabase",
+        "enabled": true,
+        "googleEnabled": true,
+        "emailMode": "link",
+        "emailTestOnly": true,
+        "url": "https://awikcjgkfmfqrywaceic.supabase.co"
+      }
+    },
+    {
+      "path": "/deployment-check-not-found",
+      "authenticated": false,
+      "status": 404,
+      "final_url": "https://heartsea-cloud-preview.blackdog14.chatgpt.site/deployment-check-not-found"
+    }
+  ],
+  "limitations": [
+    "HTTP results do not establish browser rendering, OAuth, member writes, account isolation between real users, performance or load capacity.",
+    "GitHub repository remains private.",
+    "No credentials or raw private member data were collected."
+  ]
+}

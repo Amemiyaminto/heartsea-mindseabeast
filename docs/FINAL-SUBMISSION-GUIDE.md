@@ -1,12 +1,12 @@
 # 期末報告完成指南
 
-適用目前心海獸網站。2026-12-27 查核：網站發布版本 43，功能來源 `bfbaa46920e5f28cd49f51a09550dd70b167f180`；Sites 與 GitHub 仍為私人。這份指南沒有替你公開網站、邀請老師或設定自動下線。
+適用目前心海獸網站。2026-12-27 查核：網站發布版本 43，功能來源 `bfbaa46920e5f28cd49f51a09550dd70b167f180`；網站已依擁有者要求設為 Public，GitHub 仍私人。這份指南本身不更改權限、不邀請老師，也沒有設定自動下線。
 
 ## 1. 先讓老師能開啟兩個網址
 
 | 老師要查驗的內容 | 網址 | 現況／完成標準 |
 | --- | --- | --- |
-| 網站 Live Demo | https://heartsea-cloud-preview.blackdog14.chatgpt.site/ | 目前僅擁有者可看。完成標準：未登入 ChatGPT 的無痕視窗可以進首頁和測驗 |
+| 網站 Live Demo | https://heartsea-cloud-preview.blackdog14.chatgpt.site/ | 已設 Public，匿名首頁 HTTP 200。仍須未登入 ChatGPT 的瀏覽器實際操作首頁和測驗 |
 | GitHub README | https://github.com/Amemiyaminto/heartsea-mindseabeast | 目前 private。完成標準：老師能用自己的帳號線上讀取 README 與指定原始碼版本 |
 
 網站公開和原始碼公開是兩個設定。若老師明確要求「公開網址」，單純邀請老師登入私人網站不一定符合要求；先確認課程規則。GitHub 若接受私人專案讀取，無須為了查驗就把整個倉庫公開。

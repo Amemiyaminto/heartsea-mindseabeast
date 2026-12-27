@@ -60,7 +60,7 @@ for k,(box,lines) in nodes.items():
 d.text((50,995),'註：舊 D1 綁定僅供回復，不在現行主要資料路徑。圖中不含任何憑證。',font=small,fill='#706575')
 architecture=root/'docs/report/architecture.png';im.save(architecture,optimize=True);shutil.copy2(architecture,out/'系統拓撲圖.png');shutil.copy2(root/'docs/report/architecture.mmd',out/'系統拓撲圖.mmd')
 styles=getSampleStyleSheet()
-styles.add(ParagraphStyle('BodyTC',fontName='NotoTC-regular',fontSize=10.5,leading=17,spaceAfter=8,wordWrap='CJK',textColor=colors.HexColor('#34313c')))
+styles.add(ParagraphStyle('BodyTC',fontName='NotoTC-regular',fontSize=10.5,leading=17,spaceAfter=8,wordWrap='CJK',allowWidows=0,allowOrphans=0,textColor=colors.HexColor('#34313c')))
 styles.add(ParagraphStyle('H1TC',parent=styles['BodyTC'],fontName='NotoTC-bold',fontSize=23,leading=34,spaceBefore=15,spaceAfter=18,textColor=colors.HexColor('#67536d')))
 styles.add(ParagraphStyle('H2TC',parent=styles['BodyTC'],fontName='NotoTC-bold',fontSize=16,leading=24,spaceBefore=12,spaceAfter=14,keepWithNext=True))
 styles.add(ParagraphStyle('H3TC',parent=styles['BodyTC'],fontName='NotoTC-bold',fontSize=12,leading=19,spaceBefore=10,spaceAfter=7,keepWithNext=True))
@@ -132,7 +132,7 @@ def make_docx(source,target):
  for name in ['Normal','Title','Heading 1','Heading 2','Heading 3']:east_asia(doc.styles[name])
  doc.styles['Normal'].font.size=Pt(10.5);doc.styles['Normal'].paragraph_format.space_after=Pt(7)
  doc.styles['Normal'].paragraph_format.line_spacing=1.3
- doc.core_properties.title='心海獸｜期末專案說明書';doc.core_properties.author='心海獸專案'
+ doc.core_properties.title='心海獸｜'+('完整部署流程' if source.name=='DEPLOYMENT.md' else '期末專案說明書');doc.core_properties.author='心海獸專案'
  for kind,value in parse(source.read_text()):
   if kind=='break':doc.add_page_break()
   elif kind=='image':doc.add_picture(str(source.parent/value[1]),width=Inches(6.7))
@@ -155,15 +155,16 @@ def make_docx(source,target):
 files=[('docs/FINAL-SUBMISSION-GUIDE.md','心海獸_期末報告完成指南'),('docs/FAQ.md','心海獸_常見排錯FAQ'),('docs/report/PROJECT-REPORT.md','心海獸_專案說明書'),('docs/FINAL-DEMO.md','心海獸_五分鐘Demo排練稿'),('docs/DEPLOYMENT.md','心海獸_部署流程'),('docs/DEFENSE.md','心海獸_技術與合規答辯'),('docs/REPORT-CHECKLIST.md','心海獸_上傳檢查表')]
 for src,name in files:
  source=root/src;make_pdf(source,out/(name+'.pdf'))
- (out/(name+'.md')).write_text(source.read_text().replace('](architecture.png)','](系統拓撲圖.png)'))
+ (out/(name+'.md')).write_text(source.read_text().replace('](architecture.png)','](系統拓撲圖.png)').replace('](report/architecture.png)','](系統拓撲圖.png)'))
 make_docx(root/'docs/report/PROJECT-REPORT.md',out/'心海獸_專案說明書_可編輯.docx')
-shutil.copy2(root/'docs/report/VERIFICATION.md',out/'驗證範圍與待辦.md');(out/'README.md').write_text(re.sub(r'\]\(([^)]+)\)',lambda m:']('+m[1]+')' if m[1].startswith(('http:','https:','#','mailto:')) else '](https://github.com/Amemiyaminto/heartsea-mindseabeast/blob/main/'+m[1]+')',(root/'README.md').read_text()));shutil.copy2(root/'docs/FAQ.md',out/'FAQ.md');shutil.copy2(fontroot/'OFL.txt',out/'PDF字型授權_OFL.txt')
-(out/'使用說明.txt').write_text('先開啟專案說明書 PDF 閱讀；用 Word 填妥姓名／學號／課程後自行匯出最終繳交 PDF。\n目前網站和 GitHub 仍是私人；依部署流程完成教師存取與無痕查驗，再勾上傳檢查表。\n此資料包沒有真實會員資料、私密金鑰或示範截圖；實機截圖與短錄影由你實際驗收後補上。\nPDF 已嵌入繁體中文字型，Word 使用常見繁體中文字型並可自行調整。\n')
+make_docx(root/'docs/DEPLOYMENT.md',out/'心海獸_部署流程_可編輯.docx')
+shutil.copy2(root/'docs/report/VERIFICATION.md',out/'驗證範圍與待辦.md');shutil.copy2(root/'docs/report/public-deployment-check.json',out/'公開部署HTTP查驗.json');(out/'README.md').write_text(re.sub(r'\]\(([^)]+)\)',lambda m:']('+m[1]+')' if m[1].startswith(('http:','https:','#','mailto:')) else '](https://github.com/Amemiyaminto/heartsea-mindseabeast/blob/main/'+m[1]+')',(root/'README.md').read_text()));shutil.copy2(root/'docs/FAQ.md',out/'FAQ.md');shutil.copy2(fontroot/'OFL.txt',out/'PDF字型授權_OFL.txt')
+(out/'使用說明.txt').write_text('先開啟專案說明書 PDF 閱讀；用 Word 填妥姓名／學號／課程後自行匯出最終繳交 PDF。\n網站已公開，GitHub 仍私人；依部署流程完成教師原始碼讀取與真人瀏覽器驗收，再勾上傳檢查表。\n此資料包沒有真實會員資料、私密金鑰或示範截圖；實機截圖與短錄影由你實際驗收後補上。\nPDF 已嵌入繁體中文字型，Word 使用常見繁體中文字型並可自行調整。\n')
 print(json.dumps({'files':[p.name for p in out.iterdir()],'output':str(out)},ensure_ascii=False))
 
 # Include only the explicit deliverables, never environment files, source credentials or user data.
 allow=[out/(name+suffix) for _,name in files for suffix in ['.pdf','.md']]
-allow += [out/name for name in ['心海獸_專案說明書_可編輯.docx','系統拓撲圖.png','系統拓撲圖.mmd','README.md','FAQ.md','驗證範圍與待辦.md','PDF字型授權_OFL.txt','使用說明.txt']]
+allow += [out/name for name in ['心海獸_專案說明書_可編輯.docx','心海獸_部署流程_可編輯.docx','系統拓撲圖.png','系統拓撲圖.mmd','README.md','FAQ.md','驗證範圍與待辦.md','公開部署HTTP查驗.json','PDF字型授權_OFL.txt','使用說明.txt']]
 archive=out.parent/'Heartsea_Final_Report.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
  for path in allow:z.write(path,path.name)

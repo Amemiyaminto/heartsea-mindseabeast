@@ -6,7 +6,7 @@
 
 - 網站：https://heartsea-cloud-preview.blackdog14.chatgpt.site/
 - 原始碼：https://github.com/Amemiyaminto/heartsea-mindseabeast
-- 目前網站與 GitHub 都是私人，先依 DEPLOYMENT.md 處理老師的存取，並以老師相同的登入條件查驗。
+- 網站已公開，GitHub 仍私人；先依 DEPLOYMENT.md 處理老師的原始碼讀取權，並以未登入 ChatGPT 的瀏覽器實測網站。
 - 用報告專用帳號，自己真實填完一份 18 題示範結果；這是示範回答，不宣稱為心理研究樣本。
 - 保存該筆 #test-record/紀錄編號 的連結，另開分頁。不要把私人完整網址放到公開 README 或分享卡。
 - 第二個分頁預備一份已完成的靠岸結果；現場作答用另一份未完成的測驗，避免為了示範覆寫當前草稿。第三個分頁預備 GitHub README 的系統拓撲圖。
