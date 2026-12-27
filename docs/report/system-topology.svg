@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1100" viewBox="0 0 1440 1100" role="img" aria-labelledby="title description">
+<title id="title">心海獸網站系統拓撲圖</title>
+<desc id="description">瀏覽器透過 Sites Worker 與 Supabase Auth 使用網站，會員 API 經 Edge、固定 RPC 與 PostgreSQL；裝置暫存和使用者匯出分開。</desc>
+<rect width="1440" height="1100" fill="#fcfaf7"/>
+<text x="50" y="20" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="34" font-weight="700" fill="#51475f">心海獸｜網站系統拓撲圖</text>
+<text x="50" y="65" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="21" font-weight="400" fill="#706575">原生前端・公開網站・會員驗證・帳號紀錄</text>
+<polyline points="500,170 395,170" fill="none" stroke="#897494" stroke-width="2.5"/>
+<polygon points="395,170 408.0,177.0 408.0,163.0" fill="#897494"/>
+<polyline points="625,245 625,280 315,280 315,330" fill="none" stroke="#897494" stroke-width="2.5"/>
+<polygon points="315,330 322.0,317.0 308.0,317.0" fill="#897494"/>
+<polyline points="830,245 830,280 1120,280 1120,330" fill="none" stroke="#897494" stroke-width="2.5"/>
+<polygon points="1120,330 1127.0,317.0 1113.0,317.0" fill="#897494"/>
+<polyline points="315,460 315,610" fill="none" stroke="#897494" stroke-width="2.5"/>
+<polygon points="315,610 322.0,597.0 308.0,597.0" fill="#897494"/>
+<polyline points="485,610 485,545 1050,545 1050,460" fill="none" stroke="#897494" stroke-width="2.5"/>
+<polygon points="1050,460 1043.0,473.0 1057.0,473.0" fill="#897494"/>
+<polyline points="1200,460 1200,610" fill="none" stroke="#897494" stroke-width="2.5"/>
+<polygon points="1200,610 1207.0,597.0 1193.0,597.0" fill="#897494"/>
+<polyline points="555,675 650,675" fill="none" stroke="#897494" stroke-width="2.5"/>
+<polygon points="650,675 637.0,668.0 637.0,682.0" fill="#897494"/>
+<polyline points="800,740 800,860" fill="none" stroke="#897494" stroke-width="2.5"/>
+<polygon points="800,860 807.0,847.0 793.0,847.0" fill="#897494"/>
+<rect x="500" y="100" width="440" height="145" rx="17" fill="#f2eaf2" stroke="#bba98b" stroke-width="1.7"/>
+<text x="720.0" y="117.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="28" font-weight="700" fill="#51475f">手機／電腦瀏覽器</text>
+<text x="720.0" y="154.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">原生 HTML・CSS・JavaScript</text>
+<text x="720.0" y="191.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">響應式互動與結果呈現</text>
+<rect x="35" y="100" width="360" height="145" rx="17" fill="#fff7e8" stroke="#bba98b" stroke-width="1.7"/>
+<text x="215.0" y="117.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="28" font-weight="700" fill="#51475f">裝置暫存／主動匯出</text>
+<text x="215.0" y="154.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">草稿・待儲存佇列</text>
+<text x="215.0" y="191.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">PNG・Markdown・JSON</text>
+<rect x="75" y="330" width="480" height="130" rx="17" fill="#fff7e8" stroke="#bba98b" stroke-width="1.7"/>
+<text x="315.0" y="358.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="28" font-weight="700" fill="#51475f">Sites／Cloudflare Worker</text>
+<text x="315.0" y="395.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">公開網頁與同來源 /api 代理</text>
+<rect x="880" y="330" width="480" height="130" rx="17" fill="#eaf0f5" stroke="#bba98b" stroke-width="1.7"/>
+<text x="1120.0" y="358.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="28" font-weight="700" fill="#51475f">Supabase Auth</text>
+<text x="1120.0" y="395.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">登入、驗證會員與發出權杖</text>
+<rect x="75" y="610" width="480" height="130" rx="17" fill="#f2eaf2" stroke="#bba98b" stroke-width="1.7"/>
+<text x="315.0" y="638.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="28" font-weight="700" fill="#51475f">Supabase Edge Function</text>
+<text x="315.0" y="675.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">驗證身分、檢查權限、後端計分</text>
+<rect x="650" y="610" width="300" height="130" rx="17" fill="#fff7e8" stroke="#bba98b" stroke-width="1.7"/>
+<text x="800.0" y="638.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="28" font-weight="700" fill="#51475f">固定操作 RPC v4</text>
+<text x="800.0" y="675.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="22" font-weight="400" fill="#51475f">原子交易・版本與刪除保護</text>
+<rect x="1010" y="610" width="375" height="130" rx="17" fill="#fff7e8" stroke="#bba98b" stroke-width="1.7"/>
+<text x="1197.5" y="619.5" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="28" font-weight="700" fill="#51475f">Google／Email</text>
+<text x="1197.5" y="656.5" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">OAuth／Magic Link</text>
+<text x="1197.5" y="693.5" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">Email 目前限團隊測試</text>
+<rect x="445" y="860" width="650" height="125" rx="17" fill="#eaf0f5" stroke="#bba98b" stroke-width="1.7"/>
+<text x="770.0" y="867.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="28" font-weight="700" fill="#51475f">Supabase PostgreSQL</text>
+<text x="770.0" y="904.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">heartsea schema・RLS</text>
+<text x="770.0" y="941.0" dominant-baseline="text-before-edge" text-anchor="middle" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="24" font-weight="400" fill="#51475f">題庫・逐題作答・結果快照</text>
+<text x="399" y="198" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="19" font-weight="400" fill="#706575" paint-order="stroke" stroke="#fcfaf7" stroke-width="8" stroke-linejoin="round">暫存／匯出</text>
+<text x="165" y="295" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="21" font-weight="400" fill="#706575" paint-order="stroke" stroke="#fcfaf7" stroke-width="8" stroke-linejoin="round">HTTPS API＋會員權杖</text>
+<text x="925" y="295" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="21" font-weight="400" fill="#706575" paint-order="stroke" stroke="#fcfaf7" stroke-width="8" stroke-linejoin="round">登入／取得權杖</text>
+<text x="85" y="515" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="21" font-weight="400" fill="#706575" paint-order="stroke" stroke="#fcfaf7" stroke-width="8" stroke-linejoin="round">固定目的地代理</text>
+<text x="570" y="500" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="21" font-weight="400" fill="#706575" paint-order="stroke" stroke="#fcfaf7" stroke-width="8" stroke-linejoin="round">向 Auth 驗證會員身分</text>
+<text x="1214" y="510" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="21" font-weight="400" fill="#706575" paint-order="stroke" stroke="#fcfaf7" stroke-width="8" stroke-linejoin="round">外部驗證／寄信</text>
+<text x="555" y="578" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="21" font-weight="400" fill="#706575" paint-order="stroke" stroke="#fcfaf7" stroke-width="8" stroke-linejoin="round">服務專用權限</text>
+<text x="817" y="790" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="21" font-weight="400" fill="#706575" paint-order="stroke" stroke="#fcfaf7" stroke-width="8" stroke-linejoin="round">固定操作・資料歸屬限制</text>
+<text x="50" y="1005" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="19" font-weight="400" fill="#706575">實線表示執行期請求，回應沿原路返回；不代表瀏覽器可直接存取資料庫。</text>
+<text x="50" y="1034" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="19" font-weight="400" fill="#706575">發布流程：GitHub（Private）→ Codex Cloud 建置 → Sites；後端改動才另發布 Edge。</text>
+<text x="50" y="1063" dominant-baseline="text-before-edge" text-anchor="start" font-family="Noto Sans TC,Microsoft JhengHei,sans-serif" font-size="19" font-weight="400" fill="#706575">公開網頁與私人紀錄分開控管；D1 僅供回復，不在主要資料路徑。圖中不含任何憑證。</text>
+</svg>

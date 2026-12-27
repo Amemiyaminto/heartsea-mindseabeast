@@ -59,6 +59,15 @@ flowchart TD
 
 [報告拓撲圖 PNG（RPC v4）](docs/report/architecture.png) · [Mermaid 原稿](docs/report/architecture.mmd)；暫藏的邀請流程見 [心海默契](docs/FRIENDSHIP.md)
 
+[獨立系統拓撲圖 SVG](docs/report/system-topology.svg)可另輸出高解析 PNG 與嵌入中文字型的向量 PDF：
+
+```bash
+python scripts/build-topology.py \
+  --font-dir /path/to/report-fonts \
+  --output outputs/topology
+```
+
+
 目前主要資料庫是 Supabase PostgreSQL。manifest 內的 D1 綁定僅保留作回復用途，不在上述正式會員資料請求路徑。
 
 ## 技術選擇
