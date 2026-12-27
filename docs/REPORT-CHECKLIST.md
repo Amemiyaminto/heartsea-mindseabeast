@@ -1,13 +1,17 @@
 # 期末報告上傳與現場檢查表
 
+更新：2026-12-23，對應網站功能 bfbaa469、發布版本 43；網站與 GitHub 仍私人，未通過教師存取驗收。
+
 ## 現在已備妥的文件
 
+- docs/FINAL-SUBMISSION-GUIDE.md：從公開入口、裝置模式到繳交與下線的逐步指南。
 - README.md：問題、功能、技術、系統拓撲圖、建置／部署、FAQ 與限制。
 - docs/DEPLOYMENT.md：實際建置指令、平台發布流程、公開查驗與下線方式。
 - docs/FINAL-DEMO.md：4 分鐘操作表與口說稿、1 分鐘問答策略。
 - docs/DEFENSE.md：技術與合規答辯。
 - docs/FAQ.md：常見排錯。
 - docs/report/architecture.mmd、architecture.png：可重用的系統拓撲圖。
+- docs/report/VERIFICATION.md：實際命令、網站／倉庫狀態與待驗收範圍。
 - docs/report/PROJECT-REPORT.md：專案說明書來源，另提供 PDF 與可編輯 Word。
 
 ## 你需要親自完成的事項

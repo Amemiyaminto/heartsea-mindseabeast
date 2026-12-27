@@ -107,3 +107,14 @@ tar -czf outputs/heartsea-site.tar.gz -C outputs/deploy .
 ## 7. 評分後下線
 
 先保留報告、指定原始碼版本與自己的匯出檔。依老師要求的保存期間，在成績確認且無補驗需求後，把網站改回私人或使用平台取消發布。GitHub 是否繼續公開依課程與素材授權決定。停止網站公開與刪除資料庫是不同操作，不需為下線而刪除正式會員內容。本文件沒有設定自動下線日期。
+
+
+## 8. 產生期末上傳文件（與網站部署分開）
+
+環境需 Python 的 reportlab、python-docx、Pillow，以及可嵌入的繁中字型 NotoSansTC-regular.ttf／NotoSansTC-bold.ttf 和 OFL.txt。提供字型所在目錄後執行：
+
+```bash
+python scripts/build-final-report.py --font-dir /path/to/report-fonts --output outputs/final-report
+```
+
+輸出 PDF、可編輯 Word、架構圖，以及 outputs/Heartsea_Final_Report.zip。原稿在 docs；個資欄位留白，由學生填妥後再次匯出繳交。報告圖是架構示意，網站桌面／手機截圖和操作錄影仍須實測補上。此命令不會公開網站或修改 GitHub 存取權。

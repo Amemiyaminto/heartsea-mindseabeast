@@ -4,7 +4,7 @@
 
 - 網站：https://heartsea-cloud-preview.blackdog14.chatgpt.site/
 - 原始碼：https://github.com/Amemiyaminto/heartsea-mindseabeast
-- 報告入口：[五分鐘 Demo](docs/FINAL-DEMO.md) · [專案說明書](docs/report/PROJECT-REPORT.md) · [部署流程](docs/DEPLOYMENT.md) · [技術與合規答辯](docs/DEFENSE.md) · [FAQ](docs/FAQ.md) · [上傳檢查表](docs/REPORT-CHECKLIST.md)
+- 報告入口：[完成指南](docs/FINAL-SUBMISSION-GUIDE.md) · [五分鐘 Demo](docs/FINAL-DEMO.md) · [專案說明書](docs/report/PROJECT-REPORT.md) · [部署流程](docs/DEPLOYMENT.md) · [技術與合規答辯](docs/DEFENSE.md) · [FAQ](docs/FAQ.md) · [上傳檢查表](docs/REPORT-CHECKLIST.md)
 
 **存取狀態：網站目前為擁有者私人預覽，GitHub 倉庫也是 private。報告前須另行完成老師的網站存取與原始碼查驗；尚不能把擁有者能開啟當成已公開。** Google 已啟用；Email 仍為團隊信箱的登入連結測試。
 
@@ -30,10 +30,10 @@
 
 - 首頁與測驗館都直接顯示全部七份測驗；分類／搜尋涵蓋完整清單。頁首五個入口（首頁、心理測驗、自我覺察、我的紀錄、帳號），手機提供折疊選單與三項底部導覽。
 - 作答可返回或略過，缺答不當零分；完成後保存題目、答案、結果及題庫／計分／文案版本。重測新增一筆。
-- 登入後自動載入本人結果並保存新作答，所有結果使用同一個「我的測驗紀錄」入口。
+- 登入後自動載入本人結果並保存新作答，所有結果使用同一份本人紀錄，可從「我的帳號」小卡或「我的紀錄」回看。
 - 分享入口預設不附私人結果；結果圖／文字由本人操作，分享不包含 Email、帳號或逐題答案。
 - 選取紀錄下載 AI 可閱讀的 Markdown／JSON；預設不附每題答案，不自動傳給外部 AI。
-- 自我覺察與花園保留於次要入口，角色提供品牌陪伴；不影響測驗計分。
+- 自我覺察列於主選單，花園保留於次要入口，角色提供品牌陪伴；不影響測驗計分。
 
 ## 系統拓撲圖
 
@@ -57,7 +57,7 @@ flowchart TD
   R --> P
 ```
 
-[原報告拓撲圖 PNG（v3）](docs/report/architecture.png) · [原報告 Mermaid（v3）](docs/report/architecture.mmd)；現行 v4 邀請流程見 [心海默契](docs/FRIENDSHIP.md)
+[報告拓撲圖 PNG（RPC v4）](docs/report/architecture.png) · [Mermaid 原稿](docs/report/architecture.mmd)；暫藏的邀請流程見 [心海默契](docs/FRIENDSHIP.md)
 
 目前主要資料庫是 Supabase PostgreSQL。manifest 內的 D1 綁定僅保留作回復用途，不在上述正式會員資料請求路徑。
 
@@ -165,7 +165,7 @@ docs/                       部署、來源、報告與排錯文件
 | 舊測驗說明、作答、結果 | #intro/romance、#play/romance、#result/romance 等 |
 | 心海默契（暫藏） | 舊 #friend 連結回到 #tests |
 | 我的紀錄、單份快照 | #self-map/tests、#test-record/紀錄編號 |
-| 帳號、隱私說明 | #member、#privacy |
+| 帳號收藏、帳號設定、隱私說明 | #member、#member/settings、#privacy |
 | 自我覺察、花園 | #awareness、#garden |
 
 四分鐘不用答完 18 題。現場演示兩題、響應式與動效，再明確切到報告前完成的示範結果，避免把兩題說成完整計分；詳見 [五分鐘排練稿](docs/FINAL-DEMO.md)。
