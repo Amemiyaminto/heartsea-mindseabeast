@@ -12,7 +12,7 @@
 
 GitHub：https://github.com/Amemiyaminto/heartsea-mindseabeast
 
-本稿更新於 2026-12-23，依網站功能版本 bfbaa469（Sites 發布版本 43）整理。網站目前仍為私人預覽，GitHub 倉庫亦為 private；繳交前須填妥學生資料、完成教師存取設定與實機驗收。文件提供現有功能說明，不宣稱已完成臨床或完整法遵認證。
+本稿更新於 2026-12-27，依網站功能版本 bfbaa469（Sites 發布版本 43）整理。網站目前仍為私人預覽，GitHub 倉庫亦為 private；繳交前須填妥學生資料、完成教師存取設定與實機驗收。文件提供現有功能說明，不宣稱已完成臨床或完整法遵認證。
 
 <!-- PAGEBREAK -->
 
