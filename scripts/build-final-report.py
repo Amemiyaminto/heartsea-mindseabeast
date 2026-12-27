@@ -152,7 +152,7 @@ def make_docx(source,target):
  section.footer.paragraphs[0].text='心海獸｜期末專案資料　請於繳交前完成封面與公開驗收'
  doc.save(target)
 
-files=[('docs/FINAL-SUBMISSION-GUIDE.md','心海獸_期末報告完成指南'),('docs/FAQ.md','心海獸_常見排錯FAQ'),('docs/report/PROJECT-REPORT.md','心海獸_專案說明書'),('docs/FINAL-DEMO.md','心海獸_五分鐘Demo排練稿'),('docs/DEPLOYMENT.md','心海獸_部署流程'),('docs/DEFENSE.md','心海獸_技術與合規答辯'),('docs/REPORT-CHECKLIST.md','心海獸_上傳檢查表')]
+files=[('docs/DEPLOYMENT-COMMANDS.md','心海獸_部署指令速查'),('docs/FINAL-SUBMISSION-GUIDE.md','心海獸_期末報告完成指南'),('docs/FAQ.md','心海獸_常見排錯FAQ'),('docs/report/PROJECT-REPORT.md','心海獸_專案說明書'),('docs/FINAL-DEMO.md','心海獸_五分鐘Demo排練稿'),('docs/DEPLOYMENT.md','心海獸_部署流程'),('docs/DEFENSE.md','心海獸_技術與合規答辯'),('docs/REPORT-CHECKLIST.md','心海獸_上傳檢查表')]
 for src,name in files:
  source=root/src;make_pdf(source,out/(name+'.pdf'))
  (out/(name+'.md')).write_text(source.read_text().replace('](architecture.png)','](系統拓撲圖.png)').replace('](report/architecture.png)','](系統拓撲圖.png)'))

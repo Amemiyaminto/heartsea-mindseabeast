@@ -126,6 +126,8 @@ npm run dev
 
 ## 建置與部署流程
 
+可直接複製的 Bash 與平台參數範本見 [部署指令速查](docs/DEPLOYMENT-COMMANDS.md)。Sites 發布是平台工具流程，不是不存在的 npm run deploy。
+
 ```bash
 npm run build:supabase
 npm run build
